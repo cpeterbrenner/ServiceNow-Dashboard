@@ -1,9 +1,11 @@
 #Requires -Version 7.4
 <#
 .SYNOPSIS
-    Local helper: browser login + Test-SnAccess + Full extract (not for CI).
+    Local helper: Chrome /sp login + Full list.do CSV extract (not for CI).
 .NOTES
-    Uses InstanceUrl override for live assaabloy instance; does not rewrite settings.json.
+    Uses InstanceUrl override for a live instance; does not rewrite settings.json.
+    Mirrors Export-ServiceNowIncidents.ps1 / Export-ServiceNowRequestedItems.ps1:
+    interactive Chrome login, then list.do?CSV downloads for incident and sc_req_item.
 #>
 [CmdletBinding()]
 param(
@@ -11,8 +13,8 @@ param(
     [string]$InstanceUrl,
 
     [Parameter()]
-    [ValidateRange(30, 3600)]
-    [int]$LoginTimeoutSec = 300
+    [ValidateRange(30, 7200)]
+    [int]$CsvTimeoutSec = 600
 )
 
 Set-StrictMode -Version Latest
@@ -27,29 +29,19 @@ $settings = $cfg.Settings
 if (-not [string]::IsNullOrWhiteSpace($InstanceUrl)) {
     $settings.InstanceUrl = $InstanceUrl
 }
-$settings.BrowserLoginTimeoutSec = $LoginTimeoutSec
+$settings.AuthMode = 'Browser'
+if ($null -eq $settings.PSObject.Properties['CsvDownloadTimeoutSec']) {
+    $settings | Add-Member -NotePropertyName CsvDownloadTimeoutSec -NotePropertyValue $CsvTimeoutSec
+}
+else {
+    $settings.CsvDownloadTimeoutSec = $CsvTimeoutSec
+}
+
 $resolvedUrl = ([string]$settings.InstanceUrl).TrimEnd('/')
+Write-Host "List.do Chrome extract against $resolvedUrl (BRIEF service_offering filters)." -ForegroundColor Cyan
+Write-Host 'Chrome will open to /sp; sign in, press Enter, then CSV downloads start.' -ForegroundColor Cyan
 
-Write-Host "Opening Chrome for ServiceNow login ($resolvedUrl). Complete SSO in the browser window..." -ForegroundColor Cyan
-$session = Connect-SnBrowserSession -Settings $settings -TimeoutSec $LoginTimeoutSec
-Write-Host ("Session ready. Cookie names: {0}" -f ($session.CookieNames -join ', ')) -ForegroundColor Green
-
-try {
-    Write-Host 'Running Test-SnAccess...' -ForegroundColor Cyan
-    $dataRoot = Join-Path $repoRoot 'data'
-    $access = Test-SnAccess -Settings $settings -Session $session -DataRoot $dataRoot
-    $access | Format-Table Table, Readable, StatusCode -AutoSize
-    $readable = @($access | Where-Object { $_.Readable }).Count
-    Write-Host "Readable tables: $readable / $($access.Count)"
-    if ($readable -lt 1) {
-        throw 'No tables readable after browser login.'
-    }
-
-    Write-Host 'Starting Full extract (this may take a while)...' -ForegroundColor Cyan
-    $result = Invoke-SnExtract -Mode Full -Settings $settings -Session $session -DataRoot $dataRoot
-    $result | Format-List
-    Write-Host 'LIVE_EXTRACT_OK' -ForegroundColor Green
-}
-finally {
-    Disconnect-SnBrowserSession -Session $session
-}
+$dataRoot = Join-Path $repoRoot 'data'
+$result = Invoke-SnExtract -Mode Full -Settings $settings -DataRoot $dataRoot
+$result | Format-List
+Write-Host 'LIVE_EXTRACT_OK' -ForegroundColor Green

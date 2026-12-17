@@ -66,7 +66,8 @@ function Get-SnConfig {
         'PageSize', 'IncrementalOverlapMinutes', 'MaxRetries', 'RequestTimeoutSec',
         'CredentialTarget', 'DataRoot', 'FcrWindowBusinessMinutes', 'AgedBacklogBusinessDays',
         'OnHoldStaleBusinessDays', 'BusinessDayStart', 'BusinessDayEnd', 'TimeZoneId',
-        'FirstResponseSourceOrder', 'AuthMode', 'BrowserLoginTimeoutSec', 'BrowserLoginPollSeconds'
+        'FirstResponseSourceOrder', 'AuthMode', 'BrowserLoginTimeoutSec', 'BrowserLoginPollSeconds',
+        'CsvDownloadTimeoutSec'
     )
     $missingKeys = @()
     foreach ($key in $requiredKeys) {
@@ -88,6 +89,9 @@ function Get-SnConfig {
     }
     if ([int]$settings.BrowserLoginPollSeconds -lt 1) {
         throw 'settings.json BrowserLoginPollSeconds must be at least 1.'
+    }
+    if ([int]$settings.CsvDownloadTimeoutSec -lt 1) {
+        throw 'settings.json CsvDownloadTimeoutSec must be at least 1.'
     }
 
     $targets = @(Import-Csv -LiteralPath $targetsPath -Encoding utf8)

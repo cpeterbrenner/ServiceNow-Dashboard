@@ -11,6 +11,7 @@
   "AuthMode": "Browser",
   "BrowserLoginTimeoutSec": 300,
   "BrowserLoginPollSeconds": 2,
+  "CsvDownloadTimeoutSec": 600,
   "DataRoot": "./data",
   "FcrWindowBusinessMinutes": 30,
   "AgedBacklogBusinessDays": 10,

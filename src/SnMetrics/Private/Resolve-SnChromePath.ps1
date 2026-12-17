@@ -33,7 +33,7 @@ function Resolve-SnChromePath {
         }
     }
 
-    throw 'Google Chrome was not found. Install Chrome or pass -ChromePath to Connect-SnBrowserSession.'
+    throw 'Google Chrome was not found. Install Chrome or pass -ChromePath.'
 }
 
 function Get-SnFreeTcpPort {

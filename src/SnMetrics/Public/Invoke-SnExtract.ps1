@@ -10,6 +10,16 @@ function Invoke-SnExtract {
         merges by sys_id into data/raw, applies HistoryMonths retention, advances
         watermarks only after successful writes, and appends a RunLog.csv row.
 
+        AuthMode=Browser (default) uses Chrome list.do?CSV download (same pattern as
+        the working KPI Export-ServiceNow*.ps1 scripts): interactive login at /sp,
+        then {table}_list.do?CSV with BRIEF scope filters (service_offering + BSI).
+        AuthMode=Basic keeps the Table API path (Credential Manager).
+
+        Related-row extracts (sc_task, journal, audit/metric) require batched IN
+        queries that do not map cleanly to list.do URL limits; on Browser/ListDo
+        they are skipped and logged as gaps (first-response / request attribution
+        will be partial until a follow-up transport exists).
+
     .PARAMETER Mode
         Auto (default), Full, or Incremental.
 
@@ -20,15 +30,18 @@ function Invoke-SnExtract {
         Optional data root override.
 
     .PARAMETER Credential
-        Optional Basic-auth credential (tests / AuthMode=Basic). Prefer browser session.
+        Optional Basic-auth credential (tests / AuthMode=Basic).
 
     .PARAMETER Session
-        Optional browser session from Connect-SnBrowserSession. When omitted and
-        AuthMode=Browser (default), Chrome opens for interactive login.
+        Optional cookie session (Basic/Rest related helpers only). Ignored for
+        AuthMode=Browser list.do ticket extract.
 
     .PARAMETER Settings
         Optional settings object (skips Get-SnConfig settings load when provided
         with auth and -ConfigRoot as needed).
+
+    .PARAMETER SkipChromeLoginPrompt
+        When AuthMode=Browser, skip the Read-Host pause after opening /sp (tests).
 
     .EXAMPLE
         Invoke-SnExtract -Mode Auto
@@ -53,7 +66,10 @@ function Invoke-SnExtract {
         [pscustomobject]$Session,
 
         [Parameter()]
-        [pscustomobject]$Settings
+        [pscustomobject]$Settings,
+
+        [Parameter()]
+        [switch]$SkipChromeLoginPrompt
     )
 
     $startedAt = [datetime]::UtcNow
@@ -65,6 +81,7 @@ function Invoke-SnExtract {
     $runLogPath = $null
     $status = 'Failed'
     $auth = $null
+    $chromeLogin = $null
 
     try {
         if ($null -eq $Settings) {
@@ -79,9 +96,23 @@ function Invoke-SnExtract {
             }
         }
 
-        $auth = Resolve-SnAuth -Settings $Settings -ConfigRoot $ConfigRoot -Session $Session -Credential $Credential
-        $Session = $auth.Session
-        $Credential = $auth.Credential
+        $authMode = 'Browser'
+        if ($null -ne $Credential) {
+            $authMode = 'Basic'
+        }
+        elseif ($null -ne $Settings.PSObject.Properties['AuthMode'] -and
+            -not [string]::IsNullOrWhiteSpace([string]$Settings.AuthMode)) {
+            $authMode = [string]$Settings.AuthMode
+        }
+
+        $useListDo = ($authMode -eq 'Browser' -and $null -eq $Credential)
+
+        if (-not $useListDo) {
+            $auth = Resolve-SnAuth -Settings $Settings -ConfigRoot $ConfigRoot -Session $Session -Credential $Credential
+            $Session = $auth.Session
+            $Credential = $auth.Credential
+            $authMode = $auth.AuthMode
+        }
 
         $dataRootResolved = Resolve-SnDataRoot -Settings $Settings -DataRoot $DataRoot
         $rawDir = Join-Path $dataRootResolved 'raw'
@@ -98,7 +129,8 @@ function Invoke-SnExtract {
         $accessPath = Join-Path $stateDir 'access.json'
 
         $resolvedMode = Resolve-SnExtractMode -Mode $Mode -WatermarksPath $watermarksPath
-        Write-SnLog -Level INFO -Message "Invoke-SnExtract starting runId=$runId mode=$resolvedMode (requested=$Mode) auth=$($auth.AuthMode)"
+        $transportLabel = if ($useListDo) { 'ListDo' } else { 'Rest' }
+        Write-SnLog -Level INFO -Message "Invoke-SnExtract starting runId=$runId mode=$resolvedMode (requested=$Mode) auth=$authMode transport=$transportLabel"
 
         $existingWatermarks = Get-SnWatermarks -Path $watermarksPath
         if ($resolvedMode -eq 'Incremental') {
@@ -108,16 +140,42 @@ function Invoke-SnExtract {
             }
         }
 
+        $csvTimeoutSec = 600
+        if ($null -ne $Settings.PSObject.Properties['CsvDownloadTimeoutSec'] -and
+            [int]$Settings.CsvDownloadTimeoutSec -gt 0) {
+            $csvTimeoutSec = [int]$Settings.CsvDownloadTimeoutSec
+        }
+
+        $profileDir = $null
+        if ($useListDo) {
+            $loginParams = @{
+                InstanceUrl = [string]$Settings.InstanceUrl
+            }
+            if ($SkipChromeLoginPrompt) {
+                $loginParams['SkipPrompt'] = $true
+            }
+            $chromeLogin = Request-SnChromeLogin @loginParams
+            $profileDir = [string]$chromeLogin.ProfileDirectory
+        }
+
         $excludeParams = @{
             Settings       = $Settings
             StateDirectory = $stateDir
             ConfigRoot     = $ConfigRoot
         }
-        if ($null -ne $Session) {
-            $excludeParams['Session'] = $Session
+        if ($useListDo) {
+            $excludeParams['Transport'] = 'ListDo'
+            $excludeParams['ProfileDirectory'] = $profileDir
+            $excludeParams['CsvTimeoutSec'] = $csvTimeoutSec
         }
-        if ($null -ne $Credential) {
-            $excludeParams['Credential'] = $Credential
+        else {
+            $excludeParams['Transport'] = 'Rest'
+            if ($null -ne $Session) {
+                $excludeParams['Session'] = $Session
+            }
+            if ($null -ne $Credential) {
+                $excludeParams['Credential'] = $Credential
+            }
         }
         $exclude = Get-SnExcludedCompanies @excludeParams
         $bsiClause = [string]$exclude.Clause
@@ -165,8 +223,24 @@ function Invoke-SnExtract {
                 -AsOfUtc $startedAt
 
             $fields = Get-SnExtractFieldList -Table $table
-            Write-SnLog -Level INFO -Message "Extracting $table mode=$tableMode"
-            $fetched[$table] = @(Get-SnTableRecords @clientParams -Table $table -Query $query -Fields $fields)
+            Write-SnLog -Level INFO -Message "Extracting $table mode=$tableMode transport=$transportLabel"
+
+            if ($useListDo) {
+                $stagingPath = Join-Path $rawDir ("${table}.listdo.staging.csv")
+                $fetched[$table] = @(
+                    Invoke-SnListDoCsvExport `
+                        -InstanceUrl ([string]$Settings.InstanceUrl) `
+                        -Table $table `
+                        -Query $query `
+                        -Fields $fields `
+                        -DestinationPath $stagingPath `
+                        -ProfileDirectory $profileDir `
+                        -TimeoutSec $csvTimeoutSec
+                )
+            }
+            else {
+                $fetched[$table] = @(Get-SnTableRecords @clientParams -Table $table -Query $query -Fields $fields)
+            }
             Write-SnLog -Level INFO -Message "Fetched $($fetched[$table].Count) $table rows"
         }
 
@@ -183,32 +257,44 @@ function Invoke-SnExtract {
         $allTicketIds = @($incidentIds + $ritmIds | Select-Object -Unique)
 
         $tasks = @()
-        if ($ritmIds.Count -gt 0) {
-            $tasks = @(Get-SnRecordsByIdBatch @clientParams -Table sc_task -IdField request_item `
-                    -Ids $ritmIds -Fields (Get-SnExtractFieldList -Table sc_task))
-        }
-
         $journals = @()
-        if ($allTicketIds.Count -gt 0) {
-            $journals = @(Get-SnRecordsByIdBatch @clientParams -Table sys_journal_field `
-                    -IdField element_id -Ids $allTicketIds -ExtraQuery 'element=comments' `
-                    -Fields (Get-SnExtractFieldList -Table sys_journal_field))
-        }
-
         $stateChanges = @()
-        $stateSource = Get-SnStateChangeSource -AccessPath $accessPath
-        if ($null -ne $stateSource -and $allTicketIds.Count -gt 0) {
-            if ($stateSource -eq 'sys_audit') {
-                $stateChanges = @(Get-SnRecordsByIdBatch @clientParams -Table sys_audit `
-                        -IdField documentkey -Ids $allTicketIds -ExtraQuery 'fieldname=state' `
-                        -Fields (Get-SnExtractFieldList -Table sys_audit))
+
+        if ($useListDo) {
+            Write-SnLog -Level WARN -Message (
+                'ListDo transport gap: sc_task, sys_journal_field, and sys_audit/metric_instance ' +
+                'related extracts need batched IN queries that exceed practical list.do URL limits. ' +
+                'Skipping related-row fetch; first-response and request-agent attribution will be ' +
+                'partial until a follow-up path exists. Ticket scope filters still follow BRIEF ' +
+                '(service_offering + BSI).'
+            )
+        }
+        else {
+            if ($ritmIds.Count -gt 0) {
+                $tasks = @(Get-SnRecordsByIdBatch @clientParams -Table sc_task -IdField request_item `
+                        -Ids $ritmIds -Fields (Get-SnExtractFieldList -Table sc_task))
             }
-            else {
-                $stateChanges = @(Get-SnRecordsByIdBatch @clientParams -Table metric_instance `
-                        -IdField id -Ids $allTicketIds `
-                        -Fields (Get-SnExtractFieldList -Table metric_instance))
+
+            if ($allTicketIds.Count -gt 0) {
+                $journals = @(Get-SnRecordsByIdBatch @clientParams -Table sys_journal_field `
+                        -IdField element_id -Ids $allTicketIds -ExtraQuery 'element=comments' `
+                        -Fields (Get-SnExtractFieldList -Table sys_journal_field))
             }
-            Write-SnLog -Level INFO -Message "Fetched $($stateChanges.Count) state-change rows from $stateSource"
+
+            $stateSource = Get-SnStateChangeSource -AccessPath $accessPath
+            if ($null -ne $stateSource -and $allTicketIds.Count -gt 0) {
+                if ($stateSource -eq 'sys_audit') {
+                    $stateChanges = @(Get-SnRecordsByIdBatch @clientParams -Table sys_audit `
+                            -IdField documentkey -Ids $allTicketIds -ExtraQuery 'fieldname=state' `
+                            -Fields (Get-SnExtractFieldList -Table sys_audit))
+                }
+                else {
+                    $stateChanges = @(Get-SnRecordsByIdBatch @clientParams -Table metric_instance `
+                            -IdField id -Ids $allTicketIds `
+                            -Fields (Get-SnExtractFieldList -Table metric_instance))
+                }
+                Write-SnLog -Level INFO -Message "Fetched $($stateChanges.Count) state-change rows from $stateSource"
+            }
         }
 
         $paths = @{
@@ -289,6 +375,7 @@ function Invoke-SnExtract {
             StartedAtUtc   = $startedAt
             EndedAtUtc     = $endedAt
             DataRoot       = $dataRootResolved
+            Transport      = $transportLabel
         }
     }
     catch {
