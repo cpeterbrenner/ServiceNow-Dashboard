@@ -10,6 +10,10 @@
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
+# Module folder (src/SnMetrics); repo root is two levels up for default config path.
+$script:SnMetricsModuleRoot = $PSScriptRoot
+$script:SnMetricsRepoRoot   = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+
 $privatePath = Join-Path $PSScriptRoot 'Private'
 $publicPath  = Join-Path $PSScriptRoot 'Public'
 

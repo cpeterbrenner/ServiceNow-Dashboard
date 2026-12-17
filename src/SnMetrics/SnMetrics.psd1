@@ -7,7 +7,7 @@
     Copyright         = '(c) AAES. All rights reserved.'
     Description       = 'ServiceNow help desk metrics: extract, transform, and curated CSV pipeline for Power BI.'
     PowerShellVersion = '7.4'
-    FunctionsToExport = @()
+    FunctionsToExport = @('Get-SnConfig')
     CmdletsToExport   = @()
     VariablesToExport = @()
     AliasesToExport   = @()

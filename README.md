@@ -19,12 +19,12 @@ Design, metrics, and build phases: **[docs/BRIEF.md](docs/BRIEF.md)**.
 
 ## Status
 
-Phase 0 scaffold only. Config CSVs have schema headers; populate them in Phase 1. Module and scripts are stubs that load cleanly; business logic arrives in later phases.
+Phase 1 complete: config files are populated and `Get-SnConfig` loads and validates them. Extract, transform, and Power BI arrive in later phases.
 
-## Prerequisites (later phases)
+## Prerequisites
 
 - PowerShell 7.4+ (`pwsh`)
-- Pester 5
+- Pester 5 (for tests)
 - Power BI Desktop (for Phase 5+)
 - ServiceNow login stored via `scripts/Set-SnCredential.ps1` (Phase 2) — never commit credentials
 
@@ -32,10 +32,14 @@ Phase 0 scaffold only. Config CSVs have schema headers; populate them in Phase 1
 
 ```powershell
 Import-Module ./src/SnMetrics -Force
+Get-SnConfig
+Invoke-Pester ./tests
 ```
 
-## Config notes (for Phase 1)
+## Config notes
 
-- Replace `InstanceUrl` in `config/settings.json` with your instance (no secrets in that file).
-- Fill `roster.csv` and `holidays.csv` with real values; confirm holidays against the AAES calendar.
-- To find a user `sys_id`, open the user record in ServiceNow — the id is in the URL or the list column.
+- Replace `InstanceUrl` in `config/settings.json` with your instance hostname (no secrets in that file).
+- **Holidays:** `config/holidays.csv` is seeded with US federal holidays (observed dates where the holiday falls on a weekend) for about 12 months back and 12 months ahead. **Peter must confirm** these against the AAES calendar and edit the file before relying on metrics.
+- **Roster:** Replace the two example rows in `config/roster.csv` with real agents. Leave `EndDate` blank for current agents. To find a user `sys_id`, open the user record in ServiceNow — the id is in the URL (`sys_id=…`) or add the Sys ID column on a `sys_user` list view.
+- Absences (`config/absences.csv`) are optional PTO days keyed by `UserSysId` and `Date`.
+- Score component weights in `config/score_config.csv` must sum to 100; `Get-SnConfig` enforces that.

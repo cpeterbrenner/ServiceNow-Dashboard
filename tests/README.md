@@ -1,5 +1,12 @@
 # Tests
 
-Pester 5 tests live here: one file per public function (see `docs/BRIEF.md`).
+Pester 5+ tests: one file per public function (see `docs/BRIEF.md`).
 
-Phase 0 has no public functions yet. Phase 1 adds `Get-SnConfig` and its tests.
+```powershell
+Import-Module ./src/SnMetrics -Force
+Invoke-Pester ./tests
+```
+
+| File | Covers |
+| --- | --- |
+| `Get-SnConfig.Tests.ps1` | Config load and validation (Phase 1) |
