@@ -5,9 +5,13 @@ function Get-SnListDoCount {
         Counts ServiceNow rows via Chrome list.do CSV export (Browser auth path).
 
     .DESCRIPTION
-        Downloads a minimal CSV (sys_id only) for the given table/query and returns
-        the row count. Used by reconciliation when AuthMode=Browser instead of the
-        Aggregate (stats) API.
+        Downloads a minimal CSV for the given table/query and returns the row count.
+        Used by reconciliation when AuthMode=Browser instead of the Aggregate API.
+        When -CompanyExcludePrefix is set, exports company.name as well and drops
+        rows whose company name starts with that prefix (case-insensitive). Empty
+        company is kept. list.do encoded queries do not reliably apply
+        company.name NOT LIKE, so exclusion is enforced client-side to match
+        transform scope.
 
     .PARAMETER InstanceUrl
         ServiceNow instance base URL.
@@ -33,8 +37,11 @@ function Get-SnListDoCount {
     .PARAMETER DownloadsFolder
         Optional Downloads folder override.
 
+    .PARAMETER CompanyExcludePrefix
+        When set (for example BSI), exclude matching company.name rows after download.
+
     .EXAMPLE
-        Get-SnListDoCount -InstanceUrl $url -Table incident -Query $q -DestinationPath $path -ProfileDirectory $profile
+        Get-SnListDoCount -InstanceUrl $url -Table incident -Query $q -DestinationPath $path -ProfileDirectory $profile -CompanyExcludePrefix 'BSI'
     #>
     [CmdletBinding()]
     [OutputType([int])]
@@ -66,14 +73,28 @@ function Get-SnListDoCount {
         [string]$ChromePath,
 
         [Parameter()]
-        [string]$DownloadsFolder
+        [string]$DownloadsFolder,
+
+        [Parameter()]
+        [string]$CompanyExcludePrefix
     )
+
+    $fields = 'sys_id'
+    $excludePrefix = if ([string]::IsNullOrWhiteSpace($CompanyExcludePrefix)) {
+        ''
+    }
+    else {
+        $CompanyExcludePrefix.Trim()
+    }
+    if (-not [string]::IsNullOrWhiteSpace($excludePrefix)) {
+        $fields = 'sys_id,company.name'
+    }
 
     $exportParams = @{
         InstanceUrl     = $InstanceUrl
         Table           = $Table
         Query           = $Query
-        Fields          = 'sys_id'
+        Fields          = $fields
         DestinationPath = $DestinationPath
         TimeoutSec      = $TimeoutSec
     }
@@ -88,5 +109,23 @@ function Get-SnListDoCount {
     }
 
     $rows = @(Invoke-SnListDoCsvExport @exportParams)
-    return $rows.Count
+    if ([string]::IsNullOrWhiteSpace($excludePrefix) -or $rows.Count -eq 0) {
+        return $rows.Count
+    }
+
+    $kept = @(
+        $rows | Where-Object {
+            $companyName = Get-SnRowProperty -Row $_ -Name 'company.name'
+            if ([string]::IsNullOrWhiteSpace($companyName)) {
+                $companyName = Get-SnRowProperty -Row $_ -Name 'company'
+            }
+            if ([string]::IsNullOrWhiteSpace($companyName)) {
+                $true
+            }
+            else {
+                -not $companyName.StartsWith($excludePrefix, [System.StringComparison]::OrdinalIgnoreCase)
+            }
+        }
+    )
+    return $kept.Count
 }

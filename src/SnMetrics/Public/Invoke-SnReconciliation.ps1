@@ -138,7 +138,9 @@ function Invoke-SnReconciliation {
 
     try {
         if ($useListDo) {
-            $stateStyle = 'Display'
+            # Encoded queries need numeric state codes; BSI exclusion is applied
+            # client-side in Get-SnListDoCount (list.do NOT LIKE on company.name is unreliable).
+            $stateStyle = 'Value'
             $loginParams = @{
                 InstanceUrl = [string]$Settings.InstanceUrl
             }
@@ -150,7 +152,7 @@ function Invoke-SnReconciliation {
             if (-not (Test-Path -LiteralPath $stagingDir)) {
                 New-Item -ItemType Directory -Path $stagingDir -Force | Out-Null
             }
-            Write-SnLog -Level INFO -Message "Reconciliation transport=ListDo (Chrome CSV counts)"
+            Write-SnLog -Level INFO -Message "Reconciliation transport=ListDo (Chrome CSV counts; BSI filtered client-side)"
         }
         else {
             $auth = Resolve-SnAuth -Settings $Settings -ConfigRoot $ConfigRoot -Session $Session -Credential $Credential
@@ -191,7 +193,9 @@ function Invoke-SnReconciliation {
             }
         }
         $excluded = Get-SnExcludedCompanies @excludeParams
-        $bsiClause = [string]$excluded.Clause
+        # ListDo: omit broken company.name NOT LIKE from the query; count path filters BSI locally.
+        $bsiClause = if ($useListDo) { '' } else { [string]$excluded.Clause }
+        $companyExcludePrefix = [string]$Settings.CompanyExcludePrefix
 
         $months = @(Get-SnReconciliationMonths -MonthCount $MonthCount -AsOfUtc $AsOfUtc)
         $tableMap = @(
@@ -224,13 +228,16 @@ function Invoke-SnReconciliation {
 
                     if ($useListDo) {
                         $stagingPath = Join-Path $stagingDir ("{0}_{1}_{2}.csv" -f $tm.Table, $metric, $month.MonthKey)
-                        $apiCount = Get-SnListDoCount `
-                            -InstanceUrl ([string]$Settings.InstanceUrl) `
-                            -Table $tm.Table `
-                            -Query $query `
-                            -DestinationPath $stagingPath `
-                            -ProfileDirectory $profileDir `
-                            -TimeoutSec $csvTimeoutSec
+                        $listDoParams = @{
+                            InstanceUrl          = [string]$Settings.InstanceUrl
+                            Table                = $tm.Table
+                            Query                = $query
+                            DestinationPath      = $stagingPath
+                            ProfileDirectory     = $profileDir
+                            TimeoutSec           = $csvTimeoutSec
+                            CompanyExcludePrefix = $companyExcludePrefix
+                        }
+                        $apiCount = Get-SnListDoCount @listDoParams
                     }
                     else {
                         $aggParams = @{

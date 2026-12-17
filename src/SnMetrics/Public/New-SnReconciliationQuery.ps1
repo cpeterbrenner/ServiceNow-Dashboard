@@ -1,4 +1,4 @@
-#Requires -Version 7.4
+﻿#Requires -Version 7.4
 function New-SnReconciliationQuery {
     <#
     .SYNOPSIS
@@ -9,8 +9,8 @@ function New-SnReconciliationQuery {
         Opened: opened_at in [Start, End).
         Resolved: incidents use resolved_at + resolved/closed states; requests use
         closed_at + closed-complete states.
-        -StateStyle Value (default) uses Table API choice values (6/7, 3).
-        -StateStyle Display uses list.do labels (Closed/Resolved, Closed Complete).
+        Encoded queries (Table API and list.do) require choice values, not labels.
+        -StateStyle Value (default) and Display both emit stateIN6,7 / state=3.
 
     .PARAMETER Table
         incident or sc_req_item.
@@ -31,7 +31,7 @@ function New-SnReconciliationQuery {
         Optional clause from New-SnBsiExclusionClause.
 
     .PARAMETER StateStyle
-        Value for Aggregate/Table API; Display for list.do CSV exports.
+        Retained for callers; both Value and Display use numeric state codes.
 
     .EXAMPLE
         New-SnReconciliationQuery -Table incident -Metric Opened -ServiceOfferingName 'AAES North America User IT Workplace' -MonthStartDate '2026-06-01' -MonthEndExclusiveDate '2026-07-01'
@@ -75,25 +75,11 @@ function New-SnReconciliationQuery {
         $query = "$offering^opened_at>=$startJs^opened_at<$endJs"
     }
     elseif ($Table -eq 'incident') {
-        $statePart = if ($StateStyle -eq 'Display') {
-            'stateINClosed,Resolved'
-        }
-        else {
-            'stateIN6,7'
-        }
-        $query = "$offering^$statePart^resolved_at>=$startJs^resolved_at<$endJs"
+        # Choice values only — display labels (Closed/Resolved) return zero rows in list.do.
+        $query = "$offering^stateIN6,7^resolved_at>=$startJs^resolved_at<$endJs"
     }
     else {
-        if ($StateStyle -eq 'Display') {
-            # NQ keeps closed_at bounds on both Closed Complete and Fulfilled branches.
-            $query = (
-                "$offering^state=Closed Complete^closed_at>=$startJs^closed_at<$endJs" +
-                "^NQ$offering^state=Fulfilled^closed_at>=$startJs^closed_at<$endJs"
-            )
-        }
-        else {
-            $query = "$offering^state=3^closed_at>=$startJs^closed_at<$endJs"
-        }
+        $query = "$offering^state=3^closed_at>=$startJs^closed_at<$endJs"
     }
 
     if (-not [string]::IsNullOrWhiteSpace($BsiClause)) {
