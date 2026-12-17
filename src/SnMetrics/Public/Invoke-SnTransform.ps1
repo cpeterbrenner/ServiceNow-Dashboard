@@ -160,8 +160,8 @@ function Invoke-SnTransform {
         if ([string]::IsNullOrWhiteSpace($ticketKey)) { return }
 
         $priorityText = Get-SnRowProperty -Row $Row -Name 'priority'
-        $priority = 0
-        if (-not [int]::TryParse($priorityText, [ref]$priority) -or $priority -lt 1 -or $priority -gt 5) {
+        $priority = ConvertTo-SnPriority -Value $priorityText
+        if ($null -eq $priority) {
             Write-SnLog -Level WARN -Message "Skipping ticket $ticketKey with invalid priority '$priorityText'"
             return
         }

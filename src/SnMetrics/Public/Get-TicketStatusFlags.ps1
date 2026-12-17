@@ -5,8 +5,10 @@ function Get-TicketStatusFlags {
         Computes IsOpen, IsResolved, IsCancelled, IsOnHold, and BusinessDaysSinceUpdate.
 
     .DESCRIPTION
-        Incident: Resolved/Closed = state 6 or 7 with resolved_at; Cancelled = 8; On Hold = 3.
-        Request: Resolved = state 3 (Closed Complete); Cancelled = 4 or 7; On Hold = -5.
+        Incident: Resolved/Closed = state 6 or 7 (or labels Closed/Resolved) with resolved_at;
+        Cancelled = 8 or Cancelled; On Hold = 3 or Waiting for response / Pending*.
+        Request: Resolved = state 3 or Closed Complete / Fulfilled; Cancelled = 4 or 7 or
+        Closed Incomplete; On Hold = -5 or Waiting for response / Pending*.
         BusinessDaysSinceUpdate is the DimDate BusinessDayIndex delta from LastUpdateUtc
         (or OpenedUtc) to AsOfUtc.
 
@@ -73,29 +75,52 @@ function Get-TicketStatusFlags {
     )
 
     $stateText = if ($null -eq $State) { '' } else { $State.Trim() }
+    $stateKey = $stateText.ToLowerInvariant()
     $isResolved = $false
     $isCancelled = $false
     $isOnHold = $false
 
+    # Table API uses numeric state; list.do CSV exports display labels.
     if ($TicketType -eq 'Incident') {
-        if (($stateText -eq '6' -or $stateText -eq '7') -and $null -ne $ResolvedAtUtc) {
+        $resolvedCodes = ($stateText -eq '6' -or $stateText -eq '7')
+        $resolvedLabels = ($stateKey -eq 'closed' -or $stateKey -eq 'resolved')
+        if (($resolvedCodes -or $resolvedLabels) -and $null -ne $ResolvedAtUtc) {
             $isResolved = $true
         }
-        if ($stateText -eq '8') {
+        if ($stateText -eq '8' -or $stateKey -eq 'cancelled' -or $stateKey -eq 'canceled') {
             $isCancelled = $true
         }
-        if ($stateText -eq '3') {
+        if (
+            $stateText -eq '3' -or
+            $stateKey -eq 'on hold' -or
+            $stateKey -eq 'awaiting user' -or
+            $stateKey -eq 'waiting for response' -or
+            $stateKey.StartsWith('pending')
+        ) {
             $isOnHold = $true
         }
     }
     else {
-        if ($stateText -eq '3') {
+        $resolvedCodes = ($stateText -eq '3')
+        $resolvedLabels = ($stateKey -eq 'closed complete' -or $stateKey -eq 'fulfilled')
+        if ($resolvedCodes -or $resolvedLabels) {
             $isResolved = $true
         }
-        if ($stateText -eq '4' -or $stateText -eq '7') {
+        if (
+            $stateText -eq '4' -or
+            $stateText -eq '7' -or
+            $stateKey -eq 'closed incomplete' -or
+            $stateKey -eq 'closed skipped' -or
+            $stateKey -eq 'cancelled' -or
+            $stateKey -eq 'canceled'
+        ) {
             $isCancelled = $true
         }
-        if ($stateText -eq '-5') {
+        if (
+            $stateText -eq '-5' -or
+            $stateKey -eq 'waiting for response' -or
+            $stateKey.StartsWith('pending')
+        ) {
             $isOnHold = $true
         }
     }

@@ -44,6 +44,7 @@
         'Get-FcrFlags'
         'Get-RequestResolver'
         'Get-TicketStatusFlags'
+        'ConvertTo-SnPriority'
         'Select-SnInScopeTickets'
         'New-SnDimDate'
         'New-SnDimAgent'
