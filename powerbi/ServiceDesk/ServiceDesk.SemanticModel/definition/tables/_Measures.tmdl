@@ -280,22 +280,28 @@ table _Measures
 		lineageTag: cd6cc0d3-488a-5cad-898c-a8c49cd9a153
 
 	measure 'Active Business Days' =
+			VAR WindowStart = [Score Window Start]
+			VAR WindowEnd = [Latest Data Date]
+			RETURN
 			CALCULATE (
 			    COUNTROWS ( DimAgentDay ),
 			    DimAgentDay[IsAbsent] = 0,
-			    DimDate[Date] >= [Score Window Start],
-			    DimDate[Date] <= [Latest Data Date]
+			    DimDate[Date] >= WindowStart,
+			    DimDate[Date] <= WindowEnd
 			)
 		formatString: "#,##0"
 		displayFolder: Agent
 		lineageTag: 9d304200-0637-5c8a-b94b-9d85b9f93dd0
 
 	measure 'Resolved per Active Day' =
+			VAR WindowStart = [Score Window Start]
+			VAR WindowEnd = [Latest Data Date]
+			RETURN
 			DIVIDE (
 			    CALCULATE (
 			        [Agent Resolved],
-			        DimDate[Date] >= [Score Window Start],
-			        DimDate[Date] <= [Latest Data Date]
+			        DimDate[Date] >= WindowStart,
+			        DimDate[Date] <= WindowEnd
 			    ),
 			    [Active Business Days]
 			)
@@ -313,98 +319,125 @@ table _Measures
 		lineageTag: 523f638a-012a-5e0e-9c1a-028d592e0c0c
 
 	measure 'Agent Median Resolve Vs Target %' =
+			VAR WindowStart = [Score Window Start]
+			VAR WindowEnd = [Latest Data Date]
+			RETURN
 			CALCULATE (
 			    MEDIAN ( FactTicket[ResolveVsTargetPct] ),
 			    FactTicket[IsResolved] = 1,
 			    USERELATIONSHIP ( FactTicket[EndDate], DimDate[Date] ),
 			    TREATAS ( VALUES ( DimAgent[AgentKey] ), FactTicket[ResolvedByKey] ),
-			    DimDate[Date] >= [Score Window Start],
-			    DimDate[Date] <= [Latest Data Date]
+			    DimDate[Date] >= WindowStart,
+			    DimDate[Date] <= WindowEnd
 			)
 		formatString: 0.0
 		displayFolder: Agent
 		lineageTag: ea3cba33-49a1-5dc1-b8c1-1c97718e0a84
 
 	measure 'Agent FCR Eligible Count' =
+			VAR WindowStart = [Score Window Start]
+			VAR WindowEnd = [Latest Data Date]
+			RETURN
 			CALCULATE (
 			    COUNTROWS ( FactTicket ),
 			    FactTicket[FCREligible] = 1,
 			    USERELATIONSHIP ( FactTicket[EndDate], DimDate[Date] ),
 			    TREATAS ( VALUES ( DimAgent[AgentKey] ), FactTicket[OpenedByKey] ),
-			    DimDate[Date] >= [Score Window Start],
-			    DimDate[Date] <= [Latest Data Date]
+			    DimDate[Date] >= WindowStart,
+			    DimDate[Date] <= WindowEnd
 			)
 		formatString: "#,##0"
 		displayFolder: Agent
 		lineageTag: ddbb4570-85a8-53e5-b238-97f78d3da385
 
 	measure 'Agent Response Sample Count' =
+			VAR WindowStart = [Score Window Start]
+			VAR WindowEnd = [Latest Data Date]
+			RETURN
 			CALCULATE (
 			    COUNTROWS ( FactTicket ),
 			    NOT ISBLANK ( FactTicket[MetResponse] ),
 			    TREATAS ( VALUES ( DimAgent[AgentKey] ), FactTicket[FirstResponderKey] ),
-			    DimDate[Date] >= [Score Window Start],
-			    DimDate[Date] <= [Latest Data Date]
+			    DimDate[Date] >= WindowStart,
+			    DimDate[Date] <= WindowEnd
 			)
 		formatString: "#,##0"
 		displayFolder: Agent
 		lineageTag: 01c31d2a-9bbd-53ba-b9b0-b03d6606f0bd
 
 	measure 'Agent Resolve Target Met % (Window)' =
+			VAR WindowStart = [Score Window Start]
+			VAR WindowEnd = [Latest Data Date]
+			RETURN
 			CALCULATE (
 			    [Agent Resolve Target Met %],
-			    DimDate[Date] >= [Score Window Start],
-			    DimDate[Date] <= [Latest Data Date]
+			    DimDate[Date] >= WindowStart,
+			    DimDate[Date] <= WindowEnd
 			)
 		formatString: "0.0%"
 		displayFolder: Agent
 		lineageTag: 0fce52ab-c771-5d05-90a1-492cebfd474f
 
 	measure 'Agent FCR % (Window)' =
+			VAR WindowStart = [Score Window Start]
+			VAR WindowEnd = [Latest Data Date]
+			RETURN
 			CALCULATE (
 			    [Agent FCR %],
-			    DimDate[Date] >= [Score Window Start],
-			    DimDate[Date] <= [Latest Data Date]
+			    DimDate[Date] >= WindowStart,
+			    DimDate[Date] <= WindowEnd
 			)
 		formatString: "0.0%"
 		displayFolder: Agent
 		lineageTag: 4490b77f-be45-5374-bf74-3eb5d15e7241
 
 	measure 'Agent Response Target Met % (Window)' =
+			VAR WindowStart = [Score Window Start]
+			VAR WindowEnd = [Latest Data Date]
+			RETURN
 			CALCULATE (
 			    [Agent Response Target Met %],
-			    DimDate[Date] >= [Score Window Start],
-			    DimDate[Date] <= [Latest Data Date]
+			    DimDate[Date] >= WindowStart,
+			    DimDate[Date] <= WindowEnd
 			)
 		formatString: "0.0%"
 		displayFolder: Agent
 		lineageTag: 48149c47-4ee8-556a-8ef8-04940038320a
 
 	measure 'Agent Reopen Rate % (Window)' =
+			VAR WindowStart = [Score Window Start]
+			VAR WindowEnd = [Latest Data Date]
+			RETURN
 			CALCULATE (
 			    [Agent Reopen Rate %],
-			    DimDate[Date] >= [Score Window Start],
-			    DimDate[Date] <= [Latest Data Date]
+			    DimDate[Date] >= WindowStart,
+			    DimDate[Date] <= WindowEnd
 			)
 		formatString: "0.0%"
 		displayFolder: Agent
 		lineageTag: a48465b3-0985-5f66-aca0-8d107b45c1b2
 
 	measure 'Agent Reassignment Rate % (Window)' =
+			VAR WindowStart = [Score Window Start]
+			VAR WindowEnd = [Latest Data Date]
+			RETURN
 			CALCULATE (
 			    [Agent Reassignment Rate %],
-			    DimDate[Date] >= [Score Window Start],
-			    DimDate[Date] <= [Latest Data Date]
+			    DimDate[Date] >= WindowStart,
+			    DimDate[Date] <= WindowEnd
 			)
 		formatString: "0.0%"
 		displayFolder: Agent
 		lineageTag: 82c25a49-ae69-5f8b-a562-05d0a3105f94
 
 	measure 'Agent Resolved (Window)' =
+			VAR WindowStart = [Score Window Start]
+			VAR WindowEnd = [Latest Data Date]
+			RETURN
 			CALCULATE (
 			    [Agent Resolved],
-			    DimDate[Date] >= [Score Window Start],
-			    DimDate[Date] <= [Latest Data Date]
+			    DimDate[Date] >= WindowStart,
+			    DimDate[Date] <= WindowEnd
 			)
 		formatString: "#,##0"
 		displayFolder: Agent

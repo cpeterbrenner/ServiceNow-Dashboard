@@ -428,11 +428,14 @@ Non-absent DimAgentDay rows in the score window.
 - Format: `#,##0`
 
 ```dax
+VAR WindowStart = [Score Window Start]
+VAR WindowEnd = [Latest Data Date]
+RETURN
 CALCULATE (
     COUNTROWS ( DimAgentDay ),
     DimAgentDay[IsAbsent] = 0,
-    DimDate[Date] >= [Score Window Start],
-    DimDate[Date] <= [Latest Data Date]
+    DimDate[Date] >= WindowStart,
+    DimDate[Date] <= WindowEnd
 )
 ```
 
@@ -444,11 +447,14 @@ Agent resolved tickets per active business day in the score window.
 - Format: `0.00`
 
 ```dax
+VAR WindowStart = [Score Window Start]
+VAR WindowEnd = [Latest Data Date]
+RETURN
 DIVIDE (
     CALCULATE (
         [Agent Resolved],
-        DimDate[Date] >= [Score Window Start],
-        DimDate[Date] <= [Latest Data Date]
+        DimDate[Date] >= WindowStart,
+        DimDate[Date] <= WindowEnd
     ),
     [Active Business Days]
 )
@@ -476,13 +482,16 @@ Median ResolveVsTargetPct (percent of priority target) for the agent in the wind
 - Format: `0.0`
 
 ```dax
+VAR WindowStart = [Score Window Start]
+VAR WindowEnd = [Latest Data Date]
+RETURN
 CALCULATE (
     MEDIAN ( FactTicket[ResolveVsTargetPct] ),
     FactTicket[IsResolved] = 1,
     USERELATIONSHIP ( FactTicket[EndDate], DimDate[Date] ),
     TREATAS ( VALUES ( DimAgent[AgentKey] ), FactTicket[ResolvedByKey] ),
-    DimDate[Date] >= [Score Window Start],
-    DimDate[Date] <= [Latest Data Date]
+    DimDate[Date] >= WindowStart,
+    DimDate[Date] <= WindowEnd
 )
 ```
 
@@ -494,13 +503,16 @@ FCR-eligible incidents for the agent opener in the score window.
 - Format: `#,##0`
 
 ```dax
+VAR WindowStart = [Score Window Start]
+VAR WindowEnd = [Latest Data Date]
+RETURN
 CALCULATE (
     COUNTROWS ( FactTicket ),
     FactTicket[FCREligible] = 1,
     USERELATIONSHIP ( FactTicket[EndDate], DimDate[Date] ),
     TREATAS ( VALUES ( DimAgent[AgentKey] ), FactTicket[OpenedByKey] ),
-    DimDate[Date] >= [Score Window Start],
-    DimDate[Date] <= [Latest Data Date]
+    DimDate[Date] >= WindowStart,
+    DimDate[Date] <= WindowEnd
 )
 ```
 
@@ -512,12 +524,15 @@ Tickets with a known MetResponse for the agent first responder in the window.
 - Format: `#,##0`
 
 ```dax
+VAR WindowStart = [Score Window Start]
+VAR WindowEnd = [Latest Data Date]
+RETURN
 CALCULATE (
     COUNTROWS ( FactTicket ),
     NOT ISBLANK ( FactTicket[MetResponse] ),
     TREATAS ( VALUES ( DimAgent[AgentKey] ), FactTicket[FirstResponderKey] ),
-    DimDate[Date] >= [Score Window Start],
-    DimDate[Date] <= [Latest Data Date]
+    DimDate[Date] >= WindowStart,
+    DimDate[Date] <= WindowEnd
 )
 ```
 
@@ -529,10 +544,13 @@ Agent resolution compliance restricted to the score window.
 - Format: `0.0%`
 
 ```dax
+VAR WindowStart = [Score Window Start]
+VAR WindowEnd = [Latest Data Date]
+RETURN
 CALCULATE (
     [Agent Resolve Target Met %],
-    DimDate[Date] >= [Score Window Start],
-    DimDate[Date] <= [Latest Data Date]
+    DimDate[Date] >= WindowStart,
+    DimDate[Date] <= WindowEnd
 )
 ```
 
@@ -544,10 +562,13 @@ Agent FCR restricted to the score window.
 - Format: `0.0%`
 
 ```dax
+VAR WindowStart = [Score Window Start]
+VAR WindowEnd = [Latest Data Date]
+RETURN
 CALCULATE (
     [Agent FCR %],
-    DimDate[Date] >= [Score Window Start],
-    DimDate[Date] <= [Latest Data Date]
+    DimDate[Date] >= WindowStart,
+    DimDate[Date] <= WindowEnd
 )
 ```
 
@@ -559,10 +580,13 @@ Agent response compliance restricted to the score window.
 - Format: `0.0%`
 
 ```dax
+VAR WindowStart = [Score Window Start]
+VAR WindowEnd = [Latest Data Date]
+RETURN
 CALCULATE (
     [Agent Response Target Met %],
-    DimDate[Date] >= [Score Window Start],
-    DimDate[Date] <= [Latest Data Date]
+    DimDate[Date] >= WindowStart,
+    DimDate[Date] <= WindowEnd
 )
 ```
 
@@ -574,10 +598,13 @@ Agent reopen rate restricted to the score window.
 - Format: `0.0%`
 
 ```dax
+VAR WindowStart = [Score Window Start]
+VAR WindowEnd = [Latest Data Date]
+RETURN
 CALCULATE (
     [Agent Reopen Rate %],
-    DimDate[Date] >= [Score Window Start],
-    DimDate[Date] <= [Latest Data Date]
+    DimDate[Date] >= WindowStart,
+    DimDate[Date] <= WindowEnd
 )
 ```
 
@@ -589,10 +616,13 @@ Agent reassignment rate restricted to the score window.
 - Format: `0.0%`
 
 ```dax
+VAR WindowStart = [Score Window Start]
+VAR WindowEnd = [Latest Data Date]
+RETURN
 CALCULATE (
     [Agent Reassignment Rate %],
-    DimDate[Date] >= [Score Window Start],
-    DimDate[Date] <= [Latest Data Date]
+    DimDate[Date] >= WindowStart,
+    DimDate[Date] <= WindowEnd
 )
 ```
 
@@ -604,10 +634,13 @@ Agent resolved count restricted to the score window.
 - Format: `#,##0`
 
 ```dax
+VAR WindowStart = [Score Window Start]
+VAR WindowEnd = [Latest Data Date]
+RETURN
 CALCULATE (
     [Agent Resolved],
-    DimDate[Date] >= [Score Window Start],
-    DimDate[Date] <= [Latest Data Date]
+    DimDate[Date] >= WindowStart,
+    DimDate[Date] <= WindowEnd
 )
 ```
 
