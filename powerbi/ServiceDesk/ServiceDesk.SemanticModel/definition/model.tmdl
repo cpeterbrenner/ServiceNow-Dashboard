@@ -10,12 +10,12 @@ model Model
 
 	annotation __PBI_TimeIntelligenceEnabled = 0
 
-	ref table FactTicket
-	ref table DimDate
-	ref table DimAgent
-	ref table DimAgentDay
-	ref table DimTarget
-	ref table ConfigScore
-	ref table RunLog
-	ref table ScoreWindow
-	ref table _Measures
+ref table FactTicket
+ref table DimDate
+ref table DimAgent
+ref table DimAgentDay
+ref table DimTarget
+ref table ConfigScore
+ref table RunLog
+ref table ScoreWindow
+ref table _Measures

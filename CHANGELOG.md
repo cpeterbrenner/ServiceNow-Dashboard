@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Power BI Desktop TMDL open failure (`Unexpected line type: ReferenceObject` on `ref table`): unindent `ref table` lines in `model.tmdl` so they sit at column 0 under `model` (Desktop does not accept tab-indented refs).
+
 ### Changed
 
 - Default extract transport (`AuthMode=Browser`) is **Chrome list.do CSV download**, matching the working KPI `Export-ServiceNowIncidents.ps1` / `Export-ServiceNowRequestedItems.ps1` pattern: open `{InstanceUrl}/sp`, press Enter after SSO, then `{table}_list.do?CSV&sysparm_query=…&sysparm_fields=…` with `--user-data-dir` and Downloads-folder wait. Query filters still follow **BRIEF** (`service_offering` + BSI), not KPI `assignment_group` filters.
