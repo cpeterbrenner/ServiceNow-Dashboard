@@ -1,10 +1,10 @@
 #Requires -Version 7.4
 <#
 .SYNOPSIS
-    SnMetrics module root. Public and private functions are loaded in later phases.
+    SnMetrics module root for the ServiceNow help desk metrics pipeline.
 .DESCRIPTION
-    Phase 0 scaffold: loads any .ps1 files under Public/ and Private/ when present.
-    Business rules and ServiceNow client functions are added in Phases 1–4.
+    Loads private then public function scripts. Phase 2 exports the ServiceNow REST
+    client, credential helpers, access probe, and logging alongside Get-SnConfig.
 #>
 
 Set-StrictMode -Version Latest
@@ -14,20 +14,49 @@ $ErrorActionPreference = 'Stop'
 $script:SnMetricsModuleRoot = $PSScriptRoot
 $script:SnMetricsRepoRoot   = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 
+# Test seam for Pester mocks of Invoke-RestMethod (cannot populate *Variable params).
+$script:SnIrmTestStatusCode = $null
+$script:SnIrmTestHeaders = $null
+
 $privatePath = Join-Path $PSScriptRoot 'Private'
 $publicPath  = Join-Path $PSScriptRoot 'Public'
 
-Get-ChildItem -Path $privatePath -Filter '*.ps1' -ErrorAction SilentlyContinue |
-    ForEach-Object { . $_.FullName }
-
-$publicFunctions = @(
-    Get-ChildItem -Path $publicPath -Filter '*.ps1' -ErrorAction SilentlyContinue
+# Load Write-SnLog first so private helpers can call it during import-time init if needed.
+$orderedPublic = @(
+    'Write-SnLog.ps1'
+    'Get-SnConfig.ps1'
+    'Get-SnCredential.ps1'
+    'Get-SnTableRecords.ps1'
+    'Get-SnRecordsByIdBatch.ps1'
+    'Test-SnAccess.ps1'
 )
 
-foreach ($functionFile in $publicFunctions) {
-    . $functionFile.FullName
+Get-ChildItem -Path $privatePath -Filter '*.ps1' -ErrorAction SilentlyContinue |
+    Sort-Object Name |
+    ForEach-Object { . $_.FullName }
+
+# Dot-source Write-SnLog before other private? Initialize-SnCredentialManager needs it at runtime only.
+# Ensure public load order: Write-SnLog before credential helpers.
+$loaded = @{}
+foreach ($name in $orderedPublic) {
+    $path = Join-Path $publicPath $name
+    if (Test-Path -LiteralPath $path) {
+        . $path
+        $loaded[$name] = $true
+    }
 }
 
-if ($publicFunctions.Count -gt 0) {
-    Export-ModuleMember -Function $publicFunctions.BaseName
-}
+Get-ChildItem -Path $publicPath -Filter '*.ps1' -ErrorAction SilentlyContinue |
+    Where-Object { -not $loaded.ContainsKey($_.Name) } |
+    ForEach-Object { . $_.FullName }
+
+$exportList = @(
+    'Get-SnConfig'
+    'Get-SnCredential'
+    'Set-SnCredential'
+    'Get-SnTableRecords'
+    'Get-SnRecordsByIdBatch'
+    'Test-SnAccess'
+    'Write-SnLog'
+)
+Export-ModuleMember -Function $exportList

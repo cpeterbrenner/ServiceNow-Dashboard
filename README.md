@@ -19,20 +19,24 @@ Design, metrics, and build phases: **[docs/BRIEF.md](docs/BRIEF.md)**.
 
 ## Status
 
-Phase 1 complete: config files are populated and `Get-SnConfig` loads and validates them. Extract, transform, and Power BI arrive in later phases.
+Phase 2 complete: ServiceNow REST client, credential storage, access probe, and logging are in `src/SnMetrics`. Extract, transform, and Power BI arrive in later phases.
 
 ## Prerequisites
 
 - PowerShell 7.4+ (`pwsh`)
 - Pester 5 (for tests)
+- Windows Credential Manager + `TUN.CredentialManager` (installed on first credential save)
 - Power BI Desktop (for Phase 5+)
-- ServiceNow login stored via `scripts/Set-SnCredential.ps1` (Phase 2) — never commit credentials
+- ServiceNow login stored via `scripts/Set-SnCredential.ps1` — never commit credentials
 
 ## Quick check
 
 ```powershell
 Import-Module ./src/SnMetrics -Force
 Get-SnConfig
+# On Windows, after setting InstanceUrl in config/settings.json:
+#   ./scripts/Set-SnCredential.ps1
+#   Test-SnAccess   # writes data/state/access.json
 Invoke-Pester ./tests
 ```
 
