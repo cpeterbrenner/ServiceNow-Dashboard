@@ -87,7 +87,7 @@ table FactTicket
 
 	column OpenedAtET
 		dataType: dateTime
-		formatString: yyyy-MM-dd HH:mm:ss
+		formatString: "yyyy-MM-dd HH:mm:ss"
 		lineageTag: 7a36f966-9f85-5e84-9a30-528bf62e1345
 		summarizeBy: none
 		sourceColumn: OpenedAtET
@@ -101,7 +101,7 @@ table FactTicket
 
 	column EndAtET
 		dataType: dateTime
-		formatString: yyyy-MM-dd HH:mm:ss
+		formatString: "yyyy-MM-dd HH:mm:ss"
 		lineageTag: 6c6ec242-d7fa-5ae9-84b6-56fa1c700e77
 		summarizeBy: none
 		sourceColumn: EndAtET
@@ -139,7 +139,7 @@ table FactTicket
 
 	column FirstResponseAtET
 		dataType: dateTime
-		formatString: yyyy-MM-dd HH:mm:ss
+		formatString: "yyyy-MM-dd HH:mm:ss"
 		lineageTag: 54326917-0112-554f-8bc0-07678396ce64
 		summarizeBy: none
 		sourceColumn: FirstResponseAtET

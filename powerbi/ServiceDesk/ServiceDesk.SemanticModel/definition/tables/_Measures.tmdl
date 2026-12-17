@@ -812,7 +812,7 @@ table _Measures
 			    MAX ( RunLog[EndedAtUtc] ),
 			    RunLog[Status] = "Success"
 			)
-			formatString: yyyy-MM-dd HH:mm
+			formatString: "yyyy-MM-dd HH:mm"
 			displayFolder: Volume
 			lineageTag: d8196027-baba-5d47-9682-2da051fa1238
 		lineageTag: e0f92e72-77bc-43df-8e09-9868fdfba808
