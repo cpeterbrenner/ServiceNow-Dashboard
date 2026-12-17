@@ -1,6 +1,6 @@
 @{
     RootModule        = 'SnMetrics.psm1'
-    ModuleVersion     = '0.3.0'
+    ModuleVersion     = '0.4.0'
     GUID              = 'a1b2c3d4-e5f6-7890-abcd-ef1234567890'
     Author            = 'AAES North American IT'
     CompanyName       = 'AAES'
@@ -30,6 +30,19 @@
         'Get-SnExcludedCompanies'
         'Get-SnStateChangeSource'
         'Invoke-SnExtract'
+        'Get-BusinessMinutes'
+        'Get-CalendarMinutes'
+        'Get-FirstResponse'
+        'Get-TargetResult'
+        'Get-FcrFlags'
+        'Get-RequestResolver'
+        'Get-TicketStatusFlags'
+        'Select-SnInScopeTickets'
+        'New-SnDimDate'
+        'New-SnDimAgent'
+        'New-SnDimAgentDay'
+        'New-SnValidationSample'
+        'Invoke-SnTransform'
     )
     CmdletsToExport   = @()
     VariablesToExport = @()

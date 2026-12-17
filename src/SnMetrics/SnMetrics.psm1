@@ -3,8 +3,8 @@
 .SYNOPSIS
     SnMetrics module root for the ServiceNow help desk metrics pipeline.
 .DESCRIPTION
-    Loads private then public function scripts. Phase 3 adds extract orchestration,
-    query builders, raw CSV merge/retention, and watermark/RunLog helpers.
+    Loads private then public function scripts. Phase 4 adds business-minute rules,
+    first response, targets, FCR, status flags, scope filter, and Invoke-SnTransform.
 #>
 
 Set-StrictMode -Version Latest
@@ -21,7 +21,6 @@ $script:SnIrmTestHeaders = $null
 $privatePath = Join-Path $PSScriptRoot 'Private'
 $publicPath  = Join-Path $PSScriptRoot 'Public'
 
-# Load Write-SnLog first so private helpers can call it during import-time init if needed.
 $orderedPublic = @(
     'Write-SnLog.ps1'
     'Get-SnConfig.ps1'
@@ -44,6 +43,19 @@ $orderedPublic = @(
     'Get-SnExcludedCompanies.ps1'
     'Get-SnStateChangeSource.ps1'
     'Invoke-SnExtract.ps1'
+    'Get-CalendarMinutes.ps1'
+    'Get-BusinessMinutes.ps1'
+    'Get-TicketStatusFlags.ps1'
+    'Get-RequestResolver.ps1'
+    'Get-FirstResponse.ps1'
+    'Get-TargetResult.ps1'
+    'Get-FcrFlags.ps1'
+    'Select-SnInScopeTickets.ps1'
+    'New-SnDimDate.ps1'
+    'New-SnDimAgent.ps1'
+    'New-SnDimAgentDay.ps1'
+    'New-SnValidationSample.ps1'
+    'Invoke-SnTransform.ps1'
 )
 
 Get-ChildItem -Path $privatePath -Filter '*.ps1' -ErrorAction SilentlyContinue |
@@ -86,5 +98,18 @@ $exportList = @(
     'Get-SnExcludedCompanies'
     'Get-SnStateChangeSource'
     'Invoke-SnExtract'
+    'Get-BusinessMinutes'
+    'Get-CalendarMinutes'
+    'Get-FirstResponse'
+    'Get-TargetResult'
+    'Get-FcrFlags'
+    'Get-RequestResolver'
+    'Get-TicketStatusFlags'
+    'Select-SnInScopeTickets'
+    'New-SnDimDate'
+    'New-SnDimAgent'
+    'New-SnDimAgentDay'
+    'New-SnValidationSample'
+    'Invoke-SnTransform'
 )
 Export-ModuleMember -Function $exportList

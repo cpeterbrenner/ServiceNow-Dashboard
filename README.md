@@ -19,7 +19,7 @@ Design, metrics, and build phases: **[docs/BRIEF.md](docs/BRIEF.md)**.
 
 ## Status
 
-Phase 3 complete: `scripts/Invoke-SnExtract.ps1` extracts incident / sc_req_item and related rows into `data/raw`, merges by `sys_id`, applies retention, and advances `data/state/watermarks.json` only after successful writes. Transform and Power BI arrive in later phases.
+Phase 4 complete: `scripts/Invoke-SnTransform.ps1` reads `data/raw`, applies scope and metric rules, and writes curated CSVs under `data/curated` plus `docs/validation-sample.csv`. Extract remains in `scripts/Invoke-SnExtract.ps1`. Power BI arrives in Phase 5.
 
 ## Prerequisites
 
@@ -38,6 +38,7 @@ Get-SnConfig
 #   ./scripts/Set-SnCredential.ps1
 #   Test-SnAccess   # writes data/state/access.json
 #   ./scripts/Invoke-SnExtract.ps1 -Mode Auto
+#   ./scripts/Invoke-SnTransform.ps1
 Invoke-Pester ./tests
 ```
 
@@ -48,3 +49,4 @@ Invoke-Pester ./tests
 - **Roster:** Replace the two example rows in `config/roster.csv` with real agents. Leave `EndDate` blank for current agents. To find a user `sys_id`, open the user record in ServiceNow — the id is in the URL (`sys_id=…`) or add the Sys ID column on a `sys_user` list view.
 - Absences (`config/absences.csv`) are optional PTO days keyed by `UserSysId` and `Date`.
 - Score component weights in `config/score_config.csv` must sum to 100; `Get-SnConfig` enforces that.
+- `docs/validation-sample.csv` is rewritten by each transform run (up to 25 resolved tickets for manual ServiceNow checks). The committed file is a synthetic fixture sample until you run transform against real extract data.
