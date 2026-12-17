@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Phase 4 transform pipeline: `Invoke-SnTransform` / `scripts/Invoke-SnTransform.ps1` applies defensive BSI/service_offering scope drops, computes business/calendar minutes, first response, targets, FCR, status flags, and request resolvers, then writes curated `FactTicket`, `DimDate`, `DimAgent`, `DimAgentDay`, `DimTarget`, `ConfigScore` (UTF-8 no BOM) plus `docs/validation-sample.csv`.
+- Metric rule functions with Pester coverage: `Get-BusinessMinutes` / `Get-CalendarMinutes` (including DST 2026-03-08 and 2026-11-01), `Get-FirstResponse`, `Get-TargetResult`, `Get-FcrFlags`, `Get-RequestResolver`, `Get-TicketStatusFlags`, `Select-SnInScopeTickets`, dimension builders, and `New-SnValidationSample`.
 - Phase 3 extract pipeline: `Invoke-SnExtract` / `scripts/Invoke-SnExtract.ps1` with Auto|Full|Incremental modes, BSI `core_company` exclusion (`excluded_companies.csv`), ticket + related-row pulls (`sc_task`, journal comments, `sys_audit`/`metric_instance` via `access.json`), raw CSV merge by `sys_id`, HistoryMonths retention, watermarks only after successful writes, and `RunLog.csv`.
 - Extract helpers: `Resolve-SnExtractMode`, `New-SnTicketQuery`, `New-SnBsiExclusionClause`, `Get-SnExtractFieldList`, `Merge-SnRawRecords`, `Select-SnRetainedRawData`, `Export-SnCsv` / `Import-SnCsv`, watermark and RunLog helpers.
 - Pester coverage for query builder (full/incremental ± BSI), merge (update wins, no duplicates), retention (tickets + children), and watermark not advanced when a raw write fails.

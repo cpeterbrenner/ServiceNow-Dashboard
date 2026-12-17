@@ -1,0 +1,221 @@
+#Requires -Version 7.4
+#Requires -Modules @{ ModuleName = 'Pester'; ModuleVersion = '5.0.0' }
+
+BeforeAll {
+    $repoRoot = Split-Path -Parent $PSScriptRoot
+    Import-Module (Join-Path $repoRoot 'src' 'SnMetrics' 'SnMetrics.psd1') -Force
+
+    function New-TransformFixture {
+        $root = Join-Path ([IO.Path]::GetTempPath()) ("SnTransform-" + [guid]::NewGuid().ToString('N'))
+        $raw = Join-Path $root 'raw'
+        $curated = Join-Path $root 'curated'
+        $docs = Join-Path $root 'docs'
+        New-Item -ItemType Directory -Path $raw | Out-Null
+        New-Item -ItemType Directory -Path $curated | Out-Null
+        New-Item -ItemType Directory -Path $docs | Out-Null
+
+        $offering = 'AAES North American IT Workspace'
+        $agent1 = '00000000000000000000000000000001'
+        $agent2 = '00000000000000000000000000000002'
+        $incidents = [System.Collections.Generic.List[object]]::new()
+        $n = 0
+
+        foreach ($priority in 1..5) {
+            for ($i = 1; $i -le 5; $i++) {
+                $n++
+                $day = 1 + (($n - 1) % 20)
+                $opened = '2026-06-{0:D2} 13:00:00' -f $day          # UTC ~ 09:00 ET
+                $comment = '2026-06-{0:D2} 13:10:00' -f $day
+                $resolved = '2026-06-{0:D2} 13:25:00' -f $day
+                $updated = $resolved
+                $sysId = 'inc{0:D4}' -f $n
+                $incidents.Add([pscustomobject]@{
+                        sys_id                  = $sysId
+                        number                  = ('INC{0:D7}' -f $n)
+                        opened_at               = $opened
+                        opened_by               = $agent1
+                        'opened_by.name'        = 'Example Agent One'
+                        caller_id               = 'caller1'
+                        'caller_id.user_name'   = 'jcaller'
+                        company                 = 'co1'
+                        'company.name'          = 'Acme Corp'
+                        'service_offering.name' = $offering
+                        priority                = [string]$priority
+                        state                   = '6'
+                        contact_type            = 'phone'
+                        category                = 'Network'
+                        subcategory             = 'VPN'
+                        assigned_to             = $agent1
+                        'assigned_to.name'      = 'Example Agent One'
+                        'assignment_group.name' = 'HD'
+                        resolved_at             = $resolved
+                        resolved_by             = $agent1
+                        'resolved_by.name'      = 'Example Agent One'
+                        closed_at               = $resolved
+                        reopen_count            = '0'
+                        reassignment_count      = '0'
+                        hold_reason             = ''
+                        active                  = 'false'
+                        sys_updated_on          = $updated
+                        _comment_at             = $comment
+                    })
+            }
+        }
+
+        # Out-of-scope rows to exercise defensive drops
+        $incidents.Add([pscustomobject]@{
+                sys_id = 'bsi1'; number = 'INC9999991'; opened_at = '2026-06-01 13:00:00'
+                opened_by = $agent1; 'opened_by.name' = 'A'; caller_id = 'c'; 'caller_id.user_name' = 'c'
+                company = 'bsi'; 'company.name' = 'BSI Test'; 'service_offering.name' = $offering
+                priority = '3'; state = '6'; contact_type = 'phone'; category = 'x'; subcategory = 'y'
+                assigned_to = $agent1; 'assigned_to.name' = 'A'; 'assignment_group.name' = 'HD'
+                resolved_at = '2026-06-01 14:00:00'; resolved_by = $agent1; 'resolved_by.name' = 'A'
+                closed_at = ''; reopen_count = '0'; reassignment_count = '0'; hold_reason = ''
+                active = 'false'; sys_updated_on = '2026-06-01 14:00:00'; _comment_at = ''
+            })
+        $incidents.Add([pscustomobject]@{
+                sys_id = 'off1'; number = 'INC9999992'; opened_at = '2026-06-01 13:00:00'
+                opened_by = $agent1; 'opened_by.name' = 'A'; caller_id = 'c'; 'caller_id.user_name' = 'c'
+                company = 'co'; 'company.name' = 'Acme'; 'service_offering.name' = 'Wrong Offering'
+                priority = '3'; state = '6'; contact_type = 'phone'; category = 'x'; subcategory = 'y'
+                assigned_to = $agent1; 'assigned_to.name' = 'A'; 'assignment_group.name' = 'HD'
+                resolved_at = '2026-06-01 14:00:00'; resolved_by = $agent1; 'resolved_by.name' = 'A'
+                closed_at = ''; reopen_count = '0'; reassignment_count = '0'; hold_reason = ''
+                active = 'false'; sys_updated_on = '2026-06-01 14:00:00'; _comment_at = ''
+            })
+
+        $journals = @(
+            foreach ($inc in $incidents) {
+                if ([string]::IsNullOrWhiteSpace([string]$inc._comment_at)) { continue }
+                [pscustomobject]@{
+                    sys_id         = 'j-' + $inc.sys_id
+                    element_id     = $inc.sys_id
+                    name           = 'incident'
+                    element        = 'comments'
+                    sys_created_on = $inc._comment_at
+                    sys_created_by = 'eagent1'
+                }
+            }
+        )
+
+        $cleanIncidents = foreach ($inc in $incidents) {
+            $copy = $inc | Select-Object * -ExcludeProperty _comment_at
+            $copy
+        }
+
+        $reqItems = @(
+            [pscustomobject]@{
+                sys_id = 'ritm1'; number = 'RITM0000001'; opened_at = '2026-06-02 13:00:00'
+                opened_by = $agent2; 'opened_by.name' = 'Example Agent Two'
+                requested_for = 'u1'; 'requested_for.user_name' = 'user1'
+                company = 'co1'; 'company.name' = 'Acme Corp'
+                'service_offering.name' = $offering
+                priority = '2'; state = '3'; contact_type = 'email'
+                'cat_item.name' = 'Laptop'
+                assigned_to = $agent2; 'assigned_to.name' = 'Example Agent Two'
+                closed_at = '2026-06-02 15:00:00'; closed_by = 'not-on-roster'; 'closed_by.name' = 'Other'
+                reassignment_count = '0'; active = 'false'; sys_updated_on = '2026-06-02 15:00:00'
+            }
+        )
+
+        $tasks = @(
+            [pscustomobject]@{
+                sys_id = 'task1'; number = 'SCTASK1'; request_item = 'ritm1'
+                assigned_to = $agent2; opened_at = '2026-06-02 13:30:00'
+                closed_at = '2026-06-02 14:45:00'; closed_by = $agent2
+                state = '3'; reassignment_count = '0'; sys_updated_on = '2026-06-02 14:45:00'
+            }
+        )
+
+        Export-SnCsv -InputObject $cleanIncidents -Path (Join-Path $raw 'incident.csv')
+        Export-SnCsv -InputObject $reqItems -Path (Join-Path $raw 'sc_req_item.csv')
+        Export-SnCsv -InputObject $tasks -Path (Join-Path $raw 'sc_task.csv')
+        Export-SnCsv -InputObject $journals -Path (Join-Path $raw 'journal_comments.csv')
+        Export-SnCsv -InputObject @() -Path (Join-Path $raw 'state_changes.csv')
+
+        [pscustomobject]@{
+            Root     = $root
+            Raw      = $raw
+            Curated  = $curated
+            Docs     = $docs
+        }
+    }
+}
+
+Describe 'Invoke-SnTransform' {
+    BeforeEach {
+        Mock Write-SnLog { } -ModuleName SnMetrics
+        $script:Fx = New-TransformFixture
+    }
+
+    AfterEach {
+        if ($script:Fx -and (Test-Path -LiteralPath $script:Fx.Root)) {
+            Remove-Item -LiteralPath $script:Fx.Root -Recurse -Force
+        }
+    }
+
+    It 'writes curated tables, OpenedBusinessDayIndex, validation sample, and UTF-8 no BOM' {
+        $asOf = [datetime]::Parse('2026-06-20T17:00:00Z').ToUniversalTime()
+        $result = Invoke-SnTransform -DataRoot $script:Fx.Root -DocsPath $script:Fx.Docs -AsOfUtc $asOf
+
+        $result.Status | Should -Be 'Success'
+        $result.FactTicketCount | Should -Be 26  # 25 incidents + 1 request (2 dropped)
+        $result.DroppedBsi | Should -Be 1
+        $result.DroppedOffering | Should -Be 1
+
+        $factPath = Join-Path $script:Fx.Curated 'FactTicket.csv'
+        $dimDatePath = Join-Path $script:Fx.Curated 'DimDate.csv'
+        $dimAgentPath = Join-Path $script:Fx.Curated 'DimAgent.csv'
+        $dimAgentDayPath = Join-Path $script:Fx.Curated 'DimAgentDay.csv'
+        $dimTargetPath = Join-Path $script:Fx.Curated 'DimTarget.csv'
+        $scorePath = Join-Path $script:Fx.Curated 'ConfigScore.csv'
+        $samplePath = Join-Path $script:Fx.Docs 'validation-sample.csv'
+
+        foreach ($p in @($factPath, $dimDatePath, $dimAgentPath, $dimAgentDayPath, $dimTargetPath, $scorePath, $samplePath)) {
+            Test-Path -LiteralPath $p | Should -BeTrue
+            $bytes = [IO.File]::ReadAllBytes($p)
+            if ($bytes.Length -ge 3) {
+                -not ($bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF) | Should -BeTrue
+            }
+        }
+
+        $facts = @(Import-Csv -LiteralPath $factPath)
+        $facts.Count | Should -Be 26
+        @($facts | Where-Object { $_.IsResolved -eq '1' -and [string]::IsNullOrWhiteSpace($_.ResolveMin) }).Count |
+            Should -Be 0
+        @($facts | Where-Object { [string]::IsNullOrWhiteSpace($_.OpenedBusinessDayIndex) }).Count |
+            Should -Be 0
+        @($facts | Where-Object { $_.TicketType -eq 'Request' }).ResolvedByKey |
+            Should -Be '00000000000000000000000000000002'
+
+        $sample = @(Import-Csv -LiteralPath $samplePath)
+        $sample.Count | Should -Be 25
+        foreach ($priority in 1..5) {
+            @($sample | Where-Object { [int]$_.Priority -eq $priority }).Count |
+                Should -BeGreaterOrEqual 3
+        }
+
+        @(Import-Csv -LiteralPath $dimTargetPath).Count | Should -Be 10
+        @(Import-Csv -LiteralPath $scorePath).Count | Should -Be 8
+        @(Import-Csv -LiteralPath $dimAgentPath).Count | Should -Be 2
+    }
+}
+
+Describe 'New-SnDimDate' {
+    It 'covers 13 months back to 1 month ahead with BusinessDayIndex' {
+        $settings = [pscustomobject]@{ TimeZoneId = 'Eastern Standard Time' }
+        $asOf = [datetime]::Parse('2026-06-15T12:00:00Z').ToUniversalTime()
+        $rows = @(New-SnDimDate -Holidays @([pscustomobject]@{ Date = '2026-07-03'; Name = 'X' }) `
+                -Settings $settings -AsOfUtc $asOf)
+
+        $rows.Count | Should -BeGreaterThan 400
+        $first = $rows[0]
+        $last = $rows[-1]
+        $first.Date | Should -Be '2025-05-15'
+        $last.Date | Should -Be '2026-07-15'
+        ($rows | Where-Object { $_.Date -eq '2026-07-03' }).IsHoliday | Should -Be '1'
+        ($rows | Where-Object { $_.Date -eq '2026-07-03' }).IsBusinessDay | Should -Be '0'
+        [int]($rows | Where-Object { $_.Date -eq '2026-07-02' }).BusinessDayIndex |
+            Should -BeLessThan ([int]($rows | Where-Object { $_.Date -eq '2026-07-06' }).BusinessDayIndex)
+    }
+}
