@@ -19,7 +19,7 @@ Design, metrics, and build phases: **[docs/BRIEF.md](docs/BRIEF.md)**.
 
 ## Status
 
-Phase 4 complete: `scripts/Invoke-SnTransform.ps1` reads `data/raw`, applies scope and metric rules, and writes curated CSVs under `data/curated` plus `docs/validation-sample.csv`. Extract remains in `scripts/Invoke-SnExtract.ps1`. Power BI arrives in Phase 5.
+Phase 6 complete: `scripts/Test-Reconciliation.ps1` compares Aggregate API monthly opened/resolved counts to `FactTicket.csv`, runs data-quality checks, writes `data/curated/Reconciliation.csv`, and exits 1 on FAIL. Transform remains in `scripts/Invoke-SnTransform.ps1`; extract in `scripts/Invoke-SnExtract.ps1`. Power BI semantic model arrives in Phase 5 (page build notes include Data health / reconciliation).
 
 ## Prerequisites
 
@@ -39,6 +39,7 @@ Get-SnConfig
 #   Test-SnAccess   # writes data/state/access.json
 #   ./scripts/Invoke-SnExtract.ps1 -Mode Auto
 #   ./scripts/Invoke-SnTransform.ps1
+#   ./scripts/Test-Reconciliation.ps1
 Invoke-Pester ./tests
 ```
 
