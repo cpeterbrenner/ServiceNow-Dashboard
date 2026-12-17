@@ -3,17 +3,36 @@
 .SYNOPSIS
     Stores ServiceNow credentials in Windows Credential Manager.
 .DESCRIPTION
-    Phase 0 stub. Phase 2 will prompt with Get-Credential and save under the
-    CredentialTarget from config/settings.json via TUN.CredentialManager.
+    Prompts with Get-Credential and saves under CredentialTarget from
+    config/settings.json via TUN.CredentialManager (installs for CurrentUser if missing).
     Never writes passwords to disk, logs, or the console.
 .NOTES
     See docs/BRIEF.md Phase 2.
 #>
 [CmdletBinding()]
-param()
+param(
+    [Parameter()]
+    [string]$ConfigRoot,
+
+    [Parameter()]
+    [string]$Target
+)
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-Write-Warning 'Set-SnCredential.ps1 is a Phase 0 stub. Implement in Phase 2 (see docs/BRIEF.md).'
-exit 1
+$repoRoot = Split-Path -Parent $PSScriptRoot
+$moduleManifest = Join-Path $repoRoot 'src' 'SnMetrics' 'SnMetrics.psd1'
+Import-Module $moduleManifest -Force
+
+$setParams = @{}
+if (-not [string]::IsNullOrWhiteSpace($ConfigRoot)) {
+    $setParams['ConfigRoot'] = $ConfigRoot
+}
+if (-not [string]::IsNullOrWhiteSpace($Target)) {
+    $setParams['Target'] = $Target
+}
+
+$cred = Set-SnCredential @setParams
+Write-Host "Credential stored for user '$($cred.UserName)'." -ForegroundColor Green
+exit 0
