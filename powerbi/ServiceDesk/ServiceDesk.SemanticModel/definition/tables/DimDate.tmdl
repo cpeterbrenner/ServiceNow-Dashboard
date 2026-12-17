@@ -1,7 +1,6 @@
 table DimDate
 	dataCategory: Time
 	lineageTag: e6578afd-7374-553f-b013-e69ae201459a
-	dataView: full
 
 	partition 'DimDate' = m
 		mode: import
