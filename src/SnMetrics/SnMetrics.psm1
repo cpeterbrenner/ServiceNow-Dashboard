@@ -3,8 +3,8 @@
 .SYNOPSIS
     SnMetrics module root for the ServiceNow help desk metrics pipeline.
 .DESCRIPTION
-    Loads private then public function scripts. Phase 6 adds Aggregate API
-    reconciliation helpers and Invoke-SnReconciliation.
+    Loads private then public function scripts. Phase 7 completes daily ops
+    scripts; module exports include extract, transform, and reconciliation.
 #>
 
 Set-StrictMode -Version Latest

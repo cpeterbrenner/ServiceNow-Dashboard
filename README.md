@@ -1,8 +1,142 @@
 # ServiceNow help desk metrics
 
-PowerShell extract from ServiceNow → curated CSV → Power BI report for the AAES North American IT help desk.
+PowerShell extract from ServiceNow → curated CSV → Power BI report for the AAES North American IT help desk (service offering **AAES North American IT Workspace**).
 
 Design, metrics, and build phases: **[docs/BRIEF.md](docs/BRIEF.md)**.
+
+## Purpose
+
+Measure help desk effectiveness with twelve ITIL-aligned metrics (plus a CSAT placeholder): first contact resolution, response and resolution target compliance, backlog age, reopen rate, and an eight-component agent composite score. Heavy logic runs once in PowerShell; Power BI stays a thin star schema.
+
+## Prerequisites
+
+- Windows machine with PowerShell 7.4+ (`pwsh`)
+- Pester 5 (for tests)
+- Windows Credential Manager + `TUN.CredentialManager` (installed automatically on first credential save)
+- Power BI Desktop (current release; enable Power BI Project / TMDL preview options if still listed)
+- A ServiceNow login that can read the tables listed in the brief (see First-time setup → access probe)
+
+## First-time setup
+
+1. **Clone** this repository and open it in a terminal as your Windows user.
+2. **Instance URL** — set `InstanceUrl` in `config/settings.json` to `https://<instance>.service-now.com`. Never put passwords in that file.
+3. **Credential** — store your ServiceNow username and password:
+   ```powershell
+   ./scripts/Set-SnCredential.ps1
+   ```
+   Credentials go to Windows Credential Manager under the `CredentialTarget` from settings (`ServiceNow-HelpDeskMetrics` by default).
+4. **Roster** — replace the example rows in `config/roster.csv` (`AgentName`, `UserSysId`, `UserName`, `StartDate`, `EndDate`). Leave `EndDate` blank for current agents. To find a user `sys_id`, open the user record in ServiceNow — the id is in the URL (`sys_id=…`) or add the Sys ID column on a `sys_user` list view.
+5. **Holidays** — `config/holidays.csv` is seeded with US federal holidays (observed dates where the holiday falls on a weekend) for about 12 months back and 12 months ahead. **Peter must confirm** these against the AAES calendar before relying on business-hours metrics.
+6. **Optional absences** — add PTO days to `config/absences.csv` (`UserSysId`, `Date`) so productivity scoring is fair.
+7. **Access probe** — confirm which tables your login can read:
+   ```powershell
+   Import-Module ./src/SnMetrics -Force
+   Test-SnAccess   # writes data/state/access.json
+   ```
+   Review `data/state/access.json`. First-response quality depends on `sys_journal_field` plus `sys_audit` or `metric_instance`.
+8. **Validate config**:
+   ```powershell
+   Get-SnConfig
+   Invoke-Pester ./tests
+   ```
+
+## Running manually
+
+From the repository root:
+
+```powershell
+# Full daily pipeline (Extract Auto → Transform → Reconciliation)
+./scripts/Invoke-DailyRun.ps1
+
+# Or step by step
+./scripts/Invoke-SnExtract.ps1 -Mode Auto    # Full if no watermarks; else Incremental
+./scripts/Invoke-SnTransform.ps1
+./scripts/Test-Reconciliation.ps1
+```
+
+Optional: copy curated outputs and config to a synced OneDrive/SharePoint folder for Power BI service refresh:
+
+```powershell
+./scripts/Invoke-DailyRun.ps1 -CopyTo "$env:OneDrive\ServiceDeskMetrics"
+```
+
+Logs append to `logs/run-yyyyMMdd.log`. Each run writes a row to `data/curated/RunLog.csv`. Exit code `0` = success; `1` = failure (pipeline stops at the first failed step).
+
+## Scheduling
+
+Register a weekday morning Task Scheduler job (current user, logged-on only — Credential Manager is per-user; 60-minute limit):
+
+```powershell
+./scripts/Register-DailyTask.ps1
+# or with OneDrive sync:
+./scripts/Register-DailyTask.ps1 -CopyTo "$env:OneDrive\ServiceDeskMetrics"
+```
+
+Task name: **ServiceDesk Metrics Daily**, Monday–Friday at **06:00**, runs `pwsh` with `scripts/Invoke-DailyRun.ps1`.
+
+Remove it with:
+
+```powershell
+./scripts/Register-DailyTask.ps1 -Unregister
+```
+
+Schedule Power BI service refresh about an hour later if you use `-CopyTo` with a SharePoint/OneDrive folder connector.
+
+## Opening the Power BI report
+
+1. Ensure curated CSV files exist under `data/curated/` (and config under `config/`) after a successful transform.
+2. Open `powerbi/ServiceDesk.pbip` in Power BI Desktop (Phase 5 semantic model). Until that project lands, follow the page checklist in [docs/REPORT_BUILD.md](docs/REPORT_BUILD.md).
+3. Set the `DataFolder` parameter to your `data/curated` path and `ConfigFolder` to `config` (or the synced `-CopyTo` folders).
+4. Refresh the model. Build pages using [docs/REPORT_BUILD.md](docs/REPORT_BUILD.md).
+
+## Changing targets, weights, roster and holidays
+
+| Change | File | Notes |
+| --- | --- | --- |
+| Response / resolve targets | `config/targets.csv` | Priorities 1–5 for Incident and Request; clocks are Business minutes |
+| Composite score weights / anchors | `config/score_config.csv` | Weights must sum to **100**; `Get-SnConfig` enforces this |
+| Agents on the leaderboard | `config/roster.csv` | Must use ServiceNow user `sys_id` values |
+| Business-day calendar | `config/holidays.csv` | Unique dates; confirm AAES list |
+| Live channels for FCR | `config/channels.csv` | `IsLive=true` for phone, walk-in, chat |
+| PTO / absences | `config/absences.csv` | Optional; affects productivity score |
+| Instance, offering, overlap, etc. | `config/settings.json` | No secrets |
+
+After edits, re-run transform (or the full daily run) so curated tables and Power BI refresh pick up the change. Score weight changes take effect on the next model refresh once `ConfigScore.csv` is rewritten.
+
+## How each metric is calculated
+
+- **Metric catalog, formulas, and targets:** [docs/BRIEF.md](docs/BRIEF.md) (Metric catalog, Precise definitions, Agent composite score).
+- **Power BI measure list (DAX + plain English):** [docs/MEASURES.md](docs/MEASURES.md).
+- **Business rules in code:** each rule is a public function under `src/SnMetrics/Public/` with a matching Pester test (for example `Get-BusinessMinutes`, `Get-FcrFlags`, `Get-TargetResult`).
+
+Curated flags such as `MetResolve`, `IsFCR`, and `ResolveMin` are computed in PowerShell so DAX only aggregates.
+
+## Troubleshooting
+
+| Symptom | What to do |
+| --- | --- |
+| **401 or 403** | Do not retry repeatedly (account lockout risk). Re-run `./scripts/Set-SnCredential.ps1`, confirm roles, and check `Test-SnAccess`. |
+| **429 rate limiting** | The client waits for `Retry-After` (default 60s) and logs rate-limit headers. Reduce concurrency; ask admin if a strict inbound REST rule applies. |
+| **Short pages / missing rows** | `sysparm_limit` applies before ACLs; pagination continues while `Link` has `rel=next`. Never stop on a short page alone. Compare totals to `X-Total-Count`. |
+| **Missing first response source** | Check `access.json` for journal/audit/metric readability. Transform falls back per `FirstResponseSourceOrder`; a high “resolution” share means weaker first-response data. |
+| **BSI exclusion** | Extract builds `companyNOT IN` from `core_company` names starting with the prefix; transform drops any remaining `company.name` that starts with the prefix (case-insensitive). Empty company is kept. |
+| **Daylight saving time** | Business minutes use `TimeZoneInfo` id `Eastern Standard Time`, which handles DST. Spot-check tickets around spring-forward / fall-back with `docs/validation-sample.csv`. |
+| **Reconciliation FAIL** | Open `data/curated/Reconciliation.csv`. Differences over 1% vs Aggregate API are FAIL; explain scope moves or re-run full extract. |
+| **Module / config errors** | `Get-SnConfig` names the file and row. Score weights must sum to 100; targets must cover priorities 1–5 for both types. |
+
+## Data retention
+
+- Rolling **HistoryMonths** (default 12) of ticket history. After each extract merge, inactive tickets older than that window (and their child rows) are dropped from `data/raw`.
+- Watermarks live in `data/state/watermarks.json` and advance only after a successful extract write.
+- `data/`, `logs/` contents are git-ignored; keep credentials out of the repo.
+
+## Known limitations
+
+- **Deleted ServiceNow records** are not detected by incremental extract. Run `./scripts/Invoke-SnExtract.ps1 -Mode Full` periodically (for example monthly) to drop them.
+- **Personal login dependency** — the pipeline uses Peter’s Windows Credential Manager entry and machine. A later service account needs only a credential (and host) change.
+- Reopen rate applies to **incidents only**; requested items have no reopen count.
+- FCR requires the opener and resolver to be the same agent; hand-offs in the same contact are not counted as FCR.
+- Phase 5 Power BI project files may still be pending; use [docs/REPORT_BUILD.md](docs/REPORT_BUILD.md) and [docs/MEASURES.md](docs/MEASURES.md) until they land.
 
 ## Layout
 
@@ -15,39 +149,16 @@ Design, metrics, and build phases: **[docs/BRIEF.md](docs/BRIEF.md)**.
 | `data/raw/`, `data/curated/`, `data/state/` | Pipeline data (git-ignored contents) |
 | `logs/` | Run logs (git-ignored contents) |
 | `powerbi/` | Power BI Project files (Phase 5) |
-| `docs/` | BRIEF and report-build notes |
-
-## Status
-
-Phase 6 complete: `scripts/Test-Reconciliation.ps1` compares Aggregate API monthly opened/resolved counts to `FactTicket.csv`, runs data-quality checks, writes `data/curated/Reconciliation.csv`, and exits 1 on FAIL. Transform remains in `scripts/Invoke-SnTransform.ps1`; extract in `scripts/Invoke-SnExtract.ps1`. Power BI semantic model arrives in Phase 5 (page build notes include Data health / reconciliation).
-
-## Prerequisites
-
-- PowerShell 7.4+ (`pwsh`)
-- Pester 5 (for tests)
-- Windows Credential Manager + `TUN.CredentialManager` (installed on first credential save)
-- Power BI Desktop (for Phase 5+)
-- ServiceNow login stored via `scripts/Set-SnCredential.ps1` — never commit credentials
+| `docs/` | BRIEF, REPORT_BUILD, MEASURES, validation sample |
 
 ## Quick check
 
 ```powershell
 Import-Module ./src/SnMetrics -Force
 Get-SnConfig
-# On Windows, after setting InstanceUrl in config/settings.json:
+# On Windows, after setting InstanceUrl:
 #   ./scripts/Set-SnCredential.ps1
-#   Test-SnAccess   # writes data/state/access.json
-#   ./scripts/Invoke-SnExtract.ps1 -Mode Auto
-#   ./scripts/Invoke-SnTransform.ps1
-#   ./scripts/Test-Reconciliation.ps1
+#   Test-SnAccess
+#   ./scripts/Invoke-DailyRun.ps1
 Invoke-Pester ./tests
 ```
-
-## Config notes
-
-- Replace `InstanceUrl` in `config/settings.json` with your instance hostname (no secrets in that file).
-- **Holidays:** `config/holidays.csv` is seeded with US federal holidays (observed dates where the holiday falls on a weekend) for about 12 months back and 12 months ahead. **Peter must confirm** these against the AAES calendar and edit the file before relying on metrics.
-- **Roster:** Replace the two example rows in `config/roster.csv` with real agents. Leave `EndDate` blank for current agents. To find a user `sys_id`, open the user record in ServiceNow — the id is in the URL (`sys_id=…`) or add the Sys ID column on a `sys_user` list view.
-- Absences (`config/absences.csv`) are optional PTO days keyed by `UserSysId` and `Date`.
-- Score component weights in `config/score_config.csv` must sum to 100; `Get-SnConfig` enforces that.
-- `docs/validation-sample.csv` is rewritten by each transform run (up to 25 resolved tickets for manual ServiceNow checks). The committed file is a synthetic fixture sample until you run transform against real extract data.
