@@ -30,7 +30,7 @@ Describe 'Get-SnConfig' {
     It 'loads and returns all config sections from the project config folder' {
         $config = Get-SnConfig -ConfigRoot (Join-Path $repoRoot 'config')
 
-        $config.Settings.ServiceOfferingName | Should -Be 'AAES North American IT Workspace'
+        $config.Settings.ServiceOfferingName | Should -Be 'AAES North America User IT Workplace'
         $config.Settings.FirstResponseSourceOrder.Count | Should -Be 3
         $config.Targets.Count | Should -Be 10
         $config.Holidays.Count | Should -BeGreaterThan 0

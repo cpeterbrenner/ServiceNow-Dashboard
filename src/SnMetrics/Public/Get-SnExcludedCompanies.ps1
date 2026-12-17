@@ -148,7 +148,17 @@ function Get-SnExcludedCompanies {
             ForEach-Object { [string]$_.sys_id } |
             Where-Object { -not [string]::IsNullOrWhiteSpace($_) }
     )
-    $clause = New-SnBsiExclusionClause -CompanySysIds $ids
+
+    # list.do URLs cannot carry a multi-kilobyte companyNOT IN list; use name-prefix LIKE.
+    if ($Transport -eq 'ListDo') {
+        $clause = New-SnBsiExclusionClause -CompanyExcludePrefix $prefix
+        Write-SnLog -Level INFO -Message (
+            "ListDo BSI clause uses company.nameNOT LIKE${prefix}% (ids=$($ids.Count), clauseLen=$($clause.Length))."
+        )
+    }
+    else {
+        $clause = New-SnBsiExclusionClause -CompanySysIds $ids
+    }
 
     [pscustomobject]@{
         Companies = $companies

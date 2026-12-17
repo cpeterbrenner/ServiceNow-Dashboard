@@ -1,10 +1,12 @@
 #Requires -Version 7.4
 <#
 .SYNOPSIS
-    Reconciles curated FactTicket counts against ServiceNow Aggregate API stats.
+    Reconciles curated FactTicket counts against ServiceNow (same auth as extract).
 .DESCRIPTION
     Compares opened and resolved counts for each of the last six full months
-    (incident and sc_req_item) using the Aggregate API versus FactTicket.csv.
+    (incident and sc_req_item) versus FactTicket.csv.
+    AuthMode=Browser (default): Chrome list.do CSV counts after interactive login
+    (same pattern as Invoke-SnExtract.ps1). AuthMode=Basic: Aggregate (stats) API.
     Runs FactTicket data-quality checks, writes data/curated/Reconciliation.csv,
     prints a console summary, and exits 1 when any check is FAIL.
 .PARAMETER ConfigRoot

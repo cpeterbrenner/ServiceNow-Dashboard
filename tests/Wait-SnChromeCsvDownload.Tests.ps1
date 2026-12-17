@@ -151,4 +151,18 @@ Describe 'ConvertFrom-SnListDoCsv' {
         $rows[0].sys_id | Should -Be 'xyz'
         $rows[0].number | Should -Be 'INC002'
     }
+
+    It 'accepts a single field name under StrictMode' {
+        @(
+            'sys_id'
+            'abc123'
+            'def456'
+        ) | Set-Content -LiteralPath $script:TempCsv -Encoding utf8
+
+        Set-StrictMode -Version Latest
+        $rows = @(ConvertFrom-SnListDoCsv -Path $script:TempCsv -Fields 'sys_id')
+        $rows.Count | Should -Be 2
+        $rows[0].sys_id | Should -Be 'abc123'
+        $rows[1].sys_id | Should -Be 'def456'
+    }
 }

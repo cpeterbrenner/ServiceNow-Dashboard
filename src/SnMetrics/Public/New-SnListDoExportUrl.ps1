@@ -83,5 +83,11 @@ function New-SnListDoExportUrl {
     }
 
     $encodedQuery = [uri]::EscapeDataString($queryText)
-    return "$instance/${tableName}_list.do?CSV&sysparm_query=$encodedQuery&sysparm_fields=$fieldList"
+    $url = "$instance/${tableName}_list.do?CSV&sysparm_query=$encodedQuery&sysparm_fields=$fieldList"
+    if ($url.Length -gt 2000) {
+        Write-SnLog -Level WARN -Message (
+            "list.do export URL is $($url.Length) characters (over 2000). Chrome or ServiceNow may truncate the query and return zero rows."
+        )
+    }
+    return $url
 }

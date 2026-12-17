@@ -33,7 +33,28 @@ Describe 'New-SnReconciliationQuery' {
         $q | Should -Match 'stateIN6,7'
         $q | Should -Match 'resolved_at>='
         $q | Should -Match 'resolved_at<'
-        $q | Should -Not -Match 'opened_at'
+        $q | Should -Not -Match 'opened_at>='
+    }
+
+    It 'adds HistoryMonths opened_at floor on Resolved when OpenedSinceDate is set' {
+        $q = New-SnReconciliationQuery -Table incident -Metric Resolved `
+            -ServiceOfferingName $script:Offering `
+            -MonthStartDate '2026-06-01' -MonthEndExclusiveDate '2026-07-01' `
+            -MonthStartTime '04:00:00' -MonthEndExclusiveTime '04:00:00' `
+            -OpenedSinceDate '2025-12-17'
+
+        $q | Should -Match "resolved_at>=javascript:gs\.dateGenerate\('2026-06-01','04:00:00'\)"
+        $q | Should -Match "opened_at>=javascript:gs\.dateGenerate\('2025-12-17','00:00:00'\)"
+    }
+
+    It 'accepts non-midnight UTC bound times for Eastern month windows' {
+        $q = New-SnReconciliationQuery -Table incident -Metric Opened `
+            -ServiceOfferingName $script:Offering `
+            -MonthStartDate '2026-06-01' -MonthEndExclusiveDate '2026-07-01' `
+            -MonthStartTime '04:00:00' -MonthEndExclusiveTime '04:00:00'
+
+        $q | Should -Match "opened_at>=javascript:gs\.dateGenerate\('2026-06-01','04:00:00'\)"
+        $q | Should -Match "opened_at<javascript:gs\.dateGenerate\('2026-07-01','04:00:00'\)"
     }
 
     It 'builds a request resolved query with state=3 and closed_at' {
@@ -44,6 +65,22 @@ Describe 'New-SnReconciliationQuery' {
         $q | Should -Match 'state=3'
         $q | Should -Match 'closed_at>='
         $q | Should -Match 'closed_at<'
+    }
+
+    It 'uses numeric state codes for Display style (list.do encoded queries)' {
+        $inc = New-SnReconciliationQuery -Table incident -Metric Resolved `
+            -ServiceOfferingName $script:Offering `
+            -MonthStartDate '2026-06-01' -MonthEndExclusiveDate '2026-07-01' `
+            -StateStyle Display
+        $inc | Should -Match 'stateIN6,7'
+        $inc | Should -Not -Match 'stateINClosed'
+
+        $req = New-SnReconciliationQuery -Table sc_req_item -Metric Resolved `
+            -ServiceOfferingName $script:Offering `
+            -MonthStartDate '2026-06-01' -MonthEndExclusiveDate '2026-07-01' `
+            -StateStyle Display
+        $req | Should -Match 'state=3'
+        $req | Should -Not -Match 'Closed Complete'
     }
 
     It 'omits BSI clause when empty' {

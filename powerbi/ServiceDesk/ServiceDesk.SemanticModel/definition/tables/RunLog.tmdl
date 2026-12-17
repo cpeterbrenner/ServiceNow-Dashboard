@@ -1,70 +1,70 @@
 table RunLog
 	lineageTag: b36b7906-56df-5bfb-ab85-7e9e9a79f392
 
-	partition 'RunLog' = m
-		mode: import
-		source =
-			let
-			    Source = Csv.Document(
-			        File.Contents(DataFolder & "\\RunLog.csv"),
-			        [Delimiter = ",", Columns = null, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
-			    ),
-			    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
-			    #"Changed Type" = Table.TransformColumnTypes(
-			        #"Promoted Headers",
-			        {{"RunId", type text},
-			            {"StartedAtUtc", type datetime},
-			            {"EndedAtUtc", type datetime},
-			            {"Mode", type text},
-			            {"RowsByTable", type text},
-			            {"Status", type text},
-			            {"WatermarkUtc", type text}},
-			        "en-US"
-			    )
-			in
-			    #"Changed Type"
-
 	column RunId
 		dataType: string
+		lineageTag: 85173a2c-a360-5aab-9dd2-423a5d44663a
 		summarizeBy: none
 		sourceColumn: RunId
-		lineageTag: 85173a2c-a360-5aab-9dd2-423a5d44663a
 
 	column StartedAtUtc
 		dataType: dateTime
 		formatString: yyyy-MM-dd HH:mm:ss
+		lineageTag: 1536c8ba-0f73-5c0d-9a8c-e9dfe17ed9ba
 		summarizeBy: none
 		sourceColumn: StartedAtUtc
-		lineageTag: 1536c8ba-0f73-5c0d-9a8c-e9dfe17ed9ba
 
 	column EndedAtUtc
 		dataType: dateTime
 		formatString: yyyy-MM-dd HH:mm:ss
+		lineageTag: b8145534-3105-5684-b8bf-0ba78e151bab
 		summarizeBy: none
 		sourceColumn: EndedAtUtc
-		lineageTag: b8145534-3105-5684-b8bf-0ba78e151bab
 
 	column Mode
 		dataType: string
+		lineageTag: 385c67bf-4199-514b-be67-ec2b523081d9
 		summarizeBy: none
 		sourceColumn: Mode
-		lineageTag: 385c67bf-4199-514b-be67-ec2b523081d9
 
 	column RowsByTable
 		dataType: string
+		lineageTag: 137158df-3ec5-507d-9d3c-0a37ccacbc9c
 		summarizeBy: none
 		sourceColumn: RowsByTable
-		lineageTag: 137158df-3ec5-507d-9d3c-0a37ccacbc9c
 
 	column Status
 		dataType: string
+		lineageTag: c3dde83b-64cc-566f-97f2-c7bdb4144924
 		summarizeBy: none
 		sourceColumn: Status
-		lineageTag: c3dde83b-64cc-566f-97f2-c7bdb4144924
 
 	column WatermarkUtc
 		dataType: string
+		lineageTag: fcd66944-1d52-58ff-96fd-e600f5688d7f
 		summarizeBy: none
 		sourceColumn: WatermarkUtc
-		lineageTag: fcd66944-1d52-58ff-96fd-e600f5688d7f
+
+	partition RunLog = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(
+				        File.Contents(DataFolder & "\\RunLog.csv"),
+				        [Delimiter = ",", Columns = null, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				    ),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    #"Changed Type" = Table.TransformColumnTypes(
+				        #"Promoted Headers",
+				        {{"RunId", type text},
+				            {"StartedAtUtc", type datetime},
+				            {"EndedAtUtc", type datetime},
+				            {"Mode", type text},
+				            {"RowsByTable", type text},
+				            {"Status", type text},
+				            {"WatermarkUtc", type text}},
+				        "en-US"
+				    )
+				in
+				    #"Changed Type"
 

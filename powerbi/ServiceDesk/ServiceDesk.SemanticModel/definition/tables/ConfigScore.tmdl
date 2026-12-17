@@ -1,62 +1,62 @@
 table ConfigScore
 	lineageTag: 918500c4-dc83-5bc7-a215-bf839c4dc9ab
 
-	partition 'ConfigScore' = m
-		mode: import
-		source =
-			let
-			    Source = Csv.Document(
-			        File.Contents(ConfigFolder & "\\score_config.csv"),
-			        [Delimiter = ",", Columns = null, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
-			    ),
-			    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
-			    #"Changed Type" = Table.TransformColumnTypes(
-			        #"Promoted Headers",
-			        {{"Component", type text},
-			            {"Weight", type number},
-			            {"Direction", type text},
-			            {"FloorOrCeiling", type number},
-			            {"Target", type number},
-			            {"MinSample", Int64.Type}},
-			        "en-US"
-			    )
-			in
-			    #"Changed Type"
-
 	column Component
 		dataType: string
 		isKey
+		lineageTag: 0975b7fd-c634-5600-a47c-e05a627aa6ab
 		summarizeBy: none
 		sourceColumn: Component
-		lineageTag: 0975b7fd-c634-5600-a47c-e05a627aa6ab
 
 	column Weight
 		dataType: double
+		lineageTag: b371bb4f-6c71-5871-9c5c-3d93a1438721
 		summarizeBy: none
 		sourceColumn: Weight
-		lineageTag: b371bb4f-6c71-5871-9c5c-3d93a1438721
 
 	column Direction
 		dataType: string
+		lineageTag: eefab519-6dd1-51aa-af34-0cef5787661a
 		summarizeBy: none
 		sourceColumn: Direction
-		lineageTag: eefab519-6dd1-51aa-af34-0cef5787661a
 
 	column FloorOrCeiling
 		dataType: double
+		lineageTag: 7c656055-b265-5818-9329-689bf70ce4d9
 		summarizeBy: none
 		sourceColumn: FloorOrCeiling
-		lineageTag: 7c656055-b265-5818-9329-689bf70ce4d9
 
 	column Target
 		dataType: double
+		lineageTag: 287326f0-3b8f-59af-9dbf-f83bec9cce05
 		summarizeBy: none
 		sourceColumn: Target
-		lineageTag: 287326f0-3b8f-59af-9dbf-f83bec9cce05
 
 	column MinSample
 		dataType: int64
+		lineageTag: 36702890-acae-5d0d-ae38-7e939b92cc58
 		summarizeBy: none
 		sourceColumn: MinSample
-		lineageTag: 36702890-acae-5d0d-ae38-7e939b92cc58
+
+	partition ConfigScore = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(
+				        File.Contents(ConfigFolder & "\\score_config.csv"),
+				        [Delimiter = ",", Columns = null, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				    ),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    #"Changed Type" = Table.TransformColumnTypes(
+				        #"Promoted Headers",
+				        {{"Component", type text},
+				            {"Weight", type number},
+				            {"Direction", type text},
+				            {"FloorOrCeiling", type number},
+				            {"Target", type number},
+				            {"MinSample", Int64.Type}},
+				        "en-US"
+				    )
+				in
+				    #"Changed Type"
 

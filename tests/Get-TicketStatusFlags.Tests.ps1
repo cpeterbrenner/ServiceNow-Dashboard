@@ -40,6 +40,20 @@ Describe 'Get-TicketStatusFlags' {
             Should -Be 1
     }
 
+    It 'accepts list.do display labels for resolved and on-hold' {
+        $resolved = [datetime]::Parse('2026-06-02T15:00:00Z').ToUniversalTime()
+        (Get-TicketStatusFlags -TicketType Incident -State 'Closed' -ResolvedAtUtc $resolved `
+            -Settings $script:Settings).IsResolved | Should -Be 1
+        (Get-TicketStatusFlags -TicketType Incident -State 'Waiting for response' `
+            -Settings $script:Settings).IsOnHold | Should -Be 1
+        (Get-TicketStatusFlags -TicketType Request -State 'Closed Complete' `
+            -Settings $script:Settings).IsResolved | Should -Be 1
+        (Get-TicketStatusFlags -TicketType Request -State 'Closed Incomplete' `
+            -Settings $script:Settings).IsCancelled | Should -Be 1
+        (Get-TicketStatusFlags -TicketType Request -State 'Fulfilled' `
+            -Settings $script:Settings).IsResolved | Should -Be 1
+    }
+
     It 'computes BusinessDaysSinceUpdate from DimDate index' {
         $tz = [TimeZoneInfo]::FindSystemTimeZoneById('Eastern Standard Time')
         $updatedLocal = [datetime]::SpecifyKind([datetime]::Parse('2026-06-01 12:00:00'), 'Unspecified')

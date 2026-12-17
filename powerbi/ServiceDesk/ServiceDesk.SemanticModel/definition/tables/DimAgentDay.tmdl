@@ -1,41 +1,41 @@
 table DimAgentDay
 	lineageTag: 6a5fe680-6226-5705-ab04-3c16fba8f68d
 
-	partition 'DimAgentDay' = m
-		mode: import
-		source =
-			let
-			    Source = Csv.Document(
-			        File.Contents(DataFolder & "\\DimAgentDay.csv"),
-			        [Delimiter = ",", Columns = null, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
-			    ),
-			    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
-			    #"Changed Type" = Table.TransformColumnTypes(
-			        #"Promoted Headers",
-			        {{"AgentKey", type text},
-			            {"Date", type date},
-			            {"IsAbsent", Int64.Type}},
-			        "en-US"
-			    )
-			in
-			    #"Changed Type"
-
 	column AgentKey
 		dataType: string
+		lineageTag: 719d5cbd-bccc-5ea8-9a63-b3eeb6836c91
 		summarizeBy: none
 		sourceColumn: AgentKey
-		lineageTag: 719d5cbd-bccc-5ea8-9a63-b3eeb6836c91
 
 	column Date
 		dataType: dateTime
 		formatString: yyyy-MM-dd
+		lineageTag: 154569dd-34c3-5856-9b15-3edbd4465ede
 		summarizeBy: none
 		sourceColumn: Date
-		lineageTag: 154569dd-34c3-5856-9b15-3edbd4465ede
 
 	column IsAbsent
 		dataType: int64
+		lineageTag: 82769648-3fe9-58e1-830d-208757635f24
 		summarizeBy: none
 		sourceColumn: IsAbsent
-		lineageTag: 82769648-3fe9-58e1-830d-208757635f24
+
+	partition DimAgentDay = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(
+				        File.Contents(DataFolder & "\\DimAgentDay.csv"),
+				        [Delimiter = ",", Columns = null, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				    ),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    #"Changed Type" = Table.TransformColumnTypes(
+				        #"Promoted Headers",
+				        {{"AgentKey", type text},
+				            {"Date", type date},
+				            {"IsAbsent", Int64.Type}},
+				        "en-US"
+				    )
+				in
+				    #"Changed Type"
 

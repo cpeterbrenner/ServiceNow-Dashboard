@@ -1,32 +1,21 @@
 table _Measures
 	lineageTag: 9779c48b-d847-5333-bf85-372d3b3779f2
 
-	partition _Measures = calculated
-		mode: import
-		source =
-			DATATABLE ( "Dummy", INTEGER, {{ 0 }} )
-
-	column Dummy
-		dataType: int64
-		isHidden
-		summarizeBy: none
-		sourceColumn: Dummy
-		lineageTag: 1d82d66e-6168-5a39-903b-ccec2ca226eb
-
 	measure 'Tickets Created' = COUNTROWS ( FactTicket )
 		formatString: #,##0
 		displayFolder: Volume
 		lineageTag: 4ffd05bd-64ad-58d6-b0e5-325b1c593d0f
 
 	measure 'Tickets Resolved' =
-		CALCULATE (
-		    COUNTROWS ( FactTicket ),
-		    FactTicket[IsResolved] = 1,
-		    USERELATIONSHIP ( FactTicket[EndDate], DimDate[Date] )
-		)
-		formatString: #,##0
-		displayFolder: Volume
-		lineageTag: 12dcfe5d-fbb1-5853-81a6-8544c8b905d9
+			CALCULATE (
+			    COUNTROWS ( FactTicket ),
+			    FactTicket[IsResolved] = 1,
+			    USERELATIONSHIP ( FactTicket[EndDate], DimDate[Date] )
+			)
+			formatString: #,##0
+			displayFolder: Volume
+			lineageTag: 12dcfe5d-fbb1-5853-81a6-8544c8b905d9
+		lineageTag: d133434e-57b8-42a4-aada-73fa04254d12
 
 	measure 'Net Flow' = [Tickets Created] - [Tickets Resolved]
 		formatString: #,##0
@@ -34,34 +23,37 @@ table _Measures
 		lineageTag: 28c20ce2-fcfc-5904-ae74-31ec32fb458a
 
 	measure 'Avg Reassignment Count' =
-		CALCULATE (
-		    AVERAGE ( FactTicket[ReassignmentCount] ),
-		    FactTicket[IsResolved] = 1,
-		    USERELATIONSHIP ( FactTicket[EndDate], DimDate[Date] )
-		)
-		formatString: 0.0
-		displayFolder: Volume
-		lineageTag: b2a8faee-e518-57fe-b7dc-93bd496ff0fe
+			CALCULATE (
+			    AVERAGE ( FactTicket[ReassignmentCount] ),
+			    FactTicket[IsResolved] = 1,
+			    USERELATIONSHIP ( FactTicket[EndDate], DimDate[Date] )
+			)
+			formatString: 0.0
+			displayFolder: Volume
+			lineageTag: b2a8faee-e518-57fe-b7dc-93bd496ff0fe
+		lineageTag: 6be3f786-0922-4262-a5a1-bf7f4412aa6e
 
 	measure 'Median Resolve Min' =
-		CALCULATE (
-		    MEDIAN ( FactTicket[ResolveMin] ),
-		    FactTicket[IsResolved] = 1,
-		    USERELATIONSHIP ( FactTicket[EndDate], DimDate[Date] )
-		)
-		formatString: 0
-		displayFolder: Speed
-		lineageTag: 1c72d511-a9da-5c9f-892e-4f402f8df0fe
+			CALCULATE (
+			    MEDIAN ( FactTicket[ResolveMin] ),
+			    FactTicket[IsResolved] = 1,
+			    USERELATIONSHIP ( FactTicket[EndDate], DimDate[Date] )
+			)
+			formatString: 0
+			displayFolder: Speed
+			lineageTag: 1c72d511-a9da-5c9f-892e-4f402f8df0fe
+		lineageTag: d6bcc710-bfd9-44e2-87ef-6821ed5549f0
 
 	measure 'P90 Resolve Min' =
-		CALCULATE (
-		    PERCENTILE.INC ( FactTicket[ResolveMin], 0.9 ),
-		    FactTicket[IsResolved] = 1,
-		    USERELATIONSHIP ( FactTicket[EndDate], DimDate[Date] )
-		)
-		formatString: 0
-		displayFolder: Speed
-		lineageTag: 578f01cb-e4a1-5d48-a9f3-c064ade7f507
+			CALCULATE (
+			    PERCENTILE.INC ( FactTicket[ResolveMin], 0.9 ),
+			    FactTicket[IsResolved] = 1,
+			    USERELATIONSHIP ( FactTicket[EndDate], DimDate[Date] )
+			)
+			formatString: 0
+			displayFolder: Speed
+			lineageTag: 578f01cb-e4a1-5d48-a9f3-c064ade7f507
+		lineageTag: 1501454f-0f73-4df1-9059-931d23ca4a02
 
 	measure 'Median Response Min' = MEDIAN ( FactTicket[ResponseMin] )
 		formatString: 0
@@ -69,118 +61,126 @@ table _Measures
 		lineageTag: cf89f651-a2a4-5b9d-b8ca-2cb9db752379
 
 	measure 'Resolve Target Met %' =
-		DIVIDE (
-		    CALCULATE (
-		        COUNTROWS ( FactTicket ),
-		        FactTicket[MetResolve] = 1,
-		        USERELATIONSHIP ( FactTicket[EndDate], DimDate[Date] )
-		    ),
-		    [Tickets Resolved]
-		)
-		formatString: 0.0%
-		displayFolder: Compliance
-		lineageTag: 91eb9771-04ff-51fc-adf7-ab54560dd05b
+			DIVIDE (
+			    CALCULATE (
+			        COUNTROWS ( FactTicket ),
+			        FactTicket[MetResolve] = 1,
+			        USERELATIONSHIP ( FactTicket[EndDate], DimDate[Date] )
+			    ),
+			    [Tickets Resolved]
+			)
+			formatString: 0.0%
+			displayFolder: Compliance
+			lineageTag: 91eb9771-04ff-51fc-adf7-ab54560dd05b
+		lineageTag: 8ce04014-059c-467b-90cd-f396d88b5054
 
 	measure 'Response Target Met %' =
-		DIVIDE (
-		    CALCULATE ( COUNTROWS ( FactTicket ), FactTicket[MetResponse] = 1 ),
-		    CALCULATE ( COUNTROWS ( FactTicket ), NOT ISBLANK ( FactTicket[MetResponse] ) )
-		)
-		formatString: 0.0%
-		displayFolder: Compliance
-		lineageTag: 0401e831-3ff7-5951-a754-3d8bbda436d2
+			DIVIDE (
+			    CALCULATE ( COUNTROWS ( FactTicket ), FactTicket[MetResponse] = 1 ),
+			    CALCULATE ( COUNTROWS ( FactTicket ), NOT ISBLANK ( FactTicket[MetResponse] ) )
+			)
+			formatString: 0.0%
+			displayFolder: Compliance
+			lineageTag: 0401e831-3ff7-5951-a754-3d8bbda436d2
+		lineageTag: e9a12aa6-2539-45db-a7ed-6e8dbe0684d4
 
 	measure 'FCR %' =
-		DIVIDE (
-		    CALCULATE (
-		        COUNTROWS ( FactTicket ),
-		        FactTicket[IsFCR] = 1,
-		        USERELATIONSHIP ( FactTicket[EndDate], DimDate[Date] )
-		    ),
-		    CALCULATE (
-		        COUNTROWS ( FactTicket ),
-		        FactTicket[FCREligible] = 1,
-		        USERELATIONSHIP ( FactTicket[EndDate], DimDate[Date] )
-		    )
-		)
-		formatString: 0.0%
-		displayFolder: Quality
-		lineageTag: a0a88ba5-8b84-51da-ab38-2e8c863f5733
+			DIVIDE (
+			    CALCULATE (
+			        COUNTROWS ( FactTicket ),
+			        FactTicket[IsFCR] = 1,
+			        USERELATIONSHIP ( FactTicket[EndDate], DimDate[Date] )
+			    ),
+			    CALCULATE (
+			        COUNTROWS ( FactTicket ),
+			        FactTicket[FCREligible] = 1,
+			        USERELATIONSHIP ( FactTicket[EndDate], DimDate[Date] )
+			    )
+			)
+			formatString: 0.0%
+			displayFolder: Quality
+			lineageTag: a0a88ba5-8b84-51da-ab38-2e8c863f5733
+		lineageTag: 01673588-48fb-4a40-9c88-c460d13f548e
 
 	measure 'Reopen Rate %' =
-		DIVIDE (
-		    CALCULATE (
-		        COUNTROWS ( FactTicket ),
-		        FactTicket[IsReopened] = 1,
-		        FactTicket[TicketType] = "Incident",
-		        USERELATIONSHIP ( FactTicket[EndDate], DimDate[Date] )
-		    ),
-		    CALCULATE ( [Tickets Resolved], FactTicket[TicketType] = "Incident" )
-		)
-		formatString: 0.0%
-		displayFolder: Quality
-		lineageTag: 8c1221dc-419c-5cff-a3ea-f8dc7c063612
+			DIVIDE (
+			    CALCULATE (
+			        COUNTROWS ( FactTicket ),
+			        FactTicket[IsReopened] = 1,
+			        FactTicket[TicketType] = "Incident",
+			        USERELATIONSHIP ( FactTicket[EndDate], DimDate[Date] )
+			    ),
+			    CALCULATE ( [Tickets Resolved], FactTicket[TicketType] = "Incident" )
+			)
+			formatString: 0.0%
+			displayFolder: Quality
+			lineageTag: 8c1221dc-419c-5cff-a3ea-f8dc7c063612
+		lineageTag: 263a7d07-29c7-4f08-a7f8-d7e08e3e1897
 
 	measure 'Reassignment Rate %' =
-		DIVIDE (
-		    CALCULATE (
-		        COUNTROWS ( FactTicket ),
-		        FactTicket[IsReassigned] = 1,
-		        FactTicket[IsResolved] = 1,
-		        USERELATIONSHIP ( FactTicket[EndDate], DimDate[Date] )
-		    ),
-		    [Tickets Resolved]
-		)
-		formatString: 0.0%
-		displayFolder: Quality
-		lineageTag: 006c5778-a062-56d5-99d0-21d8f5ffd679
+			DIVIDE (
+			    CALCULATE (
+			        COUNTROWS ( FactTicket ),
+			        FactTicket[IsReassigned] = 1,
+			        FactTicket[IsResolved] = 1,
+			        USERELATIONSHIP ( FactTicket[EndDate], DimDate[Date] )
+			    ),
+			    [Tickets Resolved]
+			)
+			formatString: 0.0%
+			displayFolder: Quality
+			lineageTag: 006c5778-a062-56d5-99d0-21d8f5ffd679
+		lineageTag: cd9601d7-16a9-405a-904a-20615e48d57f
 
 	measure 'Shift-left %' =
-		DIVIDE (
-		    CALCULATE ( COUNTROWS ( FactTicket ), FactTicket[ContactType] = "self-service" ),
-		    [Tickets Created]
-		)
-		formatString: 0.0%
-		displayFolder: Quality
-		lineageTag: d5f44fb6-0316-520c-b590-65c182e4f71a
+			DIVIDE (
+			    CALCULATE ( COUNTROWS ( FactTicket ), FactTicket[ContactType] = "self-service" ),
+			    [Tickets Created]
+			)
+			formatString: 0.0%
+			displayFolder: Quality
+			lineageTag: d5f44fb6-0316-520c-b590-65c182e4f71a
+		lineageTag: 68d634da-c7b4-45d8-a4d3-577c80e28065
 
 	measure 'Open Backlog' =
-		VAR AsOf = MAX ( DimDate[Date] )
-		RETURN
-		    CALCULATE (
-		        COUNTROWS ( FactTicket ),
-		        REMOVEFILTERS ( DimDate ),
-		        FactTicket[OpenedDate] <= AsOf,
-		        FactTicket[IsCancelled] = 0,
-		        OR ( ISBLANK ( FactTicket[EndDate] ), FactTicket[EndDate] > AsOf )
-		    )
-		formatString: #,##0
-		displayFolder: Backlog
-		lineageTag: b0ea6e58-1d57-50fa-b758-37c095d7aa12
+			VAR AsOf = MAX ( DimDate[Date] )
+			RETURN
+			    CALCULATE (
+			        COUNTROWS ( FactTicket ),
+			        REMOVEFILTERS ( DimDate ),
+			        FactTicket[OpenedDate] <= AsOf,
+			        FactTicket[IsCancelled] = 0,
+			        OR ( ISBLANK ( FactTicket[EndDate] ), FactTicket[EndDate] > AsOf )
+			    )
+			formatString: #,##0
+			displayFolder: Backlog
+			lineageTag: b0ea6e58-1d57-50fa-b758-37c095d7aa12
+		lineageTag: 9c4e562c-8c55-4a60-a046-f760477e4ea3
 
 	measure 'Aged Backlog (over 10 bd)' =
-		VAR AsOf = MAX ( DimDate[Date] )
-		VAR AsOfIdx =
-		    LOOKUPVALUE ( DimDate[BusinessDayIndex], DimDate[Date], AsOf )
-		RETURN
-		    SUMX (
-		        CALCULATETABLE (
-		            FactTicket,
-		            REMOVEFILTERS ( DimDate ),
-		            FactTicket[OpenedDate] <= AsOf,
-		            FactTicket[IsCancelled] = 0,
-		            OR ( ISBLANK ( FactTicket[EndDate] ), FactTicket[EndDate] > AsOf )
-		        ),
-		        IF (
-		            AsOfIdx
-		                - LOOKUPVALUE ( DimDate[BusinessDayIndex], DimDate[Date], FactTicket[OpenedDate] )
-		                > 10,
-		            1
-		        )
-		    )
-		formatString: #,##0
-		displayFolder: Backlog
-		lineageTag: fe2534c1-5fb2-5667-8d60-c8563027fba2
+			VAR AsOf = MAX ( DimDate[Date] )
+			VAR AsOfIdx =
+			    LOOKUPVALUE ( DimDate[BusinessDayIndex], DimDate[Date], AsOf )
+			RETURN
+			    SUMX (
+			        CALCULATETABLE (
+			            FactTicket,
+			            REMOVEFILTERS ( DimDate ),
+			            FactTicket[OpenedDate] <= AsOf,
+			            FactTicket[IsCancelled] = 0,
+			            OR ( ISBLANK ( FactTicket[EndDate] ), FactTicket[EndDate] > AsOf )
+			        ),
+			        IF (
+			            AsOfIdx
+			                - LOOKUPVALUE ( DimDate[BusinessDayIndex], DimDate[Date], FactTicket[OpenedDate] )
+			                > 10,
+			            1
+			        )
+			    )
+			formatString: #,##0
+			displayFolder: Backlog
+			lineageTag: fe2534c1-5fb2-5667-8d60-c8563027fba2
+		lineageTag: 8c3deb0c-3d42-4634-b059-7f1c06d315fa
 
 	measure 'Aged Backlog Share %' = DIVIDE ( [Aged Backlog (over 10 bd)], [Open Backlog] )
 		formatString: 0.0%
@@ -193,17 +193,18 @@ table _Measures
 		lineageTag: 60750acd-5480-5ff1-be19-9d2fae1590e9
 
 	measure 'Latest Data Date' =
-		VAR MaxOpened = MAX ( FactTicket[OpenedDate] )
-		VAR MaxEnded = MAX ( FactTicket[EndDate] )
-		RETURN
-		    IF (
-		        ISBLANK ( MaxOpened ),
-		        MaxEnded,
-		        IF ( ISBLANK ( MaxEnded ), MaxOpened, MAX ( MaxOpened, MaxEnded ) )
-		    )
-		formatString: yyyy-MM-dd
-		displayFolder: Score
-		lineageTag: 5b48a7e5-f45c-59e3-ad5b-41ccac359184
+			VAR MaxOpened = MAX ( FactTicket[OpenedDate] )
+			VAR MaxEnded = MAX ( FactTicket[EndDate] )
+			RETURN
+			    IF (
+			        ISBLANK ( MaxOpened ),
+			        MaxEnded,
+			        IF ( ISBLANK ( MaxEnded ), MaxOpened, MAX ( MaxOpened, MaxEnded ) )
+			    )
+			formatString: yyyy-MM-dd
+			displayFolder: Score
+			lineageTag: 5b48a7e5-f45c-59e3-ad5b-41ccac359184
+		lineageTag: 0b66c5db-dc25-4025-b556-3607dee386a5
 
 	measure 'Score Window Start' = [Latest Data Date] - [Score Window Days] + 1
 		formatString: yyyy-MM-dd
@@ -211,575 +212,617 @@ table _Measures
 		lineageTag: 58631062-1564-5d78-9c69-c6f3a229cc73
 
 	measure 'Agent Resolved' =
-		CALCULATE (
-		    [Tickets Resolved],
-		    TREATAS ( VALUES ( DimAgent[AgentKey] ), FactTicket[ResolvedByKey] )
-		)
-		formatString: #,##0
-		displayFolder: Agent
-		lineageTag: f0ad188a-d116-5f27-893f-54786c4db4c1
+			CALCULATE (
+			    [Tickets Resolved],
+			    TREATAS ( VALUES ( DimAgent[AgentKey] ), FactTicket[ResolvedByKey] )
+			)
+			formatString: #,##0
+			displayFolder: Agent
+			lineageTag: f0ad188a-d116-5f27-893f-54786c4db4c1
+		lineageTag: d50fc6b6-a2d5-471d-b22d-67504eee8a0b
 
 	measure 'Agent Resolve Target Met %' =
-		CALCULATE (
-		    [Resolve Target Met %],
-		    TREATAS ( VALUES ( DimAgent[AgentKey] ), FactTicket[ResolvedByKey] )
-		)
-		formatString: 0.0%
-		displayFolder: Agent
-		lineageTag: dee7d1ad-82e0-5c89-a1c9-0b1f7c3d8782
+			CALCULATE (
+			    [Resolve Target Met %],
+			    TREATAS ( VALUES ( DimAgent[AgentKey] ), FactTicket[ResolvedByKey] )
+			)
+			formatString: 0.0%
+			displayFolder: Agent
+			lineageTag: dee7d1ad-82e0-5c89-a1c9-0b1f7c3d8782
+		lineageTag: bf008018-0fe6-4580-9060-aba435d845b7
 
 	measure 'Agent Reopen Rate %' =
-		CALCULATE (
-		    [Reopen Rate %],
-		    TREATAS ( VALUES ( DimAgent[AgentKey] ), FactTicket[ResolvedByKey] )
-		)
-		formatString: 0.0%
-		displayFolder: Agent
-		lineageTag: e8a2e50a-1532-5eb8-92d5-e98cc88336c3
+			CALCULATE (
+			    [Reopen Rate %],
+			    TREATAS ( VALUES ( DimAgent[AgentKey] ), FactTicket[ResolvedByKey] )
+			)
+			formatString: 0.0%
+			displayFolder: Agent
+			lineageTag: e8a2e50a-1532-5eb8-92d5-e98cc88336c3
+		lineageTag: 26744451-eb17-4db5-9ec7-146397039aef
 
 	measure 'Agent Reassignment Rate %' =
-		CALCULATE (
-		    [Reassignment Rate %],
-		    TREATAS ( VALUES ( DimAgent[AgentKey] ), FactTicket[ResolvedByKey] )
-		)
-		formatString: 0.0%
-		displayFolder: Agent
-		lineageTag: 0effb19c-3c14-5b72-9bc4-046ba2b2aa47
+			CALCULATE (
+			    [Reassignment Rate %],
+			    TREATAS ( VALUES ( DimAgent[AgentKey] ), FactTicket[ResolvedByKey] )
+			)
+			formatString: 0.0%
+			displayFolder: Agent
+			lineageTag: 0effb19c-3c14-5b72-9bc4-046ba2b2aa47
+		lineageTag: d0ed5c23-694b-4f3f-9e85-06bf0bc75fab
 
 	measure 'Agent FCR %' =
-		CALCULATE (
-		    [FCR %],
-		    TREATAS ( VALUES ( DimAgent[AgentKey] ), FactTicket[OpenedByKey] )
-		)
-		formatString: 0.0%
-		displayFolder: Agent
-		lineageTag: b8003b4e-b824-529b-a685-e32661e527f6
+			CALCULATE (
+			    [FCR %],
+			    TREATAS ( VALUES ( DimAgent[AgentKey] ), FactTicket[OpenedByKey] )
+			)
+			formatString: 0.0%
+			displayFolder: Agent
+			lineageTag: b8003b4e-b824-529b-a685-e32661e527f6
+		lineageTag: 60d9cdde-e0af-49df-baad-8aacd468dc85
 
 	measure 'Agent Response Target Met %' =
-		CALCULATE (
-		    [Response Target Met %],
-		    TREATAS ( VALUES ( DimAgent[AgentKey] ), FactTicket[FirstResponderKey] )
-		)
-		formatString: 0.0%
-		displayFolder: Agent
-		lineageTag: 057888d3-3f64-5cd1-b147-8d96511190f9
+			CALCULATE (
+			    [Response Target Met %],
+			    TREATAS ( VALUES ( DimAgent[AgentKey] ), FactTicket[FirstResponderKey] )
+			)
+			formatString: 0.0%
+			displayFolder: Agent
+			lineageTag: 057888d3-3f64-5cd1-b147-8d96511190f9
+		lineageTag: fa85ba01-ad16-451d-8f82-8ac95b9e6c13
 
 	measure 'Agent Open Backlog' =
-		CALCULATE (
-		    [Open Backlog],
-		    TREATAS ( VALUES ( DimAgent[AgentKey] ), FactTicket[AssignedToKey] )
-		)
-		formatString: #,##0
-		displayFolder: Agent
-		lineageTag: e7ce55d0-8cfc-5375-91c4-4ac78fba788b
+			CALCULATE (
+			    [Open Backlog],
+			    TREATAS ( VALUES ( DimAgent[AgentKey] ), FactTicket[AssignedToKey] )
+			)
+			formatString: #,##0
+			displayFolder: Agent
+			lineageTag: e7ce55d0-8cfc-5375-91c4-4ac78fba788b
+		lineageTag: 194105c9-f0f0-438c-afcf-528304da78f9
 
 	measure 'Agent Aged Backlog (over 10 bd)' =
-		CALCULATE (
-		    [Aged Backlog (over 10 bd)],
-		    TREATAS ( VALUES ( DimAgent[AgentKey] ), FactTicket[AssignedToKey] )
-		)
-		formatString: #,##0
-		displayFolder: Agent
-		lineageTag: 00a90541-f119-57a2-bd85-f83f829a5479
+			CALCULATE (
+			    [Aged Backlog (over 10 bd)],
+			    TREATAS ( VALUES ( DimAgent[AgentKey] ), FactTicket[AssignedToKey] )
+			)
+			formatString: #,##0
+			displayFolder: Agent
+			lineageTag: 00a90541-f119-57a2-bd85-f83f829a5479
+		lineageTag: 85aa7926-7de2-45b9-8a96-c28b454333d7
 
 	measure 'Agent Aged Backlog Share %' =
-		DIVIDE (
-		    [Agent Aged Backlog (over 10 bd)],
-		    [Agent Open Backlog]
-		)
-		formatString: 0.0%
-		displayFolder: Agent
-		lineageTag: cd6cc0d3-488a-5cad-898c-a8c49cd9a153
+			DIVIDE (
+			    [Agent Aged Backlog (over 10 bd)],
+			    [Agent Open Backlog]
+			)
+			formatString: 0.0%
+			displayFolder: Agent
+			lineageTag: cd6cc0d3-488a-5cad-898c-a8c49cd9a153
+		lineageTag: 3e932c2f-6353-463c-9330-f7311a1372fb
 
 	measure 'Active Business Days' =
-		CALCULATE (
-		    COUNTROWS ( DimAgentDay ),
-		    DimAgentDay[IsAbsent] = 0,
-		    DimDate[Date] >= [Score Window Start],
-		    DimDate[Date] <= [Latest Data Date]
-		)
-		formatString: #,##0
-		displayFolder: Agent
-		lineageTag: 9d304200-0637-5c8a-b94b-9d85b9f93dd0
+			CALCULATE (
+			    COUNTROWS ( DimAgentDay ),
+			    DimAgentDay[IsAbsent] = 0,
+			    DimDate[Date] >= [Score Window Start],
+			    DimDate[Date] <= [Latest Data Date]
+			)
+			formatString: #,##0
+			displayFolder: Agent
+			lineageTag: 9d304200-0637-5c8a-b94b-9d85b9f93dd0
+		lineageTag: efa25b9c-a159-4338-ba06-37eb4397113c
 
 	measure 'Resolved per Active Day' =
-		DIVIDE (
-		    CALCULATE (
-		        [Agent Resolved],
-		        DimDate[Date] >= [Score Window Start],
-		        DimDate[Date] <= [Latest Data Date]
-		    ),
-		    [Active Business Days]
-		)
-		formatString: 0.00
-		displayFolder: Agent
-		lineageTag: b167fc7c-07ba-545d-bdff-3bf939ecaa21
+			DIVIDE (
+			    CALCULATE (
+			        [Agent Resolved],
+			        DimDate[Date] >= [Score Window Start],
+			        DimDate[Date] <= [Latest Data Date]
+			    ),
+			    [Active Business Days]
+			)
+			formatString: 0.00
+			displayFolder: Agent
+			lineageTag: b167fc7c-07ba-545d-bdff-3bf939ecaa21
+		lineageTag: c55bea6e-66bf-41eb-b56e-bdf8652a907b
 
 	measure 'Agent Median Resolve Min' =
-		CALCULATE (
-		    [Median Resolve Min],
-		    TREATAS ( VALUES ( DimAgent[AgentKey] ), FactTicket[ResolvedByKey] )
-		)
-		formatString: 0
-		displayFolder: Agent
-		lineageTag: 523f638a-012a-5e0e-9c1a-028d592e0c0c
+			CALCULATE (
+			    [Median Resolve Min],
+			    TREATAS ( VALUES ( DimAgent[AgentKey] ), FactTicket[ResolvedByKey] )
+			)
+			formatString: 0
+			displayFolder: Agent
+			lineageTag: 523f638a-012a-5e0e-9c1a-028d592e0c0c
+		lineageTag: 1e47497b-fba7-4b40-9ae3-358f5c0cdd8d
 
 	measure 'Agent Median Resolve Vs Target %' =
-		CALCULATE (
-		    MEDIAN ( FactTicket[ResolveVsTargetPct] ),
-		    FactTicket[IsResolved] = 1,
-		    USERELATIONSHIP ( FactTicket[EndDate], DimDate[Date] ),
-		    TREATAS ( VALUES ( DimAgent[AgentKey] ), FactTicket[ResolvedByKey] ),
-		    DimDate[Date] >= [Score Window Start],
-		    DimDate[Date] <= [Latest Data Date]
-		)
-		formatString: 0.0
-		displayFolder: Agent
-		lineageTag: ea3cba33-49a1-5dc1-b8c1-1c97718e0a84
+			CALCULATE (
+			    MEDIAN ( FactTicket[ResolveVsTargetPct] ),
+			    FactTicket[IsResolved] = 1,
+			    USERELATIONSHIP ( FactTicket[EndDate], DimDate[Date] ),
+			    TREATAS ( VALUES ( DimAgent[AgentKey] ), FactTicket[ResolvedByKey] ),
+			    DimDate[Date] >= [Score Window Start],
+			    DimDate[Date] <= [Latest Data Date]
+			)
+			formatString: 0.0
+			displayFolder: Agent
+			lineageTag: ea3cba33-49a1-5dc1-b8c1-1c97718e0a84
+		lineageTag: 11376374-5934-48df-a8c1-2540ba66c56b
 
 	measure 'Agent FCR Eligible Count' =
-		CALCULATE (
-		    COUNTROWS ( FactTicket ),
-		    FactTicket[FCREligible] = 1,
-		    USERELATIONSHIP ( FactTicket[EndDate], DimDate[Date] ),
-		    TREATAS ( VALUES ( DimAgent[AgentKey] ), FactTicket[OpenedByKey] ),
-		    DimDate[Date] >= [Score Window Start],
-		    DimDate[Date] <= [Latest Data Date]
-		)
-		formatString: #,##0
-		displayFolder: Agent
-		lineageTag: ddbb4570-85a8-53e5-b238-97f78d3da385
+			CALCULATE (
+			    COUNTROWS ( FactTicket ),
+			    FactTicket[FCREligible] = 1,
+			    USERELATIONSHIP ( FactTicket[EndDate], DimDate[Date] ),
+			    TREATAS ( VALUES ( DimAgent[AgentKey] ), FactTicket[OpenedByKey] ),
+			    DimDate[Date] >= [Score Window Start],
+			    DimDate[Date] <= [Latest Data Date]
+			)
+			formatString: #,##0
+			displayFolder: Agent
+			lineageTag: ddbb4570-85a8-53e5-b238-97f78d3da385
+		lineageTag: e5d0408b-dfe3-4567-b12d-ac68554ac7fa
 
 	measure 'Agent Response Sample Count' =
-		CALCULATE (
-		    COUNTROWS ( FactTicket ),
-		    NOT ISBLANK ( FactTicket[MetResponse] ),
-		    TREATAS ( VALUES ( DimAgent[AgentKey] ), FactTicket[FirstResponderKey] ),
-		    DimDate[Date] >= [Score Window Start],
-		    DimDate[Date] <= [Latest Data Date]
-		)
-		formatString: #,##0
-		displayFolder: Agent
-		lineageTag: 01c31d2a-9bbd-53ba-b9b0-b03d6606f0bd
+			CALCULATE (
+			    COUNTROWS ( FactTicket ),
+			    NOT ISBLANK ( FactTicket[MetResponse] ),
+			    TREATAS ( VALUES ( DimAgent[AgentKey] ), FactTicket[FirstResponderKey] ),
+			    DimDate[Date] >= [Score Window Start],
+			    DimDate[Date] <= [Latest Data Date]
+			)
+			formatString: #,##0
+			displayFolder: Agent
+			lineageTag: 01c31d2a-9bbd-53ba-b9b0-b03d6606f0bd
+		lineageTag: 7ac04668-9a45-46af-917f-f4cedac5f5ea
 
 	measure 'Agent Resolve Target Met % (Window)' =
-		CALCULATE (
-		    [Agent Resolve Target Met %],
-		    DimDate[Date] >= [Score Window Start],
-		    DimDate[Date] <= [Latest Data Date]
-		)
-		formatString: 0.0%
-		displayFolder: Agent
-		lineageTag: 0fce52ab-c771-5d05-90a1-492cebfd474f
+			CALCULATE (
+			    [Agent Resolve Target Met %],
+			    DimDate[Date] >= [Score Window Start],
+			    DimDate[Date] <= [Latest Data Date]
+			)
+			formatString: 0.0%
+			displayFolder: Agent
+			lineageTag: 0fce52ab-c771-5d05-90a1-492cebfd474f
+		lineageTag: cef0338b-a4cc-4915-bc5e-eab17b97779d
 
 	measure 'Agent FCR % (Window)' =
-		CALCULATE (
-		    [Agent FCR %],
-		    DimDate[Date] >= [Score Window Start],
-		    DimDate[Date] <= [Latest Data Date]
-		)
-		formatString: 0.0%
-		displayFolder: Agent
-		lineageTag: 4490b77f-be45-5374-bf74-3eb5d15e7241
+			CALCULATE (
+			    [Agent FCR %],
+			    DimDate[Date] >= [Score Window Start],
+			    DimDate[Date] <= [Latest Data Date]
+			)
+			formatString: 0.0%
+			displayFolder: Agent
+			lineageTag: 4490b77f-be45-5374-bf74-3eb5d15e7241
+		lineageTag: 17e59f52-019a-4fe1-bd64-2f3237ff34e5
 
 	measure 'Agent Response Target Met % (Window)' =
-		CALCULATE (
-		    [Agent Response Target Met %],
-		    DimDate[Date] >= [Score Window Start],
-		    DimDate[Date] <= [Latest Data Date]
-		)
-		formatString: 0.0%
-		displayFolder: Agent
-		lineageTag: 48149c47-4ee8-556a-8ef8-04940038320a
+			CALCULATE (
+			    [Agent Response Target Met %],
+			    DimDate[Date] >= [Score Window Start],
+			    DimDate[Date] <= [Latest Data Date]
+			)
+			formatString: 0.0%
+			displayFolder: Agent
+			lineageTag: 48149c47-4ee8-556a-8ef8-04940038320a
+		lineageTag: 1f6da694-b558-48d3-8092-d65c2b3be04f
 
 	measure 'Agent Reopen Rate % (Window)' =
-		CALCULATE (
-		    [Agent Reopen Rate %],
-		    DimDate[Date] >= [Score Window Start],
-		    DimDate[Date] <= [Latest Data Date]
-		)
-		formatString: 0.0%
-		displayFolder: Agent
-		lineageTag: a48465b3-0985-5f66-aca0-8d107b45c1b2
+			CALCULATE (
+			    [Agent Reopen Rate %],
+			    DimDate[Date] >= [Score Window Start],
+			    DimDate[Date] <= [Latest Data Date]
+			)
+			formatString: 0.0%
+			displayFolder: Agent
+			lineageTag: a48465b3-0985-5f66-aca0-8d107b45c1b2
+		lineageTag: 77ecaa9f-1d42-4d30-bcdd-9aab1e8fbb05
 
 	measure 'Agent Reassignment Rate % (Window)' =
-		CALCULATE (
-		    [Agent Reassignment Rate %],
-		    DimDate[Date] >= [Score Window Start],
-		    DimDate[Date] <= [Latest Data Date]
-		)
-		formatString: 0.0%
-		displayFolder: Agent
-		lineageTag: 82c25a49-ae69-5f8b-a562-05d0a3105f94
+			CALCULATE (
+			    [Agent Reassignment Rate %],
+			    DimDate[Date] >= [Score Window Start],
+			    DimDate[Date] <= [Latest Data Date]
+			)
+			formatString: 0.0%
+			displayFolder: Agent
+			lineageTag: 82c25a49-ae69-5f8b-a562-05d0a3105f94
+		lineageTag: e4c3fa00-3ee6-4868-9922-475786abc7ce
 
 	measure 'Agent Resolved (Window)' =
-		CALCULATE (
-		    [Agent Resolved],
-		    DimDate[Date] >= [Score Window Start],
-		    DimDate[Date] <= [Latest Data Date]
-		)
-		formatString: #,##0
-		displayFolder: Agent
-		lineageTag: 82800076-dfee-5f73-a7d4-ff4aa646c015
+			CALCULATE (
+			    [Agent Resolved],
+			    DimDate[Date] >= [Score Window Start],
+			    DimDate[Date] <= [Latest Data Date]
+			)
+			formatString: #,##0
+			displayFolder: Agent
+			lineageTag: 82800076-dfee-5f73-a7d4-ff4aa646c015
+		lineageTag: b67ea11e-9126-47b1-827a-07c7ce2bb409
 
 	measure 'Score Resolution Compliance' =
-		VAR ComponentName = "Resolution target compliance"
-		VAR Weight =
-		    LOOKUPVALUE ( ConfigScore[Weight], ConfigScore[Component], ComponentName )
-		VAR FloorVal =
-		    LOOKUPVALUE ( ConfigScore[FloorOrCeiling], ConfigScore[Component], ComponentName )
-		VAR TargetVal =
-		    LOOKUPVALUE ( ConfigScore[Target], ConfigScore[Component], ComponentName )
-		VAR MinSample =
-		    LOOKUPVALUE ( ConfigScore[MinSample], ConfigScore[Component], ComponentName )
-		VAR Sample = [Agent Resolved (Window)]
-		VAR V = [Agent Resolve Target Met % (Window)] * 100
-		RETURN
-		    IF (
-		        OR ( ISBLANK ( Sample ), Sample < MinSample ),
-		        BLANK (),
-		        100
-		            * MIN (
-		                1,
-		                MAX ( 0, DIVIDE ( V - FloorVal, TargetVal - FloorVal ) )
-		            )
-		    )
-		formatString: 0
-		displayFolder: Score
-		lineageTag: 9626af65-79d1-552d-86a9-01c5bb5c50ad
+			VAR ComponentName = "Resolution target compliance"
+			VAR Weight =
+			    LOOKUPVALUE ( ConfigScore[Weight], ConfigScore[Component], ComponentName )
+			VAR FloorVal =
+			    LOOKUPVALUE ( ConfigScore[FloorOrCeiling], ConfigScore[Component], ComponentName )
+			VAR TargetVal =
+			    LOOKUPVALUE ( ConfigScore[Target], ConfigScore[Component], ComponentName )
+			VAR MinSample =
+			    LOOKUPVALUE ( ConfigScore[MinSample], ConfigScore[Component], ComponentName )
+			VAR Sample = [Agent Resolved (Window)]
+			VAR V = [Agent Resolve Target Met % (Window)] * 100
+			RETURN
+			    IF (
+			        OR ( ISBLANK ( Sample ), Sample < MinSample ),
+			        BLANK (),
+			        100
+			            * MIN (
+			                1,
+			                MAX ( 0, DIVIDE ( V - FloorVal, TargetVal - FloorVal ) )
+			            )
+			    )
+			formatString: 0
+			displayFolder: Score
+			lineageTag: 9626af65-79d1-552d-86a9-01c5bb5c50ad
+		lineageTag: 5d74733e-85ac-4a63-86e0-02c1968e2bc6
 
 	measure 'Score FCR' =
-		VAR ComponentName = "First Contact Resolution"
-		VAR Weight =
-		    LOOKUPVALUE ( ConfigScore[Weight], ConfigScore[Component], ComponentName )
-		VAR FloorVal =
-		    LOOKUPVALUE ( ConfigScore[FloorOrCeiling], ConfigScore[Component], ComponentName )
-		VAR TargetVal =
-		    LOOKUPVALUE ( ConfigScore[Target], ConfigScore[Component], ComponentName )
-		VAR MinSample =
-		    LOOKUPVALUE ( ConfigScore[MinSample], ConfigScore[Component], ComponentName )
-		VAR Sample = [Agent FCR Eligible Count]
-		VAR V = [Agent FCR % (Window)] * 100
-		RETURN
-		    IF (
-		        OR ( ISBLANK ( Sample ), Sample < MinSample ),
-		        BLANK (),
-		        100
-		            * MIN (
-		                1,
-		                MAX ( 0, DIVIDE ( V - FloorVal, TargetVal - FloorVal ) )
-		            )
-		    )
-		formatString: 0
-		displayFolder: Score
-		lineageTag: 0aedbff6-71ec-5a06-9d08-e64e484372da
+			VAR ComponentName = "First Contact Resolution"
+			VAR Weight =
+			    LOOKUPVALUE ( ConfigScore[Weight], ConfigScore[Component], ComponentName )
+			VAR FloorVal =
+			    LOOKUPVALUE ( ConfigScore[FloorOrCeiling], ConfigScore[Component], ComponentName )
+			VAR TargetVal =
+			    LOOKUPVALUE ( ConfigScore[Target], ConfigScore[Component], ComponentName )
+			VAR MinSample =
+			    LOOKUPVALUE ( ConfigScore[MinSample], ConfigScore[Component], ComponentName )
+			VAR Sample = [Agent FCR Eligible Count]
+			VAR V = [Agent FCR % (Window)] * 100
+			RETURN
+			    IF (
+			        OR ( ISBLANK ( Sample ), Sample < MinSample ),
+			        BLANK (),
+			        100
+			            * MIN (
+			                1,
+			                MAX ( 0, DIVIDE ( V - FloorVal, TargetVal - FloorVal ) )
+			            )
+			    )
+			formatString: 0
+			displayFolder: Score
+			lineageTag: 0aedbff6-71ec-5a06-9d08-e64e484372da
+		lineageTag: 4b194e83-62b5-4b3b-b549-fd3ab7abb7b6
 
 	measure 'Score Response Compliance' =
-		VAR ComponentName = "First response target compliance"
-		VAR Weight =
-		    LOOKUPVALUE ( ConfigScore[Weight], ConfigScore[Component], ComponentName )
-		VAR FloorVal =
-		    LOOKUPVALUE ( ConfigScore[FloorOrCeiling], ConfigScore[Component], ComponentName )
-		VAR TargetVal =
-		    LOOKUPVALUE ( ConfigScore[Target], ConfigScore[Component], ComponentName )
-		VAR MinSample =
-		    LOOKUPVALUE ( ConfigScore[MinSample], ConfigScore[Component], ComponentName )
-		VAR Sample = [Agent Response Sample Count]
-		VAR V = [Agent Response Target Met % (Window)] * 100
-		RETURN
-		    IF (
-		        OR ( ISBLANK ( Sample ), Sample < MinSample ),
-		        BLANK (),
-		        100
-		            * MIN (
-		                1,
-		                MAX ( 0, DIVIDE ( V - FloorVal, TargetVal - FloorVal ) )
-		            )
-		    )
-		formatString: 0
-		displayFolder: Score
-		lineageTag: d1f2a727-05fb-5b32-9ac6-2bbb128d9c12
+			VAR ComponentName = "First response target compliance"
+			VAR Weight =
+			    LOOKUPVALUE ( ConfigScore[Weight], ConfigScore[Component], ComponentName )
+			VAR FloorVal =
+			    LOOKUPVALUE ( ConfigScore[FloorOrCeiling], ConfigScore[Component], ComponentName )
+			VAR TargetVal =
+			    LOOKUPVALUE ( ConfigScore[Target], ConfigScore[Component], ComponentName )
+			VAR MinSample =
+			    LOOKUPVALUE ( ConfigScore[MinSample], ConfigScore[Component], ComponentName )
+			VAR Sample = [Agent Response Sample Count]
+			VAR V = [Agent Response Target Met % (Window)] * 100
+			RETURN
+			    IF (
+			        OR ( ISBLANK ( Sample ), Sample < MinSample ),
+			        BLANK (),
+			        100
+			            * MIN (
+			                1,
+			                MAX ( 0, DIVIDE ( V - FloorVal, TargetVal - FloorVal ) )
+			            )
+			    )
+			formatString: 0
+			displayFolder: Score
+			lineageTag: d1f2a727-05fb-5b32-9ac6-2bbb128d9c12
+		lineageTag: 8d28193c-1a93-4db3-88f7-11dd63e80dfc
 
 	measure 'Score Median Resolve Vs Target' =
-		VAR ComponentName = "Median time to resolve vs target"
-		VAR Weight =
-		    LOOKUPVALUE ( ConfigScore[Weight], ConfigScore[Component], ComponentName )
-		VAR CeilingVal =
-		    LOOKUPVALUE ( ConfigScore[FloorOrCeiling], ConfigScore[Component], ComponentName )
-		VAR TargetVal =
-		    LOOKUPVALUE ( ConfigScore[Target], ConfigScore[Component], ComponentName )
-		VAR MinSample =
-		    LOOKUPVALUE ( ConfigScore[MinSample], ConfigScore[Component], ComponentName )
-		VAR Sample = [Agent Resolved (Window)]
-		VAR V = [Agent Median Resolve Vs Target %]
-		RETURN
-		    IF (
-		        OR ( ISBLANK ( Sample ), Sample < MinSample ),
-		        BLANK (),
-		        100
-		            * MIN (
-		                1,
-		                MAX ( 0, DIVIDE ( CeilingVal - V, CeilingVal - TargetVal ) )
-		            )
-		    )
-		formatString: 0
-		displayFolder: Score
-		lineageTag: 7a263765-d5ef-57ce-b29d-6b6e36d6fc47
+			VAR ComponentName = "Median time to resolve vs target"
+			VAR Weight =
+			    LOOKUPVALUE ( ConfigScore[Weight], ConfigScore[Component], ComponentName )
+			VAR CeilingVal =
+			    LOOKUPVALUE ( ConfigScore[FloorOrCeiling], ConfigScore[Component], ComponentName )
+			VAR TargetVal =
+			    LOOKUPVALUE ( ConfigScore[Target], ConfigScore[Component], ComponentName )
+			VAR MinSample =
+			    LOOKUPVALUE ( ConfigScore[MinSample], ConfigScore[Component], ComponentName )
+			VAR Sample = [Agent Resolved (Window)]
+			VAR V = [Agent Median Resolve Vs Target %]
+			RETURN
+			    IF (
+			        OR ( ISBLANK ( Sample ), Sample < MinSample ),
+			        BLANK (),
+			        100
+			            * MIN (
+			                1,
+			                MAX ( 0, DIVIDE ( CeilingVal - V, CeilingVal - TargetVal ) )
+			            )
+			    )
+			formatString: 0
+			displayFolder: Score
+			lineageTag: 7a263765-d5ef-57ce-b29d-6b6e36d6fc47
+		lineageTag: d1177955-5787-4dbf-b6ac-9a6c5ec0f664
 
 	measure 'Score Reopen Rate' =
-		VAR ComponentName = "Reopen rate"
-		VAR Weight =
-		    LOOKUPVALUE ( ConfigScore[Weight], ConfigScore[Component], ComponentName )
-		VAR CeilingVal =
-		    LOOKUPVALUE ( ConfigScore[FloorOrCeiling], ConfigScore[Component], ComponentName )
-		VAR TargetVal =
-		    LOOKUPVALUE ( ConfigScore[Target], ConfigScore[Component], ComponentName )
-		VAR MinSample =
-		    LOOKUPVALUE ( ConfigScore[MinSample], ConfigScore[Component], ComponentName )
-		VAR Sample = [Agent Resolved (Window)]
-		VAR V = [Agent Reopen Rate % (Window)] * 100
-		RETURN
-		    IF (
-		        OR ( ISBLANK ( Sample ), Sample < MinSample ),
-		        BLANK (),
-		        100
-		            * MIN (
-		                1,
-		                MAX ( 0, DIVIDE ( CeilingVal - V, CeilingVal - TargetVal ) )
-		            )
-		    )
-		formatString: 0
-		displayFolder: Score
-		lineageTag: 80d2898a-5b86-5815-856d-803082d2820e
+			VAR ComponentName = "Reopen rate"
+			VAR Weight =
+			    LOOKUPVALUE ( ConfigScore[Weight], ConfigScore[Component], ComponentName )
+			VAR CeilingVal =
+			    LOOKUPVALUE ( ConfigScore[FloorOrCeiling], ConfigScore[Component], ComponentName )
+			VAR TargetVal =
+			    LOOKUPVALUE ( ConfigScore[Target], ConfigScore[Component], ComponentName )
+			VAR MinSample =
+			    LOOKUPVALUE ( ConfigScore[MinSample], ConfigScore[Component], ComponentName )
+			VAR Sample = [Agent Resolved (Window)]
+			VAR V = [Agent Reopen Rate % (Window)] * 100
+			RETURN
+			    IF (
+			        OR ( ISBLANK ( Sample ), Sample < MinSample ),
+			        BLANK (),
+			        100
+			            * MIN (
+			                1,
+			                MAX ( 0, DIVIDE ( CeilingVal - V, CeilingVal - TargetVal ) )
+			            )
+			    )
+			formatString: 0
+			displayFolder: Score
+			lineageTag: 80d2898a-5b86-5815-856d-803082d2820e
+		lineageTag: 003cd652-42cf-460a-ae05-c68b238ca62c
 
 	measure 'Score Aged Backlog Share' =
-		VAR ComponentName = "Aged backlog share"
-		VAR Weight =
-		    LOOKUPVALUE ( ConfigScore[Weight], ConfigScore[Component], ComponentName )
-		VAR CeilingVal =
-		    LOOKUPVALUE ( ConfigScore[FloorOrCeiling], ConfigScore[Component], ComponentName )
-		VAR TargetVal =
-		    LOOKUPVALUE ( ConfigScore[Target], ConfigScore[Component], ComponentName )
-		VAR MinSample =
-		    LOOKUPVALUE ( ConfigScore[MinSample], ConfigScore[Component], ComponentName )
-		VAR Sample = [Agent Open Backlog]
-		VAR V = [Agent Aged Backlog Share %] * 100
-		RETURN
-		    IF (
-		        OR ( ISBLANK ( Sample ), Sample < MinSample ),
-		        BLANK (),
-		        100
-		            * MIN (
-		                1,
-		                MAX ( 0, DIVIDE ( CeilingVal - V, CeilingVal - TargetVal ) )
-		            )
-		    )
-		formatString: 0
-		displayFolder: Score
-		lineageTag: 5ceb7382-f697-5bbe-8a72-6b1c23966fea
+			VAR ComponentName = "Aged backlog share"
+			VAR Weight =
+			    LOOKUPVALUE ( ConfigScore[Weight], ConfigScore[Component], ComponentName )
+			VAR CeilingVal =
+			    LOOKUPVALUE ( ConfigScore[FloorOrCeiling], ConfigScore[Component], ComponentName )
+			VAR TargetVal =
+			    LOOKUPVALUE ( ConfigScore[Target], ConfigScore[Component], ComponentName )
+			VAR MinSample =
+			    LOOKUPVALUE ( ConfigScore[MinSample], ConfigScore[Component], ComponentName )
+			VAR Sample = [Agent Open Backlog]
+			VAR V = [Agent Aged Backlog Share %] * 100
+			RETURN
+			    IF (
+			        OR ( ISBLANK ( Sample ), Sample < MinSample ),
+			        BLANK (),
+			        100
+			            * MIN (
+			                1,
+			                MAX ( 0, DIVIDE ( CeilingVal - V, CeilingVal - TargetVal ) )
+			            )
+			    )
+			formatString: 0
+			displayFolder: Score
+			lineageTag: 5ceb7382-f697-5bbe-8a72-6b1c23966fea
+		lineageTag: a780c12f-c0a9-42fc-9816-7666faecd143
 
 	measure 'Score Reassignment Rate' =
-		VAR ComponentName = "Reassignment rate"
-		VAR Weight =
-		    LOOKUPVALUE ( ConfigScore[Weight], ConfigScore[Component], ComponentName )
-		VAR CeilingVal =
-		    LOOKUPVALUE ( ConfigScore[FloorOrCeiling], ConfigScore[Component], ComponentName )
-		VAR TargetVal =
-		    LOOKUPVALUE ( ConfigScore[Target], ConfigScore[Component], ComponentName )
-		VAR MinSample =
-		    LOOKUPVALUE ( ConfigScore[MinSample], ConfigScore[Component], ComponentName )
-		VAR Sample = [Agent Resolved (Window)]
-		VAR V = [Agent Reassignment Rate % (Window)] * 100
-		RETURN
-		    IF (
-		        OR ( ISBLANK ( Sample ), Sample < MinSample ),
-		        BLANK (),
-		        100
-		            * MIN (
-		                1,
-		                MAX ( 0, DIVIDE ( CeilingVal - V, CeilingVal - TargetVal ) )
-		            )
-		    )
-		formatString: 0
-		displayFolder: Score
-		lineageTag: 805f56c6-564f-5651-b194-4f271ee8fd2b
+			VAR ComponentName = "Reassignment rate"
+			VAR Weight =
+			    LOOKUPVALUE ( ConfigScore[Weight], ConfigScore[Component], ComponentName )
+			VAR CeilingVal =
+			    LOOKUPVALUE ( ConfigScore[FloorOrCeiling], ConfigScore[Component], ComponentName )
+			VAR TargetVal =
+			    LOOKUPVALUE ( ConfigScore[Target], ConfigScore[Component], ComponentName )
+			VAR MinSample =
+			    LOOKUPVALUE ( ConfigScore[MinSample], ConfigScore[Component], ComponentName )
+			VAR Sample = [Agent Resolved (Window)]
+			VAR V = [Agent Reassignment Rate % (Window)] * 100
+			RETURN
+			    IF (
+			        OR ( ISBLANK ( Sample ), Sample < MinSample ),
+			        BLANK (),
+			        100
+			            * MIN (
+			                1,
+			                MAX ( 0, DIVIDE ( CeilingVal - V, CeilingVal - TargetVal ) )
+			            )
+			    )
+			formatString: 0
+			displayFolder: Score
+			lineageTag: 805f56c6-564f-5651-b194-4f271ee8fd2b
+		lineageTag: 65338b0d-0273-42a6-9652-62ba72d20478
 
 	measure 'Score Productivity' =
-		VAR ComponentName = "Productivity"
-		VAR MinSample =
-		    LOOKUPVALUE ( ConfigScore[MinSample], ConfigScore[Component], ComponentName )
-		VAR SampleResolved = [Agent Resolved (Window)]
-		VAR SampleDays = [Active Business Days]
-		VAR AgentProd = [Resolved per Active Day]
-		VAR TeamP75 =
-		    CALCULATE (
-		        PERCENTILEX.INC (
-		            FILTER (
-		                ALLSELECTED ( DimAgent ),
-		                VAR R =
-		                    CALCULATE (
-		                        [Agent Resolved (Window)]
-		                    )
-		                VAR D =
-		                    CALCULATE (
-		                        [Active Business Days]
-		                    )
-		                RETURN
-		                    AND ( R >= MinSample, D >= MinSample )
-		            ),
-		            CALCULATE ( [Resolved per Active Day] ),
-		            0.75
-		        )
-		    )
-		RETURN
-		    IF (
-		        OR (
-		            OR ( ISBLANK ( SampleResolved ), SampleResolved < MinSample ),
-		            OR ( ISBLANK ( SampleDays ), SampleDays < MinSample )
-		        ),
-		        BLANK (),
-		        IF (
-		            OR ( ISBLANK ( AgentProd ), ISBLANK ( TeamP75 ), TeamP75 <= 0 ),
-		            BLANK (),
-		            100 * MIN ( 1, DIVIDE ( AgentProd, TeamP75 ) )
-		        )
-		    )
-		formatString: 0
-		displayFolder: Score
-		lineageTag: dcfb1596-ebc3-5daf-bab6-a9d0e5990fd4
+			VAR ComponentName = "Productivity"
+			VAR MinSample =
+			    LOOKUPVALUE ( ConfigScore[MinSample], ConfigScore[Component], ComponentName )
+			VAR SampleResolved = [Agent Resolved (Window)]
+			VAR SampleDays = [Active Business Days]
+			VAR AgentProd = [Resolved per Active Day]
+			VAR TeamP75 =
+			    CALCULATE (
+			        PERCENTILEX.INC (
+			            FILTER (
+			                ALLSELECTED ( DimAgent ),
+			                VAR R =
+			                    CALCULATE (
+			                        [Agent Resolved (Window)]
+			                    )
+			                VAR D =
+			                    CALCULATE (
+			                        [Active Business Days]
+			                    )
+			                RETURN
+			                    AND ( R >= MinSample, D >= MinSample )
+			            ),
+			            CALCULATE ( [Resolved per Active Day] ),
+			            0.75
+			        )
+			    )
+			RETURN
+			    IF (
+			        OR (
+			            OR ( ISBLANK ( SampleResolved ), SampleResolved < MinSample ),
+			            OR ( ISBLANK ( SampleDays ), SampleDays < MinSample )
+			        ),
+			        BLANK (),
+			        IF (
+			            OR ( ISBLANK ( AgentProd ), ISBLANK ( TeamP75 ), TeamP75 <= 0 ),
+			            BLANK (),
+			            100 * MIN ( 1, DIVIDE ( AgentProd, TeamP75 ) )
+			        )
+			    )
+			formatString: 0
+			displayFolder: Score
+			lineageTag: dcfb1596-ebc3-5daf-bab6-a9d0e5990fd4
+		lineageTag: db61fef9-f634-4dec-8241-88a80c0eed47
 
 	measure 'Composite Score' =
-		VAR WRes =
-		    IF (
-		        ISBLANK ( [Score Resolution Compliance] ),
-		        BLANK (),
-		        LOOKUPVALUE (
-		            ConfigScore[Weight],
-		            ConfigScore[Component],
-		            "Resolution target compliance"
-		        )
-		    )
-		VAR WFcr =
-		    IF (
-		        ISBLANK ( [Score FCR] ),
-		        BLANK (),
-		        LOOKUPVALUE (
-		            ConfigScore[Weight],
-		            ConfigScore[Component],
-		            "First Contact Resolution"
-		        )
-		    )
-		VAR WProd =
-		    IF (
-		        ISBLANK ( [Score Productivity] ),
-		        BLANK (),
-		        LOOKUPVALUE ( ConfigScore[Weight], ConfigScore[Component], "Productivity" )
-		    )
-		VAR WResp =
-		    IF (
-		        ISBLANK ( [Score Response Compliance] ),
-		        BLANK (),
-		        LOOKUPVALUE (
-		            ConfigScore[Weight],
-		            ConfigScore[Component],
-		            "First response target compliance"
-		        )
-		    )
-		VAR WMed =
-		    IF (
-		        ISBLANK ( [Score Median Resolve Vs Target] ),
-		        BLANK (),
-		        LOOKUPVALUE (
-		            ConfigScore[Weight],
-		            ConfigScore[Component],
-		            "Median time to resolve vs target"
-		        )
-		    )
-		VAR WReopen =
-		    IF (
-		        ISBLANK ( [Score Reopen Rate] ),
-		        BLANK (),
-		        LOOKUPVALUE ( ConfigScore[Weight], ConfigScore[Component], "Reopen rate" )
-		    )
-		VAR WAged =
-		    IF (
-		        ISBLANK ( [Score Aged Backlog Share] ),
-		        BLANK (),
-		        LOOKUPVALUE (
-		            ConfigScore[Weight],
-		            ConfigScore[Component],
-		            "Aged backlog share"
-		        )
-		    )
-		VAR WReassign =
-		    IF (
-		        ISBLANK ( [Score Reassignment Rate] ),
-		        BLANK (),
-		        LOOKUPVALUE (
-		            ConfigScore[Weight],
-		            ConfigScore[Component],
-		            "Reassignment rate"
-		        )
-		    )
-		VAR Num =
-		    COALESCE ( WRes, 0 ) * COALESCE ( [Score Resolution Compliance], 0 )
-		        + COALESCE ( WFcr, 0 ) * COALESCE ( [Score FCR], 0 )
-		        + COALESCE ( WProd, 0 ) * COALESCE ( [Score Productivity], 0 )
-		        + COALESCE ( WResp, 0 ) * COALESCE ( [Score Response Compliance], 0 )
-		        + COALESCE ( WMed, 0 ) * COALESCE ( [Score Median Resolve Vs Target], 0 )
-		        + COALESCE ( WReopen, 0 ) * COALESCE ( [Score Reopen Rate], 0 )
-		        + COALESCE ( WAged, 0 ) * COALESCE ( [Score Aged Backlog Share], 0 )
-		        + COALESCE ( WReassign, 0 ) * COALESCE ( [Score Reassignment Rate], 0 )
-		VAR Den =
-		    COALESCE ( WRes, 0 )
-		        + COALESCE ( WFcr, 0 )
-		        + COALESCE ( WProd, 0 )
-		        + COALESCE ( WResp, 0 )
-		        + COALESCE ( WMed, 0 )
-		        + COALESCE ( WReopen, 0 )
-		        + COALESCE ( WAged, 0 )
-		        + COALESCE ( WReassign, 0 )
-		RETURN
-		    DIVIDE ( Num, Den )
-		formatString: 0
-		displayFolder: Score
-		lineageTag: 604dbe83-ed55-5d8a-aadd-907560465883
+			VAR WRes =
+			    IF (
+			        ISBLANK ( [Score Resolution Compliance] ),
+			        BLANK (),
+			        LOOKUPVALUE (
+			            ConfigScore[Weight],
+			            ConfigScore[Component],
+			            "Resolution target compliance"
+			        )
+			    )
+			VAR WFcr =
+			    IF (
+			        ISBLANK ( [Score FCR] ),
+			        BLANK (),
+			        LOOKUPVALUE (
+			            ConfigScore[Weight],
+			            ConfigScore[Component],
+			            "First Contact Resolution"
+			        )
+			    )
+			VAR WProd =
+			    IF (
+			        ISBLANK ( [Score Productivity] ),
+			        BLANK (),
+			        LOOKUPVALUE ( ConfigScore[Weight], ConfigScore[Component], "Productivity" )
+			    )
+			VAR WResp =
+			    IF (
+			        ISBLANK ( [Score Response Compliance] ),
+			        BLANK (),
+			        LOOKUPVALUE (
+			            ConfigScore[Weight],
+			            ConfigScore[Component],
+			            "First response target compliance"
+			        )
+			    )
+			VAR WMed =
+			    IF (
+			        ISBLANK ( [Score Median Resolve Vs Target] ),
+			        BLANK (),
+			        LOOKUPVALUE (
+			            ConfigScore[Weight],
+			            ConfigScore[Component],
+			            "Median time to resolve vs target"
+			        )
+			    )
+			VAR WReopen =
+			    IF (
+			        ISBLANK ( [Score Reopen Rate] ),
+			        BLANK (),
+			        LOOKUPVALUE ( ConfigScore[Weight], ConfigScore[Component], "Reopen rate" )
+			    )
+			VAR WAged =
+			    IF (
+			        ISBLANK ( [Score Aged Backlog Share] ),
+			        BLANK (),
+			        LOOKUPVALUE (
+			            ConfigScore[Weight],
+			            ConfigScore[Component],
+			            "Aged backlog share"
+			        )
+			    )
+			VAR WReassign =
+			    IF (
+			        ISBLANK ( [Score Reassignment Rate] ),
+			        BLANK (),
+			        LOOKUPVALUE (
+			            ConfigScore[Weight],
+			            ConfigScore[Component],
+			            "Reassignment rate"
+			        )
+			    )
+			VAR Num =
+			    COALESCE ( WRes, 0 ) * COALESCE ( [Score Resolution Compliance], 0 )
+			        + COALESCE ( WFcr, 0 ) * COALESCE ( [Score FCR], 0 )
+			        + COALESCE ( WProd, 0 ) * COALESCE ( [Score Productivity], 0 )
+			        + COALESCE ( WResp, 0 ) * COALESCE ( [Score Response Compliance], 0 )
+			        + COALESCE ( WMed, 0 ) * COALESCE ( [Score Median Resolve Vs Target], 0 )
+			        + COALESCE ( WReopen, 0 ) * COALESCE ( [Score Reopen Rate], 0 )
+			        + COALESCE ( WAged, 0 ) * COALESCE ( [Score Aged Backlog Share], 0 )
+			        + COALESCE ( WReassign, 0 ) * COALESCE ( [Score Reassignment Rate], 0 )
+			VAR Den =
+			    COALESCE ( WRes, 0 )
+			        + COALESCE ( WFcr, 0 )
+			        + COALESCE ( WProd, 0 )
+			        + COALESCE ( WResp, 0 )
+			        + COALESCE ( WMed, 0 )
+			        + COALESCE ( WReopen, 0 )
+			        + COALESCE ( WAged, 0 )
+			        + COALESCE ( WReassign, 0 )
+			RETURN
+			    DIVIDE ( Num, Den )
+			formatString: 0
+			displayFolder: Score
+			lineageTag: 604dbe83-ed55-5d8a-aadd-907560465883
+		lineageTag: a116ab10-31ea-4ded-8c15-8c9152e7e255
 
 	measure 'Is Ranked' =
-		VAR Resolved = [Agent Resolved (Window)]
-		VAR Days = [Active Business Days]
-		RETURN
-		    IF ( AND ( Resolved >= 20, Days >= 20 ), 1, 0 )
-		formatString: 0
-		displayFolder: Score
-		lineageTag: ea1de7c4-3ba4-54ed-831a-866200e63f81
+			VAR Resolved = [Agent Resolved (Window)]
+			VAR Days = [Active Business Days]
+			RETURN
+			    IF ( AND ( Resolved >= 20, Days >= 20 ), 1, 0 )
+			formatString: 0
+			displayFolder: Score
+			lineageTag: ea1de7c4-3ba4-54ed-831a-866200e63f81
+		lineageTag: d6e7cb33-8069-43e4-9841-73771b35acee
 
 	measure 'Rank Status' = IF ( [Is Ranked] = 1, "Ranked", "Not ranked" )
 		displayFolder: Score
 		lineageTag: f86b4e31-d062-553a-801a-147c538f5698
 
 	measure 'Agent Rank' =
-		IF (
-		    [Is Ranked] <> 1,
-		    BLANK (),
-		    RANKX (
-		        FILTER ( ALLSELECTED ( DimAgent ), CALCULATE ( [Is Ranked] ) = 1 ),
-		        CALCULATE ( [Composite Score] ),
-		        ,
-		        DESC,
-		        DENSE
-		    )
-		)
-		formatString: 0
-		displayFolder: Score
-		lineageTag: 07dce6fc-be04-5f80-88bc-e1c6bd585641
+			IF (
+			    [Is Ranked] <> 1,
+			    BLANK (),
+			    RANKX (
+			        FILTER ( ALLSELECTED ( DimAgent ), CALCULATE ( [Is Ranked] ) = 1 ),
+			        CALCULATE ( [Composite Score] ),
+			        ,
+			        DESC,
+			        DENSE
+			    )
+			)
+			formatString: 0
+			displayFolder: Score
+			lineageTag: 07dce6fc-be04-5f80-88bc-e1c6bd585641
+		lineageTag: 777b7238-c6e8-43df-a101-94e7b08f98e9
 
 	measure 'Data As Of' =
-		CALCULATE (
-		    MAX ( RunLog[EndedAtUtc] ),
-		    RunLog[Status] = "Success"
-		)
-		formatString: yyyy-MM-dd HH:mm
-		displayFolder: Volume
-		lineageTag: d8196027-baba-5d47-9682-2da051fa1238
+			CALCULATE (
+			    MAX ( RunLog[EndedAtUtc] ),
+			    RunLog[Status] = "Success"
+			)
+			formatString: yyyy-MM-dd HH:mm
+			displayFolder: Volume
+			lineageTag: d8196027-baba-5d47-9682-2da051fa1238
+		lineageTag: e0f92e72-77bc-43df-8e09-9868fdfba808
+
+	column Dummy
+		lineageTag: 65d46244-c386-4288-8d02-dfb583ce04f4
+		isNameInferred
+		sourceColumn: [Dummy]
+
+	partition _Measures = calculated
+		mode: import
+		source = DATATABLE ( "Dummy", INTEGER, {{ 0 }} )
 

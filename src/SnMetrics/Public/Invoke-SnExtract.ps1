@@ -223,7 +223,8 @@ function Invoke-SnExtract {
                 -AsOfUtc $startedAt
 
             $fields = Get-SnExtractFieldList -Table $table
-            Write-SnLog -Level INFO -Message "Extracting $table mode=$tableMode transport=$transportLabel"
+            Write-SnLog -Level INFO -Message "Extracting $table mode=$tableMode transport=$transportLabel queryLen=$($query.Length)"
+            Write-SnLog -Level DEBUG -Message "Extract query $table`: $query"
 
             if ($useListDo) {
                 $stagingPath = Join-Path $rawDir ("${table}.listdo.staging.csv")

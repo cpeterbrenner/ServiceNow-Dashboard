@@ -39,12 +39,16 @@ function ConvertFrom-SnListDoCsv {
         return @()
     }
 
-    $fieldNames = if ($Fields -is [System.Array]) {
-        @($Fields | ForEach-Object { [string]$_.Trim() } | Where-Object { $_ })
-    }
-    else {
-        @(([string]$Fields) -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
-    }
+    # Wrap if/else in @() so a single field stays an array under StrictMode
+    # (PowerShell unwraps one-element arrays returned from if/else).
+    $fieldNames = @(
+        if ($Fields -is [System.Array]) {
+            $Fields | ForEach-Object { [string]$_.Trim() } | Where-Object { $_ }
+        }
+        else {
+            ([string]$Fields) -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ }
+        }
+    )
 
     if ($fieldNames.Count -eq 0) {
         throw 'Fields is required to normalize list.do CSV headers.'

@@ -1,59 +1,59 @@
 table DimTarget
 	lineageTag: eb069a2c-9079-5e16-9067-a46784fe8d99
 
-	partition 'DimTarget' = m
-		mode: import
-		source =
-			let
-			    Source = Csv.Document(
-			        File.Contents(ConfigFolder & "\\targets.csv"),
-			        [Delimiter = ",", Columns = null, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
-			    ),
-			    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
-			    #"Changed Type" = Table.TransformColumnTypes(
-			        #"Promoted Headers",
-			        {
-			            {"TicketType", type text},
-			            {"Priority", Int64.Type},
-			            {"ResponseTargetMin", Int64.Type},
-			            {"ResponseClock", type text},
-			            {"ResolveTargetMin", Int64.Type},
-			            {"ResolveClock", type text}
-			        },
-			        "en-US"
-			    ),
-			    #"Renamed Columns" = Table.RenameColumns(#"Changed Type", {{"ResolveClock", "ClockType"}}),
-			    #"Removed Columns" = Table.RemoveColumns(#"Renamed Columns", {"ResponseClock"})
-			in
-			    #"Removed Columns"
-
 	column TicketType
 		dataType: string
+		lineageTag: c25e6fea-44db-5619-85c2-dbdc08d9013d
 		summarizeBy: none
 		sourceColumn: TicketType
-		lineageTag: c25e6fea-44db-5619-85c2-dbdc08d9013d
 
 	column Priority
 		dataType: int64
+		lineageTag: aff3764f-baaa-5087-ad30-bc6399f8d927
 		summarizeBy: none
 		sourceColumn: Priority
-		lineageTag: aff3764f-baaa-5087-ad30-bc6399f8d927
 
 	column ResponseTargetMin
 		dataType: int64
+		lineageTag: e2d05808-267e-5f79-a770-d2344303d053
 		summarizeBy: none
 		sourceColumn: ResponseTargetMin
-		lineageTag: e2d05808-267e-5f79-a770-d2344303d053
 
 	column ResolveTargetMin
 		dataType: int64
+		lineageTag: d0588b9b-7630-567e-8228-ff8312d9c235
 		summarizeBy: none
 		sourceColumn: ResolveTargetMin
-		lineageTag: d0588b9b-7630-567e-8228-ff8312d9c235
 
 	column ClockType
 		dataType: string
+		lineageTag: 998ead63-42b9-54f4-a5bc-fe2bd461f1dd
 		summarizeBy: none
 		sourceColumn: ClockType
-		lineageTag: 998ead63-42b9-54f4-a5bc-fe2bd461f1dd
+
+	partition DimTarget = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(
+				        File.Contents(ConfigFolder & "\\targets.csv"),
+				        [Delimiter = ",", Columns = null, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				    ),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    #"Changed Type" = Table.TransformColumnTypes(
+				        #"Promoted Headers",
+				        {
+				            {"TicketType", type text},
+				            {"Priority", Int64.Type},
+				            {"ResponseTargetMin", Int64.Type},
+				            {"ResponseClock", type text},
+				            {"ResolveTargetMin", Int64.Type},
+				            {"ResolveClock", type text}
+				        },
+				        "en-US"
+				    ),
+				    #"Renamed Columns" = Table.RenameColumns(#"Changed Type", {{"ResolveClock", "ClockType"}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Renamed Columns", {"ResponseClock"})
+				in
+				    #"Removed Columns"
 

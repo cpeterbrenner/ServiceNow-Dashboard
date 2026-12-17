@@ -11,7 +11,7 @@ This brief defines how the AAES North American IT help desk will measure effecti
 | Area | Decision |
 | --- | --- |
 | Source system | ServiceNow: Incidents (`incident`) and Requested Items (`sc_req_item`), with Catalog Tasks (`sc_task`) for agent work attribution |
-| Scope filter | Service offering = “AAES North American IT Workspace” |
+| Scope filter | Service offering = “AAES North America User IT Workplace” |
 | Exclusion | Any ticket whose Company name starts with “BSI” is excluded everywhere |
 | Team definition | A roster CSV maintained by Peter (name, ServiceNow user sys\_id, start and end dates). One group, no tiers, same targets for all |
 | Targets | Defined by Peter in a config table, computed from timestamps (no ServiceNow SLA records) |
@@ -62,7 +62,7 @@ The starting targets for FCR (70%) and reopen rate (under 5%) reflect commonly c
 ### Precise definitions used by every metric
 
 - **Ticket.** One Incident or one Requested Item in scope. Catalog Tasks are used only to attribute request work to agents and are not counted as tickets.
-- **In scope.** service\_offering is “AAES North American IT Workspace”, company name does not start with “BSI” (empty company is kept), and the ticket was opened within the 12-month window or is still open.
+- **In scope.** service\_offering is “AAES North America User IT Workplace”, company name does not start with “BSI” (empty company is kept), and the ticket was opened within the 12-month window or is still open.
 - **Team ticket.** A ticket where the attributed agent appears in the roster and was active on the relevant date. Team-level totals use all in-scope tickets; agent views use only roster agents.
 - **Resolved.** Incident state Resolved or Closed with resolved\_at populated. Requested Item state Closed Complete (closed\_at populated). Closed Incomplete and Cancelled requests are excluded from compliance and time metrics but counted in volume.
 - **First response.** The earliest of: the first customer-visible comment by anyone other than the caller; the first change of state away from New; or the resolution time. Work notes do not count. The build uses the best available source (see the data model).
@@ -158,7 +158,7 @@ ServiceNow has no “does not start with” operator, so the BSI exclusion is a 
 2. Add `^companyNOT IN<id1>,<id2>,...^ORcompanyISEMPTY` to the ticket query, so tickets with no company are kept.
 3. In the transform, drop any row whose company.name starts with “BSI” (case-insensitive). This catches companies created after step 1.
 
-Base ticket query (incident shown; sc\_req\_item is the same): `service_offering.name=AAES North American IT Workspace^opened_at>=<12 months ago>^ORactive=true^<BSI clause>^ORDERBYsys_updated_on`. Incremental runs replace the date clause with `sys_updated_on>=<last watermark minus overlap>`.
+Base ticket query (incident shown; sc\_req\_item is the same): `service_offering.name=AAES North America User IT Workplace^opened_at>=<12 months ago>^ORactive=true^<BSI clause>^ORDERBYsys_updated_on`. Incremental runs replace the date clause with `sys_updated_on>=<last watermark minus overlap>`.
 
 ### Curated tables
 
@@ -344,7 +344,7 @@ Initialise a Git repository and make a first commit.
 ```text
 Using @docs/BRIEF.md, populate the config files and add a loader.
 
-1. config/settings.json with keys: InstanceUrl (placeholder https://<instance>.service-now.com), ServiceOfferingName "AAES North American IT Workspace", CompanyExcludePrefix "BSI", HistoryMonths 12, PageSize 1000, IncrementalOverlapMinutes 1440, MaxRetries 5, RequestTimeoutSec 120, CredentialTarget "ServiceNow-HelpDeskMetrics", DataRoot "./data", FcrWindowBusinessMinutes 30, AgedBacklogBusinessDays 10, OnHoldStaleBusinessDays 5, BusinessDayStart "08:00", BusinessDayEnd "17:00", TimeZoneId "Eastern Standard Time", FirstResponseSourceOrder ["comment","state_change","resolution"].
+1. config/settings.json with keys: InstanceUrl (placeholder https://<instance>.service-now.com), ServiceOfferingName "AAES North America User IT Workplace", CompanyExcludePrefix "BSI", HistoryMonths 12, PageSize 1000, IncrementalOverlapMinutes 1440, MaxRetries 5, RequestTimeoutSec 120, CredentialTarget "ServiceNow-HelpDeskMetrics", DataRoot "./data", FcrWindowBusinessMinutes 30, AgedBacklogBusinessDays 10, OnHoldStaleBusinessDays 5, BusinessDayStart "08:00", BusinessDayEnd "17:00", TimeZoneId "Eastern Standard Time", FirstResponseSourceOrder ["comment","state_change","resolution"].
 2. config/targets.csv with columns TicketType,Priority,ResponseTargetMin,ResponseClock,ResolveTargetMin,ResolveClock and rows:
    Incident,1,15,Business,240,Business
    Incident,2,30,Business,480,Business
@@ -524,7 +524,7 @@ Check these before Phase 3. The first three can stop the build; the rest change 
 | # | Item to verify | Why it matters | How to check | Default if not confirmed |
 | --- | --- | --- | --- | --- |
 | 1 | Your roles can read `sys_journal_field` and `sys_audit` (or `metric_instance`) | Needed for an accurate first response time | Run `Test-SnAccess` in Phase 2 | Fall back to resolution time; first response metrics show as partial |
-| 2 | Service offering field and value | The scope filter must match exactly | In the incident list, filter on Service offering, then copy the query; confirm the field is `service_offering` and the name is “AAES North American IT Workspace” on both incident and sc\_req\_item | Use the copied query string in settings |
+| 2 | Service offering field and value | The scope filter must match exactly | In the incident list, filter on Service offering, then copy the query; confirm the field is `service_offering` and the name is “AAES North America User IT Workplace” on both incident and sc\_req\_item | Use the copied query string in settings |
 | 3 | Company field holds the customer company | The BSI exclusion depends on it | Confirm `company` on incident and sc\_req\_item is populated, and that BSI companies all begin with “BSI” | Exclude on caller’s company (`caller_id.company`) instead |
 | 4 | Priority 5 (Planning) usage | Not covered in the agreed targets | Check whether any in-scope tickets use P5 | Same targets as P4 |
 | 5 | State codes | Resolved, On Hold, Cancelled and “Awaiting User” are set by state values that can be customized | Check Incident and Requested Item state choice lists (Form layout or sys\_choice) | Incident 1 New, 2 In Progress, 3 On Hold, 6 Resolved, 7 Closed, 8 Canceled. RITM 1 Open, 2 Work in Progress, 3 Closed Complete, 4 Closed Incomplete, 7 Closed Skipped, -5 Pending |

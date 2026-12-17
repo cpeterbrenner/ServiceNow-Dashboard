@@ -160,8 +160,8 @@ function Invoke-SnTransform {
         if ([string]::IsNullOrWhiteSpace($ticketKey)) { return }
 
         $priorityText = Get-SnRowProperty -Row $Row -Name 'priority'
-        $priority = 0
-        if (-not [int]::TryParse($priorityText, [ref]$priority) -or $priority -lt 1 -or $priority -gt 5) {
+        $priority = ConvertTo-SnPriority -Value $priorityText
+        if ($null -eq $priority) {
             Write-SnLog -Level WARN -Message "Skipping ticket $ticketKey with invalid priority '$priorityText'"
             return
         }
@@ -351,12 +351,36 @@ function Invoke-SnTransform {
         Write-SnLog -Level WARN -Message "validation-sample.csv has $($validation.Count) rows (wanted 25 resolved with ≥3 per priority)."
     }
 
-    Export-SnCsv -InputObject $factRows -Path (Join-Path $curatedDir 'FactTicket.csv')
-    Export-SnCsv -InputObject $dimDate -Path (Join-Path $curatedDir 'DimDate.csv')
-    Export-SnCsv -InputObject $dimAgent -Path (Join-Path $curatedDir 'DimAgent.csv')
-    Export-SnCsv -InputObject $dimAgentDay -Path (Join-Path $curatedDir 'DimAgentDay.csv')
-    Export-SnCsv -InputObject $dimTarget -Path (Join-Path $curatedDir 'DimTarget.csv')
-    Export-SnCsv -InputObject $configScore -Path (Join-Path $curatedDir 'ConfigScore.csv')
+    $factTicketColumns = @(
+        'TicketKey', 'TicketNumber', 'TicketType', 'Priority', 'State',
+        'IsOpen', 'IsResolved', 'IsCancelled', 'ContactType', 'IsLiveChannel',
+        'Category', 'Subcategory', 'CatalogItem', 'CompanyName',
+        'OpenedAtET', 'OpenedDate', 'EndAtET', 'EndDate',
+        'OpenedByKey', 'AssignedToKey', 'ResolvedByKey', 'FirstResponderKey',
+        'FirstResponseAtET', 'FirstResponseSource', 'ResponseMin', 'ResolveMin',
+        'ResponseTargetMin', 'ResolveTargetMin', 'ClockType',
+        'MetResponse', 'MetResolve', 'ResolveVsTargetPct',
+        'ReassignmentCount', 'ReopenCount', 'IsReassigned', 'IsReopened',
+        'FCREligible', 'IsFCR', 'IsOnHold', 'BusinessDaysSinceUpdate',
+        'CallerKey', 'OpenedBusinessDayIndex'
+    )
+
+    Export-SnCsv -InputObject $factRows -Path (Join-Path $curatedDir 'FactTicket.csv') -ColumnNames $factTicketColumns
+    Export-SnCsv -InputObject $dimDate -Path (Join-Path $curatedDir 'DimDate.csv') -ColumnNames @(
+        'Date', 'Year', 'MonthStart', 'WeekStart', 'IsBusinessDay', 'IsHoliday', 'BusinessDayIndex'
+    )
+    Export-SnCsv -InputObject $dimAgent -Path (Join-Path $curatedDir 'DimAgent.csv') -ColumnNames @(
+        'AgentKey', 'AgentName', 'UserName', 'StartDate', 'EndDate', 'IsActive'
+    )
+    Export-SnCsv -InputObject $dimAgentDay -Path (Join-Path $curatedDir 'DimAgentDay.csv') -ColumnNames @(
+        'AgentKey', 'Date', 'IsAbsent'
+    )
+    Export-SnCsv -InputObject $dimTarget -Path (Join-Path $curatedDir 'DimTarget.csv') -ColumnNames @(
+        'TicketType', 'Priority', 'ResponseTargetMin', 'ResolveTargetMin', 'ClockType'
+    )
+    Export-SnCsv -InputObject $configScore -Path (Join-Path $curatedDir 'ConfigScore.csv') -ColumnNames @(
+        'Component', 'Weight', 'Direction', 'FloorOrCeiling', 'Target', 'MinSample'
+    )
     Export-SnCsv -InputObject $validation -Path (Join-Path $DocsPath 'validation-sample.csv')
 
     $endedAt = [datetime]::UtcNow

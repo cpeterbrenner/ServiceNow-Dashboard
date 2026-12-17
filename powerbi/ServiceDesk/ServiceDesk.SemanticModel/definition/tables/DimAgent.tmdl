@@ -1,64 +1,64 @@
 table DimAgent
 	lineageTag: a01afb55-cd17-531c-81fd-045bb9faeb06
 
-	partition 'DimAgent' = m
-		mode: import
-		source =
-			let
-			    Source = Csv.Document(
-			        File.Contents(DataFolder & "\\DimAgent.csv"),
-			        [Delimiter = ",", Columns = null, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
-			    ),
-			    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
-			    #"Changed Type" = Table.TransformColumnTypes(
-			        #"Promoted Headers",
-			        {{"AgentKey", type text},
-			            {"AgentName", type text},
-			            {"UserName", type text},
-			            {"StartDate", type date},
-			            {"EndDate", type date},
-			            {"IsActive", Int64.Type}},
-			        "en-US"
-			    )
-			in
-			    #"Changed Type"
-
 	column AgentKey
 		dataType: string
 		isKey
+		lineageTag: 719d5cbd-bccc-5ea8-9a63-b3eeb6836c91
 		summarizeBy: none
 		sourceColumn: AgentKey
-		lineageTag: 719d5cbd-bccc-5ea8-9a63-b3eeb6836c91
 
 	column AgentName
 		dataType: string
+		lineageTag: aff704ad-06fa-50d2-aa2a-d76be10c62b7
 		summarizeBy: none
 		sourceColumn: AgentName
-		lineageTag: aff704ad-06fa-50d2-aa2a-d76be10c62b7
 
 	column UserName
 		dataType: string
+		lineageTag: 3951b189-6fe3-590c-b81e-ee38d9cb8982
 		summarizeBy: none
 		sourceColumn: UserName
-		lineageTag: 3951b189-6fe3-590c-b81e-ee38d9cb8982
 
 	column StartDate
 		dataType: dateTime
 		formatString: yyyy-MM-dd
+		lineageTag: ccd7a77a-0a80-548c-a185-cbde161b6df7
 		summarizeBy: none
 		sourceColumn: StartDate
-		lineageTag: ccd7a77a-0a80-548c-a185-cbde161b6df7
 
 	column EndDate
 		dataType: dateTime
 		formatString: yyyy-MM-dd
+		lineageTag: 643d0ffb-36bf-5cdf-8744-1e37300ac4bf
 		summarizeBy: none
 		sourceColumn: EndDate
-		lineageTag: 643d0ffb-36bf-5cdf-8744-1e37300ac4bf
 
 	column IsActive
 		dataType: int64
+		lineageTag: fbc1cb0b-1fdb-513b-86a2-021020af740e
 		summarizeBy: none
 		sourceColumn: IsActive
-		lineageTag: fbc1cb0b-1fdb-513b-86a2-021020af740e
+
+	partition DimAgent = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(
+				        File.Contents(DataFolder & "\\DimAgent.csv"),
+				        [Delimiter = ",", Columns = null, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				    ),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    #"Changed Type" = Table.TransformColumnTypes(
+				        #"Promoted Headers",
+				        {{"AgentKey", type text},
+				            {"AgentName", type text},
+				            {"UserName", type text},
+				            {"StartDate", type date},
+				            {"EndDate", type date},
+				            {"IsActive", Int64.Type}},
+				        "en-US"
+				    )
+				in
+				    #"Changed Type"
 
