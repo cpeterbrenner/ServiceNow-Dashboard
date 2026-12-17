@@ -1,0 +1,13 @@
+---
+description: ServiceNow help desk metrics pipeline — always-apply project rules
+alwaysApply: true
+---
+
+# SnMetrics project rules
+
+- Target PowerShell 7.4+ only. Use approved verbs, CmdletBinding, parameter validation, comment-based help on every public function.
+- Never write credentials, tokens or passwords to disk, logs or console. Never hard-code the instance URL; read it from config/settings.json.
+- All timestamps from ServiceNow are UTC strings in 'yyyy-MM-dd HH:mm:ss'. Parse with InvariantCulture as UTC. Convert to Eastern only in the transform, using TimeZoneInfo 'Eastern Standard Time'.
+- Every business rule lives in one function with a Pester test. No business logic in Power BI beyond aggregation.
+- CSV output: UTF-8 without BOM, header row, ISO 8601 dates, invariant culture numbers.
+- Read docs/BRIEF.md before changing metric logic; if code and brief disagree, stop and ask.
