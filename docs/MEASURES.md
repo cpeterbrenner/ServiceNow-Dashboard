@@ -1,43 +1,1070 @@
 # Power BI measures
 
-Plain-English definitions and DAX for every measure in the ServiceDesk semantic model.
+Every measure in `powerbi/ServiceDesk` (`_Measures` table), with DAX and a one-line plain-English definition. Format strings: percentages `0.0%`, minutes whole numbers (`0`), scores `0`.
 
-> **Status:** Stub for Phase 7 README linkage. Full DAX listings land with Phase 5 (`powerbi/ServiceDesk.pbip`). Until then, formulas and definitions live in `docs/BRIEF.md` (Core DAX measures, Metric catalog, Agent composite score).
+Source of truth for business rules: [BRIEF.md](BRIEF.md). Report page wiring: [REPORT_BUILD.md](REPORT_BUILD.md).
 
-## How to use this file
+## Conventions
 
-After Phase 5, each measure below will include:
+- Resolved metrics use `USERELATIONSHIP ( FactTicket[EndDate], DimDate[Date] )`.
+- Agent metrics use `TREATAS` on the role column (no physical DimAgent–FactTicket relationship).
+- Leaderboard metrics honor `ScoreWindow[Days]` (30 or 90) ending at `[Latest Data Date]`.
+- Score components read `Weight`, `FloorOrCeiling`, `Target`, and `MinSample` from `ConfigScore` via `LOOKUPVALUE`. Rate measures are 0–1; config anchors are percentage points (for example 60 / 95). `ResolveVsTargetPct` is already stored as percentage points.
 
-1. Display folder (Volume, Speed, Compliance, Quality, Backlog, Agent, Score)
-2. One-line plain English definition
-3. Full DAX expression
-4. Format string
+## Volume
 
-## Headline metrics (from the brief)
+### Tickets Created
 
-| Measure | Plain English | Brief reference |
-| --- | --- | --- |
-| FCR % | Share of live-channel incidents resolved by the opener with no reassignment/reopen inside the FCR window | Metric 1 |
-| Resolve Target Met % | Share of resolved tickets that met their resolution target | Metric 2 |
-| Response Target Met % | Share of tickets whose first response met the response target | Metric 3 |
-| Open Backlog | Open tickets as of the selected period end | Metric 4 |
-| Aged Backlog (over 10 bd) | Open tickets older than 10 business days | Metric 4 |
-| Reopen Rate % | Share of resolved incidents with reopen_count > 0 | Metric 5 |
+Count of tickets in the current filter context (opened-date relationship).
 
-## Diagnostic metrics
+- Display folder: `Volume`
+- Format: `#,##0`
 
-| Measure | Plain English | Brief reference |
-| --- | --- | --- |
-| Median Resolve Min / P90 Resolve Min | Median and 90th percentile resolve time (business minutes) | Metric 6 |
-| Median Response Min | Median time to first response | Metric 7 |
-| Reassignment Rate % | Share of resolved tickets with reassignment_count > 0 | Metric 8 |
-| Tickets Created / Tickets Resolved | Volume and net flow drivers | Metric 9 |
+```dax
+COUNTROWS ( FactTicket )
+```
 
-## Agent and composite score
+### Tickets Resolved
 
-Agent variants use `TREATAS` on the role column (`ResolvedByKey`, `OpenedByKey`, `FirstResponderKey`, `AssignedToKey`). Composite Score weights and anchors come from `ConfigScore` / `config/score_config.csv`. See the Agent composite score section in `docs/BRIEF.md`.
+Count of resolved tickets attributed to EndDate via the inactive date relationship.
 
-## Related
+- Display folder: `Volume`
+- Format: `#,##0`
 
-- Metric catalog and precise definitions: [BRIEF.md](BRIEF.md)
-- Report page visuals: [REPORT_BUILD.md](REPORT_BUILD.md)
+```dax
+CALCULATE (
+    COUNTROWS ( FactTicket ),
+    FactTicket[IsResolved] = 1,
+    USERELATIONSHIP ( FactTicket[EndDate], DimDate[Date] )
+)
+```
+
+### Net Flow
+
+Tickets created minus tickets resolved; positive means backlog is growing.
+
+- Display folder: `Volume`
+- Format: `#,##0`
+
+```dax
+[Tickets Created] - [Tickets Resolved]
+```
+
+### Avg Reassignment Count
+
+Average reassignment_count on resolved tickets.
+
+- Display folder: `Volume`
+- Format: `0.0`
+
+```dax
+CALCULATE (
+    AVERAGE ( FactTicket[ReassignmentCount] ),
+    FactTicket[IsResolved] = 1,
+    USERELATIONSHIP ( FactTicket[EndDate], DimDate[Date] )
+)
+```
+
+### Data As Of
+
+EndedAtUtc of the latest successful RunLog row.
+
+- Display folder: `Volume`
+- Format: `yyyy-MM-dd HH:mm`
+
+```dax
+CALCULATE (
+    MAX ( RunLog[EndedAtUtc] ),
+    RunLog[Status] = "Success"
+)
+```
+
+## Speed
+
+### Median Resolve Min
+
+Median resolve time in target-clock minutes for resolved tickets.
+
+- Display folder: `Speed`
+- Format: `0`
+
+```dax
+CALCULATE (
+    MEDIAN ( FactTicket[ResolveMin] ),
+    FactTicket[IsResolved] = 1,
+    USERELATIONSHIP ( FactTicket[EndDate], DimDate[Date] )
+)
+```
+
+### P90 Resolve Min
+
+90th percentile resolve time in target-clock minutes.
+
+- Display folder: `Speed`
+- Format: `0`
+
+```dax
+CALCULATE (
+    PERCENTILE.INC ( FactTicket[ResolveMin], 0.9 ),
+    FactTicket[IsResolved] = 1,
+    USERELATIONSHIP ( FactTicket[EndDate], DimDate[Date] )
+)
+```
+
+### Median Response Min
+
+Median first-response time in target-clock minutes.
+
+- Display folder: `Speed`
+- Format: `0`
+
+```dax
+MEDIAN ( FactTicket[ResponseMin] )
+```
+
+## Compliance
+
+### Resolve Target Met %
+
+Share of resolved tickets that met their resolution target.
+
+- Display folder: `Compliance`
+- Format: `0.0%`
+
+```dax
+DIVIDE (
+    CALCULATE (
+        COUNTROWS ( FactTicket ),
+        FactTicket[MetResolve] = 1,
+        USERELATIONSHIP ( FactTicket[EndDate], DimDate[Date] )
+    ),
+    [Tickets Resolved]
+)
+```
+
+### Response Target Met %
+
+Share of tickets with a known first-response result that met the response target.
+
+- Display folder: `Compliance`
+- Format: `0.0%`
+
+```dax
+DIVIDE (
+    CALCULATE ( COUNTROWS ( FactTicket ), FactTicket[MetResponse] = 1 ),
+    CALCULATE ( COUNTROWS ( FactTicket ), NOT ISBLANK ( FactTicket[MetResponse] ) )
+)
+```
+
+## Quality
+
+### FCR %
+
+First contact resolution rate among FCR-eligible live-channel incidents.
+
+- Display folder: `Quality`
+- Format: `0.0%`
+
+```dax
+DIVIDE (
+    CALCULATE (
+        COUNTROWS ( FactTicket ),
+        FactTicket[IsFCR] = 1,
+        USERELATIONSHIP ( FactTicket[EndDate], DimDate[Date] )
+    ),
+    CALCULATE (
+        COUNTROWS ( FactTicket ),
+        FactTicket[FCREligible] = 1,
+        USERELATIONSHIP ( FactTicket[EndDate], DimDate[Date] )
+    )
+)
+```
+
+### Reopen Rate %
+
+Share of resolved incidents with reopen_count above zero.
+
+- Display folder: `Quality`
+- Format: `0.0%`
+
+```dax
+DIVIDE (
+    CALCULATE (
+        COUNTROWS ( FactTicket ),
+        FactTicket[IsReopened] = 1,
+        FactTicket[TicketType] = "Incident",
+        USERELATIONSHIP ( FactTicket[EndDate], DimDate[Date] )
+    ),
+    CALCULATE ( [Tickets Resolved], FactTicket[TicketType] = "Incident" )
+)
+```
+
+### Reassignment Rate %
+
+Share of resolved tickets with at least one reassignment.
+
+- Display folder: `Quality`
+- Format: `0.0%`
+
+```dax
+DIVIDE (
+    CALCULATE (
+        COUNTROWS ( FactTicket ),
+        FactTicket[IsReassigned] = 1,
+        FactTicket[IsResolved] = 1,
+        USERELATIONSHIP ( FactTicket[EndDate], DimDate[Date] )
+    ),
+    [Tickets Resolved]
+)
+```
+
+### Shift-left %
+
+Share of created tickets whose contact type is self-service.
+
+- Display folder: `Quality`
+- Format: `0.0%`
+
+```dax
+DIVIDE (
+    CALCULATE ( COUNTROWS ( FactTicket ), FactTicket[ContactType] = "self-service" ),
+    [Tickets Created]
+)
+```
+
+## Backlog
+
+### Open Backlog
+
+Open (non-cancelled) tickets as of the latest selected DimDate.
+
+- Display folder: `Backlog`
+- Format: `#,##0`
+
+```dax
+VAR AsOf = MAX ( DimDate[Date] )
+RETURN
+    CALCULATE (
+        COUNTROWS ( FactTicket ),
+        REMOVEFILTERS ( DimDate ),
+        FactTicket[OpenedDate] <= AsOf,
+        FactTicket[IsCancelled] = 0,
+        OR ( ISBLANK ( FactTicket[EndDate] ), FactTicket[EndDate] > AsOf )
+    )
+```
+
+### Aged Backlog (over 10 bd)
+
+Open tickets older than 10 business days as of the selected period end.
+
+- Display folder: `Backlog`
+- Format: `#,##0`
+
+```dax
+VAR AsOf = MAX ( DimDate[Date] )
+VAR AsOfIdx =
+    LOOKUPVALUE ( DimDate[BusinessDayIndex], DimDate[Date], AsOf )
+RETURN
+    SUMX (
+        CALCULATETABLE (
+            FactTicket,
+            REMOVEFILTERS ( DimDate ),
+            FactTicket[OpenedDate] <= AsOf,
+            FactTicket[IsCancelled] = 0,
+            OR ( ISBLANK ( FactTicket[EndDate] ), FactTicket[EndDate] > AsOf )
+        ),
+        IF (
+            AsOfIdx
+                - LOOKUPVALUE ( DimDate[BusinessDayIndex], DimDate[Date], FactTicket[OpenedDate] )
+                > 10,
+            1
+        )
+    )
+```
+
+### Aged Backlog Share %
+
+Aged backlog divided by open backlog.
+
+- Display folder: `Backlog`
+- Format: `0.0%`
+
+```dax
+DIVIDE ( [Aged Backlog (over 10 bd)], [Open Backlog] )
+```
+
+## Agent
+
+### Agent Resolved
+
+Resolved tickets for the selected agent(s) as ResolvedByKey (TREATAS).
+
+- Display folder: `Agent`
+- Format: `#,##0`
+
+```dax
+CALCULATE (
+    [Tickets Resolved],
+    TREATAS ( VALUES ( DimAgent[AgentKey] ), FactTicket[ResolvedByKey] )
+)
+```
+
+### Agent Resolve Target Met %
+
+Resolution target compliance for the selected agent as resolver.
+
+- Display folder: `Agent`
+- Format: `0.0%`
+
+```dax
+CALCULATE (
+    [Resolve Target Met %],
+    TREATAS ( VALUES ( DimAgent[AgentKey] ), FactTicket[ResolvedByKey] )
+)
+```
+
+### Agent Reopen Rate %
+
+Reopen rate for incidents resolved by the selected agent.
+
+- Display folder: `Agent`
+- Format: `0.0%`
+
+```dax
+CALCULATE (
+    [Reopen Rate %],
+    TREATAS ( VALUES ( DimAgent[AgentKey] ), FactTicket[ResolvedByKey] )
+)
+```
+
+### Agent Reassignment Rate %
+
+Reassignment rate for tickets resolved by the selected agent.
+
+- Display folder: `Agent`
+- Format: `0.0%`
+
+```dax
+CALCULATE (
+    [Reassignment Rate %],
+    TREATAS ( VALUES ( DimAgent[AgentKey] ), FactTicket[ResolvedByKey] )
+)
+```
+
+### Agent FCR %
+
+FCR % where the agent is OpenedByKey.
+
+- Display folder: `Agent`
+- Format: `0.0%`
+
+```dax
+CALCULATE (
+    [FCR %],
+    TREATAS ( VALUES ( DimAgent[AgentKey] ), FactTicket[OpenedByKey] )
+)
+```
+
+### Agent Response Target Met %
+
+First-response target compliance for the agent as FirstResponderKey.
+
+- Display folder: `Agent`
+- Format: `0.0%`
+
+```dax
+CALCULATE (
+    [Response Target Met %],
+    TREATAS ( VALUES ( DimAgent[AgentKey] ), FactTicket[FirstResponderKey] )
+)
+```
+
+### Agent Open Backlog
+
+Open backlog for the selected agent as AssignedToKey.
+
+- Display folder: `Agent`
+- Format: `#,##0`
+
+```dax
+CALCULATE (
+    [Open Backlog],
+    TREATAS ( VALUES ( DimAgent[AgentKey] ), FactTicket[AssignedToKey] )
+)
+```
+
+### Agent Aged Backlog (over 10 bd)
+
+Aged open backlog for the selected agent as assignee.
+
+- Display folder: `Agent`
+- Format: `#,##0`
+
+```dax
+CALCULATE (
+    [Aged Backlog (over 10 bd)],
+    TREATAS ( VALUES ( DimAgent[AgentKey] ), FactTicket[AssignedToKey] )
+)
+```
+
+### Agent Aged Backlog Share %
+
+Aged share of the agent open backlog.
+
+- Display folder: `Agent`
+- Format: `0.0%`
+
+```dax
+DIVIDE (
+    [Agent Aged Backlog (over 10 bd)],
+    [Agent Open Backlog]
+)
+```
+
+### Active Business Days
+
+Non-absent DimAgentDay rows in the score window.
+
+- Display folder: `Agent`
+- Format: `#,##0`
+
+```dax
+CALCULATE (
+    COUNTROWS ( DimAgentDay ),
+    DimAgentDay[IsAbsent] = 0,
+    DimDate[Date] >= [Score Window Start],
+    DimDate[Date] <= [Latest Data Date]
+)
+```
+
+### Resolved per Active Day
+
+Agent resolved tickets per active business day in the score window.
+
+- Display folder: `Agent`
+- Format: `0.00`
+
+```dax
+DIVIDE (
+    CALCULATE (
+        [Agent Resolved],
+        DimDate[Date] >= [Score Window Start],
+        DimDate[Date] <= [Latest Data Date]
+    ),
+    [Active Business Days]
+)
+```
+
+### Agent Median Resolve Min
+
+Median resolve minutes for tickets resolved by the selected agent.
+
+- Display folder: `Agent`
+- Format: `0`
+
+```dax
+CALCULATE (
+    [Median Resolve Min],
+    TREATAS ( VALUES ( DimAgent[AgentKey] ), FactTicket[ResolvedByKey] )
+)
+```
+
+### Agent Median Resolve Vs Target %
+
+Median ResolveVsTargetPct (percent of priority target) for the agent in the window.
+
+- Display folder: `Agent`
+- Format: `0.0`
+
+```dax
+CALCULATE (
+    MEDIAN ( FactTicket[ResolveVsTargetPct] ),
+    FactTicket[IsResolved] = 1,
+    USERELATIONSHIP ( FactTicket[EndDate], DimDate[Date] ),
+    TREATAS ( VALUES ( DimAgent[AgentKey] ), FactTicket[ResolvedByKey] ),
+    DimDate[Date] >= [Score Window Start],
+    DimDate[Date] <= [Latest Data Date]
+)
+```
+
+### Agent FCR Eligible Count
+
+FCR-eligible incidents for the agent opener in the score window.
+
+- Display folder: `Agent`
+- Format: `#,##0`
+
+```dax
+CALCULATE (
+    COUNTROWS ( FactTicket ),
+    FactTicket[FCREligible] = 1,
+    USERELATIONSHIP ( FactTicket[EndDate], DimDate[Date] ),
+    TREATAS ( VALUES ( DimAgent[AgentKey] ), FactTicket[OpenedByKey] ),
+    DimDate[Date] >= [Score Window Start],
+    DimDate[Date] <= [Latest Data Date]
+)
+```
+
+### Agent Response Sample Count
+
+Tickets with a known MetResponse for the agent first responder in the window.
+
+- Display folder: `Agent`
+- Format: `#,##0`
+
+```dax
+CALCULATE (
+    COUNTROWS ( FactTicket ),
+    NOT ISBLANK ( FactTicket[MetResponse] ),
+    TREATAS ( VALUES ( DimAgent[AgentKey] ), FactTicket[FirstResponderKey] ),
+    DimDate[Date] >= [Score Window Start],
+    DimDate[Date] <= [Latest Data Date]
+)
+```
+
+### Agent Resolve Target Met % (Window)
+
+Agent resolution compliance restricted to the score window.
+
+- Display folder: `Agent`
+- Format: `0.0%`
+
+```dax
+CALCULATE (
+    [Agent Resolve Target Met %],
+    DimDate[Date] >= [Score Window Start],
+    DimDate[Date] <= [Latest Data Date]
+)
+```
+
+### Agent FCR % (Window)
+
+Agent FCR restricted to the score window.
+
+- Display folder: `Agent`
+- Format: `0.0%`
+
+```dax
+CALCULATE (
+    [Agent FCR %],
+    DimDate[Date] >= [Score Window Start],
+    DimDate[Date] <= [Latest Data Date]
+)
+```
+
+### Agent Response Target Met % (Window)
+
+Agent response compliance restricted to the score window.
+
+- Display folder: `Agent`
+- Format: `0.0%`
+
+```dax
+CALCULATE (
+    [Agent Response Target Met %],
+    DimDate[Date] >= [Score Window Start],
+    DimDate[Date] <= [Latest Data Date]
+)
+```
+
+### Agent Reopen Rate % (Window)
+
+Agent reopen rate restricted to the score window.
+
+- Display folder: `Agent`
+- Format: `0.0%`
+
+```dax
+CALCULATE (
+    [Agent Reopen Rate %],
+    DimDate[Date] >= [Score Window Start],
+    DimDate[Date] <= [Latest Data Date]
+)
+```
+
+### Agent Reassignment Rate % (Window)
+
+Agent reassignment rate restricted to the score window.
+
+- Display folder: `Agent`
+- Format: `0.0%`
+
+```dax
+CALCULATE (
+    [Agent Reassignment Rate %],
+    DimDate[Date] >= [Score Window Start],
+    DimDate[Date] <= [Latest Data Date]
+)
+```
+
+### Agent Resolved (Window)
+
+Agent resolved count restricted to the score window.
+
+- Display folder: `Agent`
+- Format: `#,##0`
+
+```dax
+CALCULATE (
+    [Agent Resolved],
+    DimDate[Date] >= [Score Window Start],
+    DimDate[Date] <= [Latest Data Date]
+)
+```
+
+## Score
+
+### Score Window Days
+
+Selected leaderboard window in days from ScoreWindow (default 90).
+
+- Display folder: `Score`
+- Format: `0`
+
+```dax
+SELECTEDVALUE ( ScoreWindow[Days], 90 )
+```
+
+### Latest Data Date
+
+Latest ticket opened or end date used as the score-window anchor.
+
+- Display folder: `Score`
+- Format: `yyyy-MM-dd`
+
+```dax
+VAR MaxOpened = MAX ( FactTicket[OpenedDate] )
+VAR MaxEnded = MAX ( FactTicket[EndDate] )
+RETURN
+    IF (
+        ISBLANK ( MaxOpened ),
+        MaxEnded,
+        IF ( ISBLANK ( MaxEnded ), MaxOpened, MAX ( MaxOpened, MaxEnded ) )
+    )
+```
+
+### Score Window Start
+
+First calendar day of the rolling score window.
+
+- Display folder: `Score`
+- Format: `yyyy-MM-dd`
+
+```dax
+[Latest Data Date] - [Score Window Days] + 1
+```
+
+### Score Resolution Compliance
+
+0–100 higher-is-better score from ConfigScore anchors for resolution compliance.
+
+- Display folder: `Score`
+- Format: `0`
+
+```dax
+VAR ComponentName = "Resolution target compliance"
+VAR Weight =
+    LOOKUPVALUE ( ConfigScore[Weight], ConfigScore[Component], ComponentName )
+VAR FloorVal =
+    LOOKUPVALUE ( ConfigScore[FloorOrCeiling], ConfigScore[Component], ComponentName )
+VAR TargetVal =
+    LOOKUPVALUE ( ConfigScore[Target], ConfigScore[Component], ComponentName )
+VAR MinSample =
+    LOOKUPVALUE ( ConfigScore[MinSample], ConfigScore[Component], ComponentName )
+VAR Sample = [Agent Resolved (Window)]
+VAR V = [Agent Resolve Target Met % (Window)] * 100
+RETURN
+    IF (
+        OR ( ISBLANK ( Sample ), Sample < MinSample ),
+        BLANK (),
+        100
+            * MIN (
+                1,
+                MAX ( 0, DIVIDE ( V - FloorVal, TargetVal - FloorVal ) )
+            )
+    )
+```
+
+### Score FCR
+
+0–100 higher-is-better FCR score; blank when under MinSample.
+
+- Display folder: `Score`
+- Format: `0`
+
+```dax
+VAR ComponentName = "First Contact Resolution"
+VAR Weight =
+    LOOKUPVALUE ( ConfigScore[Weight], ConfigScore[Component], ComponentName )
+VAR FloorVal =
+    LOOKUPVALUE ( ConfigScore[FloorOrCeiling], ConfigScore[Component], ComponentName )
+VAR TargetVal =
+    LOOKUPVALUE ( ConfigScore[Target], ConfigScore[Component], ComponentName )
+VAR MinSample =
+    LOOKUPVALUE ( ConfigScore[MinSample], ConfigScore[Component], ComponentName )
+VAR Sample = [Agent FCR Eligible Count]
+VAR V = [Agent FCR % (Window)] * 100
+RETURN
+    IF (
+        OR ( ISBLANK ( Sample ), Sample < MinSample ),
+        BLANK (),
+        100
+            * MIN (
+                1,
+                MAX ( 0, DIVIDE ( V - FloorVal, TargetVal - FloorVal ) )
+            )
+    )
+```
+
+### Score Response Compliance
+
+0–100 higher-is-better first-response compliance score.
+
+- Display folder: `Score`
+- Format: `0`
+
+```dax
+VAR ComponentName = "First response target compliance"
+VAR Weight =
+    LOOKUPVALUE ( ConfigScore[Weight], ConfigScore[Component], ComponentName )
+VAR FloorVal =
+    LOOKUPVALUE ( ConfigScore[FloorOrCeiling], ConfigScore[Component], ComponentName )
+VAR TargetVal =
+    LOOKUPVALUE ( ConfigScore[Target], ConfigScore[Component], ComponentName )
+VAR MinSample =
+    LOOKUPVALUE ( ConfigScore[MinSample], ConfigScore[Component], ComponentName )
+VAR Sample = [Agent Response Sample Count]
+VAR V = [Agent Response Target Met % (Window)] * 100
+RETURN
+    IF (
+        OR ( ISBLANK ( Sample ), Sample < MinSample ),
+        BLANK (),
+        100
+            * MIN (
+                1,
+                MAX ( 0, DIVIDE ( V - FloorVal, TargetVal - FloorVal ) )
+            )
+    )
+```
+
+### Score Median Resolve Vs Target
+
+0–100 lower-is-better score for median resolve time vs target.
+
+- Display folder: `Score`
+- Format: `0`
+
+```dax
+VAR ComponentName = "Median time to resolve vs target"
+VAR Weight =
+    LOOKUPVALUE ( ConfigScore[Weight], ConfigScore[Component], ComponentName )
+VAR CeilingVal =
+    LOOKUPVALUE ( ConfigScore[FloorOrCeiling], ConfigScore[Component], ComponentName )
+VAR TargetVal =
+    LOOKUPVALUE ( ConfigScore[Target], ConfigScore[Component], ComponentName )
+VAR MinSample =
+    LOOKUPVALUE ( ConfigScore[MinSample], ConfigScore[Component], ComponentName )
+VAR Sample = [Agent Resolved (Window)]
+VAR V = [Agent Median Resolve Vs Target %]
+RETURN
+    IF (
+        OR ( ISBLANK ( Sample ), Sample < MinSample ),
+        BLANK (),
+        100
+            * MIN (
+                1,
+                MAX ( 0, DIVIDE ( CeilingVal - V, CeilingVal - TargetVal ) )
+            )
+    )
+```
+
+### Score Reopen Rate
+
+0–100 lower-is-better reopen-rate score.
+
+- Display folder: `Score`
+- Format: `0`
+
+```dax
+VAR ComponentName = "Reopen rate"
+VAR Weight =
+    LOOKUPVALUE ( ConfigScore[Weight], ConfigScore[Component], ComponentName )
+VAR CeilingVal =
+    LOOKUPVALUE ( ConfigScore[FloorOrCeiling], ConfigScore[Component], ComponentName )
+VAR TargetVal =
+    LOOKUPVALUE ( ConfigScore[Target], ConfigScore[Component], ComponentName )
+VAR MinSample =
+    LOOKUPVALUE ( ConfigScore[MinSample], ConfigScore[Component], ComponentName )
+VAR Sample = [Agent Resolved (Window)]
+VAR V = [Agent Reopen Rate % (Window)] * 100
+RETURN
+    IF (
+        OR ( ISBLANK ( Sample ), Sample < MinSample ),
+        BLANK (),
+        100
+            * MIN (
+                1,
+                MAX ( 0, DIVIDE ( CeilingVal - V, CeilingVal - TargetVal ) )
+            )
+    )
+```
+
+### Score Aged Backlog Share
+
+0–100 lower-is-better aged-backlog-share score.
+
+- Display folder: `Score`
+- Format: `0`
+
+```dax
+VAR ComponentName = "Aged backlog share"
+VAR Weight =
+    LOOKUPVALUE ( ConfigScore[Weight], ConfigScore[Component], ComponentName )
+VAR CeilingVal =
+    LOOKUPVALUE ( ConfigScore[FloorOrCeiling], ConfigScore[Component], ComponentName )
+VAR TargetVal =
+    LOOKUPVALUE ( ConfigScore[Target], ConfigScore[Component], ComponentName )
+VAR MinSample =
+    LOOKUPVALUE ( ConfigScore[MinSample], ConfigScore[Component], ComponentName )
+VAR Sample = [Agent Open Backlog]
+VAR V = [Agent Aged Backlog Share %] * 100
+RETURN
+    IF (
+        OR ( ISBLANK ( Sample ), Sample < MinSample ),
+        BLANK (),
+        100
+            * MIN (
+                1,
+                MAX ( 0, DIVIDE ( CeilingVal - V, CeilingVal - TargetVal ) )
+            )
+    )
+```
+
+### Score Reassignment Rate
+
+0–100 lower-is-better reassignment-rate score.
+
+- Display folder: `Score`
+- Format: `0`
+
+```dax
+VAR ComponentName = "Reassignment rate"
+VAR Weight =
+    LOOKUPVALUE ( ConfigScore[Weight], ConfigScore[Component], ComponentName )
+VAR CeilingVal =
+    LOOKUPVALUE ( ConfigScore[FloorOrCeiling], ConfigScore[Component], ComponentName )
+VAR TargetVal =
+    LOOKUPVALUE ( ConfigScore[Target], ConfigScore[Component], ComponentName )
+VAR MinSample =
+    LOOKUPVALUE ( ConfigScore[MinSample], ConfigScore[Component], ComponentName )
+VAR Sample = [Agent Resolved (Window)]
+VAR V = [Agent Reassignment Rate % (Window)] * 100
+RETURN
+    IF (
+        OR ( ISBLANK ( Sample ), Sample < MinSample ),
+        BLANK (),
+        100
+            * MIN (
+                1,
+                MAX ( 0, DIVIDE ( CeilingVal - V, CeilingVal - TargetVal ) )
+            )
+    )
+```
+
+### Score Productivity
+
+0–100 score of resolved-per-active-day vs team 75th percentile.
+
+- Display folder: `Score`
+- Format: `0`
+
+```dax
+VAR ComponentName = "Productivity"
+VAR MinSample =
+    LOOKUPVALUE ( ConfigScore[MinSample], ConfigScore[Component], ComponentName )
+VAR SampleResolved = [Agent Resolved (Window)]
+VAR SampleDays = [Active Business Days]
+VAR AgentProd = [Resolved per Active Day]
+VAR TeamP75 =
+    CALCULATE (
+        PERCENTILEX.INC (
+            FILTER (
+                ALLSELECTED ( DimAgent ),
+                VAR R =
+                    CALCULATE (
+                        [Agent Resolved (Window)]
+                    )
+                VAR D =
+                    CALCULATE (
+                        [Active Business Days]
+                    )
+                RETURN
+                    AND ( R >= MinSample, D >= MinSample )
+            ),
+            CALCULATE ( [Resolved per Active Day] ),
+            0.75
+        )
+    )
+RETURN
+    IF (
+        OR (
+            OR ( ISBLANK ( SampleResolved ), SampleResolved < MinSample ),
+            OR ( ISBLANK ( SampleDays ), SampleDays < MinSample )
+        ),
+        BLANK (),
+        IF (
+            OR ( ISBLANK ( AgentProd ), ISBLANK ( TeamP75 ), TeamP75 <= 0 ),
+            BLANK (),
+            100 * MIN ( 1, DIVIDE ( AgentProd, TeamP75 ) )
+        )
+    )
+```
+
+### Composite Score
+
+Weighted average of eligible component scores over the sum of those weights.
+
+- Display folder: `Score`
+- Format: `0`
+
+```dax
+VAR WRes =
+    IF (
+        ISBLANK ( [Score Resolution Compliance] ),
+        BLANK (),
+        LOOKUPVALUE (
+            ConfigScore[Weight],
+            ConfigScore[Component],
+            "Resolution target compliance"
+        )
+    )
+VAR WFcr =
+    IF (
+        ISBLANK ( [Score FCR] ),
+        BLANK (),
+        LOOKUPVALUE (
+            ConfigScore[Weight],
+            ConfigScore[Component],
+            "First Contact Resolution"
+        )
+    )
+VAR WProd =
+    IF (
+        ISBLANK ( [Score Productivity] ),
+        BLANK (),
+        LOOKUPVALUE ( ConfigScore[Weight], ConfigScore[Component], "Productivity" )
+    )
+VAR WResp =
+    IF (
+        ISBLANK ( [Score Response Compliance] ),
+        BLANK (),
+        LOOKUPVALUE (
+            ConfigScore[Weight],
+            ConfigScore[Component],
+            "First response target compliance"
+        )
+    )
+VAR WMed =
+    IF (
+        ISBLANK ( [Score Median Resolve Vs Target] ),
+        BLANK (),
+        LOOKUPVALUE (
+            ConfigScore[Weight],
+            ConfigScore[Component],
+            "Median time to resolve vs target"
+        )
+    )
+VAR WReopen =
+    IF (
+        ISBLANK ( [Score Reopen Rate] ),
+        BLANK (),
+        LOOKUPVALUE ( ConfigScore[Weight], ConfigScore[Component], "Reopen rate" )
+    )
+VAR WAged =
+    IF (
+        ISBLANK ( [Score Aged Backlog Share] ),
+        BLANK (),
+        LOOKUPVALUE (
+            ConfigScore[Weight],
+            ConfigScore[Component],
+            "Aged backlog share"
+        )
+    )
+VAR WReassign =
+    IF (
+        ISBLANK ( [Score Reassignment Rate] ),
+        BLANK (),
+        LOOKUPVALUE (
+            ConfigScore[Weight],
+            ConfigScore[Component],
+            "Reassignment rate"
+        )
+    )
+VAR Num =
+    COALESCE ( WRes, 0 ) * COALESCE ( [Score Resolution Compliance], 0 )
+        + COALESCE ( WFcr, 0 ) * COALESCE ( [Score FCR], 0 )
+        + COALESCE ( WProd, 0 ) * COALESCE ( [Score Productivity], 0 )
+        + COALESCE ( WResp, 0 ) * COALESCE ( [Score Response Compliance], 0 )
+        + COALESCE ( WMed, 0 ) * COALESCE ( [Score Median Resolve Vs Target], 0 )
+        + COALESCE ( WReopen, 0 ) * COALESCE ( [Score Reopen Rate], 0 )
+        + COALESCE ( WAged, 0 ) * COALESCE ( [Score Aged Backlog Share], 0 )
+        + COALESCE ( WReassign, 0 ) * COALESCE ( [Score Reassignment Rate], 0 )
+VAR Den =
+    COALESCE ( WRes, 0 )
+        + COALESCE ( WFcr, 0 )
+        + COALESCE ( WProd, 0 )
+        + COALESCE ( WResp, 0 )
+        + COALESCE ( WMed, 0 )
+        + COALESCE ( WReopen, 0 )
+        + COALESCE ( WAged, 0 )
+        + COALESCE ( WReassign, 0 )
+RETURN
+    DIVIDE ( Num, Den )
+```
+
+### Is Ranked
+
+1 when the agent has ≥20 resolved and ≥20 active business days in the window.
+
+- Display folder: `Score`
+- Format: `0`
+
+```dax
+VAR Resolved = [Agent Resolved (Window)]
+VAR Days = [Active Business Days]
+RETURN
+    IF ( AND ( Resolved >= 20, Days >= 20 ), 1, 0 )
+```
+
+### Rank Status
+
+“Ranked” or “Not ranked” label for the leaderboard.
+
+- Display folder: `Score`
+- Format: `(default)`
+
+```dax
+IF ( [Is Ranked] = 1, "Ranked", "Not ranked" )
+```
+
+### Agent Rank
+
+Dense RANKX of Composite Score among ranked agents in the selection.
+
+- Display folder: `Score`
+- Format: `0`
+
+```dax
+IF (
+    [Is Ranked] <> 1,
+    BLANK (),
+    RANKX (
+        FILTER ( ALLSELECTED ( DimAgent ), CALCULATE ( [Is Ranked] ) = 1 ),
+        CALCULATE ( [Composite Score] ),
+        ,
+        DESC,
+        DENSE
+    )
+)
+```
+

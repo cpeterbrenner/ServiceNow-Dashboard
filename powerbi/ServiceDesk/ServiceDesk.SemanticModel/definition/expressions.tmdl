@@ -1,0 +1,5 @@
+expression DataFolder = "C:\\Repos\\ServiceNow-Dashboard\\data\\curated" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: c00536de-d5cb-5b5f-b9c9-4f4de14fdf8b
+
+expression ConfigFolder = "C:\\Repos\\ServiceNow-Dashboard\\config" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: e95ac204-f9d3-5e94-887a-a8b4fd7015fe

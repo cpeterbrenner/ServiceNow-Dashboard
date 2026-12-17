@@ -1,0 +1,76 @@
+table DimDate
+	dataCategory: Time
+	lineageTag: e6578afd-7374-553f-b013-e69ae201459a
+	dataView: full
+
+	partition 'DimDate' = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(
+			        File.Contents(DataFolder & "\\DimDate.csv"),
+			        [Delimiter = ",", Columns = null, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+			    ),
+			    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+			    #"Changed Type" = Table.TransformColumnTypes(
+			        #"Promoted Headers",
+			        {{"Date", type date},
+			            {"Year", Int64.Type},
+			            {"MonthStart", type date},
+			            {"WeekStart", type date},
+			            {"IsBusinessDay", Int64.Type},
+			            {"IsHoliday", Int64.Type},
+			            {"BusinessDayIndex", Int64.Type}},
+			        "en-US"
+			    )
+			in
+			    #"Changed Type"
+
+	column Date
+		dataType: dateTime
+		formatString: yyyy-MM-dd
+		isKey
+		dataCategory: Date
+		summarizeBy: none
+		sourceColumn: Date
+		lineageTag: 154569dd-34c3-5856-9b15-3edbd4465ede
+
+	column Year
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Year
+		lineageTag: 661fd8d5-5187-50ea-ba21-997a770e1ad3
+
+	column MonthStart
+		dataType: dateTime
+		formatString: yyyy-MM-dd
+		summarizeBy: none
+		sourceColumn: MonthStart
+		lineageTag: afffd642-f035-5884-bfdd-2dca913cbbfa
+
+	column WeekStart
+		dataType: dateTime
+		formatString: yyyy-MM-dd
+		summarizeBy: none
+		sourceColumn: WeekStart
+		lineageTag: 6f89aa7c-5f0f-5bde-816c-a9ff23a77ab6
+
+	column IsBusinessDay
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: IsBusinessDay
+		lineageTag: c8761d2c-2749-5eeb-9195-b888939015b4
+
+	column IsHoliday
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: IsHoliday
+		lineageTag: f998ed6b-b077-5cc5-b9da-a06e5b1caf38
+
+	column BusinessDayIndex
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: BusinessDayIndex
+		lineageTag: ed4996dc-655c-5e31-a50d-c90b8e8854ca
+
+	annotation PBI_Id = e6578afd-7374-553f-b013-e69ae201459a

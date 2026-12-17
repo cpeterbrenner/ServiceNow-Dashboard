@@ -1,5 +1,21 @@
-# Power BI
+# Power BI — ServiceDesk
 
-Phase 5 will add the `ServiceDesk` Power BI Project (`.pbip` + TMDL semantic model) here.
+Open `ServiceDesk/ServiceDesk.pbip` in Power BI Desktop (enable **Power BI Project (.pbip)** and **TMDL** if still listed under Preview features).
 
-See `docs/BRIEF.md` Phase 5 and `docs/REPORT_BUILD.md`.
+## Parameters
+
+| Parameter | Points to | Used by |
+| --- | --- | --- |
+| `DataFolder` | Absolute path to `data/curated` | `FactTicket`, `DimDate`, `DimAgent`, `DimAgentDay`, `RunLog` |
+| `ConfigFolder` | Absolute path to `config` | `DimTarget` (`targets.csv`), `ConfigScore` (`score_config.csv`) |
+
+Default parameter values are Windows placeholders (`C:\Repos\ServiceNow-Dashboard\...`). Change them once after clone, then refresh.
+
+## Model notes
+
+- `DimDate` is the date table; `FactTicket[OpenedDate]` is the active relationship; `FactTicket[EndDate]` is inactive (use `USERELATIONSHIP` in resolved measures).
+- **No** relationship between `DimAgent` and `FactTicket` — agent measures use `TREATAS` on role columns.
+- `ScoreWindow` is a disconnected table (`30` / `90` days) for the leaderboard.
+- Measures live in `_Measures` (display folders Volume, Speed, Compliance, Quality, Backlog, Agent, Score).
+
+Build the six report pages by hand using `docs/REPORT_BUILD.md`. Measure DAX: `docs/MEASURES.md`.

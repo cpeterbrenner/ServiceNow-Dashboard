@@ -1,0 +1,39 @@
+/// DimDate <- FactTicket[OpenedDate] (active)
+relationship d3baeaa8-03c9-5a20-a12b-0e5003f93997
+	fromColumn: FactTicket.OpenedDate
+	toColumn: DimDate.Date
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+	securityFilteringBehavior: oneDirection
+
+/// DimDate <- FactTicket[EndDate] (inactive; USERELATIONSHIP)
+relationship 23e97a23-07a4-5216-9137-f991a4e1f857
+	fromColumn: FactTicket.EndDate
+	toColumn: DimDate.Date
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: false
+	securityFilteringBehavior: oneDirection
+
+/// DimAgent <- DimAgentDay
+relationship 32b63d8c-12b2-5813-8f71-2ed4a16fd19b
+	fromColumn: DimAgentDay.AgentKey
+	toColumn: DimAgent.AgentKey
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+	securityFilteringBehavior: oneDirection
+
+/// DimDate <- DimAgentDay
+relationship 62dcc9e6-820c-5132-a930-a64446f757b4
+	fromColumn: DimAgentDay.Date
+	toColumn: DimDate.Date
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+	securityFilteringBehavior: oneDirection

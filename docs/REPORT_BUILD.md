@@ -1,96 +1,128 @@
 # Report build checklist
 
-Step-by-step checklist to build the six report pages in Power BI Desktop after the Phase 5 semantic model exists in `powerbi/`. Follow the Report pages table in `docs/BRIEF.md`. Until Phase 5 lands, treat this file as the page-level instruction set (visual types, fields, and Data health reconciliation notes).
+Step-by-step checklist to build the six report pages by hand in Power BI Desktop after opening `powerbi/ServiceDesk/ServiceDesk.pbip`. Follow the Report pages table in [BRIEF.md](BRIEF.md). Measure definitions: [MEASURES.md](MEASURES.md).
 
-Shared on every page:
+## Before you start
 
-- Slicers (same placement): period (`DimDate`), ticket type, priority
-- “Data as of” stamp from `RunLog` (latest successful run)
+1. Run extract + transform so `data/curated/` has CSV files (and `config/` is populated).
+2. Open `powerbi/ServiceDesk/ServiceDesk.pbip` in Power BI Desktop (Project + TMDL preview features enabled).
+3. Set parameters **DataFolder** (absolute path to `data/curated`) and **ConfigFolder** (absolute path to `config`).
+4. Refresh the semantic model. Confirm tables: `FactTicket`, `DimDate` (date table), `DimAgent`, `DimAgentDay`, `DimTarget`, `ConfigScore`, `RunLog`, `ScoreWindow`, `_Measures`.
+5. Confirm there is **no** relationship between `DimAgent` and `FactTicket`.
+6. Mark `DimDate[Date]` as the date table if Desktop did not auto-detect it.
+
+### Shared chrome (every page)
+
+| Element | Type | Fields / measures | Placement / notes |
+| --- | --- | --- | --- |
+| Period | Slicer | `DimDate[Date]` (between) or MonthStart | Top-left; same position on every page |
+| Ticket type | Slicer | `FactTicket[TicketType]` | Beside period |
+| Priority | Slicer | `FactTicket[Priority]` | Beside ticket type (optional on Executive summary) |
+| Data as of | Card | `[Data As Of]` | Top-right stamp |
+
+Design conventions from the brief: green / amber / red only for target status (met, within 10 points, below); show **n** beside percentages on agent pages; show P1/P2 times in hours and P3+ / requests in business days in visuals that display durations.
 
 ---
 
 ## 1. Executive summary
 
-Audience: Peter, senior leadership. Question: Are we meeting targets, and which way is it moving?
+**Audience:** Peter, senior leadership  
+**Question:** Are we meeting our service targets, and which way is it moving?
 
-| Visual | Type | Fields / measures | Notes |
-| --- | --- | --- | --- |
-| FCR % | KPI card | `[FCR %]`, target, prior period, 13-month sparkline | Headline |
-| Resolve Target Met % | KPI card | `[Resolve Target Met %]` + sparkline | Headline |
-| Response Target Met % | KPI card | `[Response Target Met %]` + sparkline | Headline |
-| Open / aged backlog | KPI cards | `[Open Backlog]`, `[Aged Backlog (over 10 bd)]` | Headline |
-| Reopen Rate % | KPI card | `[Reopen Rate %]` + sparkline | Headline |
-| Compliance & FCR trend | Line chart | Monthly Resolve Target Met % and FCR % vs target lines | |
-| Volume | Column chart | Tickets created vs resolved per month; net flow | |
+| # | Visual | Type | Fields / measures | Sort / format | Notes |
+| --- | --- | --- | --- | --- | --- |
+| 1 | FCR % | KPI / card + sparkline | `[FCR %]`; sparkline: `[FCR %]` by `DimDate[MonthStart]` (13 months) | Format `0.0%`; target line 70% | Headline |
+| 2 | Resolve Target Met % | KPI + sparkline | `[Resolve Target Met %]` by month | Target 90% | Headline |
+| 3 | Response Target Met % | KPI + sparkline | `[Response Target Met %]` by month | Target 90% | Headline |
+| 4 | Open backlog | Card | `[Open Backlog]` | Whole number | Headline |
+| 5 | Aged backlog | Card | `[Aged Backlog (over 10 bd)]` | Conditional format when aged share > 10% of open | Headline |
+| 6 | Reopen Rate % | KPI + sparkline | `[Reopen Rate %]` by month | Target under 5% | Headline |
+| 7 | Compliance & FCR trend | Line chart | Legend: `[Resolve Target Met %]`, `[FCR %]`; X: `MonthStart`; constant lines at targets | Month ascending | |
+| 8 | Volume | Clustered column | `[Tickets Created]`, `[Tickets Resolved]` by `MonthStart`; optional line `[Net Flow]` | Month ascending | |
 
-Slicers: period, ticket type.
+**Slicers on this page:** period, ticket type (priority optional).
+
+**Prior period:** for each KPI, use visual “previous period” or a report-level calculation based on the period slicer; no separate prior-period measures are required in the model.
 
 ---
 
 ## 2. Operations queue
 
-Audience: Team leads, agents. Question: What needs attention today?
+**Audience:** Team leads, agents  
+**Question:** What needs attention today?
 
-| Visual | Type | Fields / measures | Notes |
-| --- | --- | --- | --- |
-| Open by age | Matrix | Priority (rows) × age band (columns); conditional format aged cells | |
-| At risk | Table | Open tickets ≥ 80% of resolve target; sort by % of target used | |
-| Aged On Hold | Table | On Hold / Awaiting User; business days since last update | |
-| Today cards | Cards | Unassigned open, created today, resolved today | |
+| # | Visual | Type | Fields / measures | Sort / format | Notes |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Open by age | Matrix | Rows: `FactTicket[Priority]`; Columns: age band (see below); Values: count of open tickets | Conditional format aged columns (11–20, over 20) amber/red | Filter `IsOpen = 1`, `IsCancelled = 0` |
+| 2 | At risk (≥ 80% of resolve target) | Table | `TicketNumber`, `Priority`, `AssignedToKey` / agent name via lookup, `ResolveVsTargetPct`, `OpenedDate`, `State` | Sort `ResolveVsTargetPct` descending | Filter open; `ResolveVsTargetPct >= 80` |
+| 3 | Aged On Hold | Table | Same ticket fields + `BusinessDaysSinceUpdate`, `IsOnHold` | Sort `BusinessDaysSinceUpdate` descending | Filter `IsOnHold = 1`; flag rows > 5 business days since update |
+| 4 | Unassigned open | Card | Count of open tickets with blank `AssignedToKey` | | |
+| 5 | Created today | Card | `[Tickets Created]` with DimDate filtered to today | | |
+| 6 | Resolved today | Card | `[Tickets Resolved]` with DimDate filtered to today | | |
+
+**Age band column (create in Power Query or as a calculated column on FactTicket if preferred):** using `OpenedBusinessDayIndex` and current `BusinessDayIndex`, band open age into `0-2`, `3-5`, `6-10`, `11-20`, `over 20`. If you keep banding in the report only, use a local calculated column in Desktop while building.
 
 ---
 
 ## 3. Agent leaderboard
 
-Audience: Everyone. Question: How does each agent perform on a balanced view?
+**Audience:** Everyone  
+**Question:** How does each agent perform on a balanced view?
 
-| Visual | Type | Fields / measures | Notes |
-| --- | --- | --- | --- |
-| Leaderboard | Table | Rank, agent, Composite Score, eight component scores (data bars), tickets resolved, ranked / Not ranked, 30-day trend | Window toggle 30 / 90 via `ScoreWindow` |
-| Scatter | Scatter | Median time to resolve (x) vs reopen rate (y); bubble = resolved count | |
+| # | Visual | Type | Fields / measures | Sort / format | Notes |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Window toggle | Slicer | `ScoreWindow[Days]` (30 / 90) | Single select; default 90 | Disconnected table |
+| 2 | Leaderboard | Table | `DimAgent[AgentName]`, `[Agent Rank]`, `[Composite Score]`, eight score measures, `[Agent Resolved (Window)]`, `[Rank Status]` | Sort `[Agent Rank]` ascending; data bars on score columns | Show “Not ranked” via `[Rank Status]` when `[Is Ranked] = 0` |
+| 3 | Component scores | Same table columns | `[Score Resolution Compliance]`, `[Score FCR]`, `[Score Productivity]`, `[Score Response Compliance]`, `[Score Median Resolve Vs Target]`, `[Score Reopen Rate]`, `[Score Aged Backlog Share]`, `[Score Reassignment Rate]` | Format `0`; data bars 0–100 | |
+| 4 | Scatter | Scatter chart | X: `[Agent Median Resolve Min]`; Y: `[Agent Reopen Rate %]`; size: `[Agent Resolved (Window)]`; legend: agent | | Window slicer applies |
+
+**Trend arrow (optional):** add a small sparkline or delta of `[Composite Score]` vs prior 30 days in a separate measure later; not required in the Phase 5 model.
 
 ---
 
 ## 4. Agent detail
 
-Audience: Agents, team leads. Question: Where does this agent stand vs the team?
+**Audience:** Agents, team leads in one-to-ones  
+**Question:** Where does this agent stand against the team, and what should they work on?
 
-| Visual | Type | Fields / measures | Notes |
-| --- | --- | --- | --- |
-| Agent slicer | Slicer | `DimAgent` | Required |
-| Headline cards | Cards | Each headline metric for agent with team value beside it | TREATAS role columns |
-| Composite trend | Line | Agent vs team composite by week | |
-| Category mix | Bar | Agent tickets by category | |
-| Open queue | Table | Agent open tickets with age and target status | |
+| # | Visual | Type | Fields / measures | Sort / format | Notes |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Agent | Slicer | `DimAgent[AgentName]` (single select) | Required | |
+| 2 | Headline cards | Cards | Agent: `[Agent FCR %]`, `[Agent Resolve Target Met %]`, `[Agent Response Target Met %]`, `[Agent Open Backlog]`, `[Agent Reopen Rate %]`; beside each, team measure without TREATAS | Show n via `[Agent Resolved]` / eligible counts | |
+| 3 | Composite trend | Line | `[Composite Score]` by `DimDate[WeekStart]` for agent; team average as second series (report measure or visual calc) | Week ascending | Honor ScoreWindow or page period |
+| 4 | Category mix | Bar | Axis: `FactTicket[Category]`; value: `[Agent Resolved]` | Descending by value | |
+| 5 | Open queue | Table | Open tickets for agent (`AssignedToKey` via TREATAS or filter); age; `ResolveVsTargetPct`; state | Sort by age or % of target | |
 
 ---
 
 ## 5. Trends and demand
 
-Audience: Peter, leadership. Question: What drives workload?
+**Audience:** Peter, leadership  
+**Question:** What is driving the workload, and where would problem management or self-service help?
 
-| Visual | Type | Fields / measures | Notes |
-| --- | --- | --- | --- |
-| Channel volume | Stacked area | Weekly volume by channel | |
-| Arrival heatmap | Matrix / heatmap | Weekday × hour (Eastern) | |
-| Top categories | Bar | Top 10 categories; change vs prior period | |
-| Repeat callers | Table | Callers with ≥ 5 incidents in 30 days | |
-| Shift-left | Line | Shift-left % by month | |
+| # | Visual | Type | Fields / measures | Sort / format | Notes |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Channel volume | Stacked area | Legend: `ContactType`; X: `WeekStart`; Y: `[Tickets Created]` | Week ascending | |
+| 2 | Arrival heatmap | Matrix | Rows: weekday from `OpenedAtET`; columns: hour (ET); values: count | Conditional format density | Requires hour/weekday columns from `OpenedAtET` in Desktop if not in CSV |
+| 3 | Top categories | Bar | Top 10 `Category` by `[Tickets Created]`; optional delta vs prior period | Descending | |
+| 4 | Repeat callers | Table | `CallerKey` with count of incidents ≥ 5 in last 30 days | Sort count descending | Filter `TicketType = Incident` |
+| 5 | Shift-left | Line | `[Shift-left %]` by `MonthStart` | Month ascending | |
 
 ---
 
 ## 6. Data health
 
-Audience: Peter. Question: Can I trust today’s numbers? Hide this page from other audiences via page visibility when publishing.
+**Audience:** Peter  
+**Question:** Can I trust today’s numbers?  
+Hide this page from other audiences via page visibility when publishing.
 
-| Visual | Type | Fields / measures | Notes |
-| --- | --- | --- | --- |
-| Run history | Table | `RunLog` last 30 runs (StartedAt, Mode, RowsByTable, Status, Watermark) | |
-| Missing first response | Card | Count of tickets with blank `FirstResponseSource` | |
-| Non-roster resolver | Card | Resolved tickets whose `ResolvedByKey` is not on `DimAgent` | Matches reconciliation INFO check |
-| BSI excluded | Card | Rows dropped by CompanyExcludePrefix (from transform log / optional staging) | |
-| No company | Card | Tickets with blank `CompanyName` | |
-| Reconciliation | Table | `Reconciliation.csv` from `scripts/Test-Reconciliation.ps1` | See below |
+| # | Visual | Type | Fields / measures | Sort / format | Notes |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Run history | Table | `RunLog` columns: `StartedAtUtc`, `EndedAtUtc`, `Mode`, `RowsByTable`, `Status`, `WatermarkUtc` | Last 30 runs; newest first | |
+| 2 | Missing first response source | Card | Count of tickets with blank `FirstResponseSource` | | |
+| 3 | Non-roster resolver | Card | Resolved tickets whose `ResolvedByKey` is not in `DimAgent[AgentKey]` | Matches reconciliation INFO | |
+| 4 | No company | Card | Tickets with blank `CompanyName` | | |
+| 5 | Reconciliation | Table | `Reconciliation.csv` (import from DataFolder or add query) | FAIL first | See below |
 
 ### Reconciliation table (Phase 6)
 
@@ -102,7 +134,7 @@ After extract + transform, run:
 
 The script writes `data/curated/Reconciliation.csv` (UTF-8, no BOM) and prints a PASS/FAIL/INFO summary. Exit code **1** when any row has `Status = FAIL`.
 
-Import `Reconciliation.csv` into the model (same `DataFolder` as other curated files) or bind a table visual to it after refresh.
+Import `Reconciliation.csv` into the model (same `DataFolder` as other curated files) or bind a table visual after refresh.
 
 | Column | Meaning |
 | --- | --- |
