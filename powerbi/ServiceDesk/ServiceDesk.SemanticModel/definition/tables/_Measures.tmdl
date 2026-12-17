@@ -820,7 +820,7 @@ table _Measures
 	measure 'Missing First Response Source' =
 			CALCULATE (
 			    COUNTROWS ( FactTicket ),
-			    OR ( ISBLANK ( FactTicket[FirstResponseSource] ), FactTicket[FirstResponseSource] = "" )
+			    ISBLANK ( FactTicket[FirstResponseSource] ) || FactTicket[FirstResponseSource] = ""
 			)
 			formatString: #,##0
 			displayFolder: Data health
@@ -830,7 +830,7 @@ table _Measures
 	measure 'No Company Count' =
 			CALCULATE (
 			    COUNTROWS ( FactTicket ),
-			    OR ( ISBLANK ( FactTicket[CompanyName] ), FactTicket[CompanyName] = "" )
+			    ISBLANK ( FactTicket[CompanyName] ) || FactTicket[CompanyName] = ""
 			)
 			formatString: #,##0
 			displayFolder: Data health

@@ -19,7 +19,7 @@ table Reconciliation
 		summarizeBy: none
 		sourceColumn: MonthKey
 
-	column Table
+	column 'Table'
 		dataType: string
 		lineageTag: e4f5a6b7-c8d9-5012-3456-789abcdef012
 		summarizeBy: none

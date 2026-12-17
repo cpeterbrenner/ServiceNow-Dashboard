@@ -27,8 +27,7 @@
                 }
               },
               "queryRef": "DimDate.WeekStart",
-              "nativeQueryRef": "WeekStart",
-              "active": true
+              "nativeQueryRef": "WeekStart"
             }
           ]
         },
@@ -91,6 +90,7 @@
           }
         }
       ]
-    }
+    },
+    "drillFilterOtherVisuals": true
   }
 }

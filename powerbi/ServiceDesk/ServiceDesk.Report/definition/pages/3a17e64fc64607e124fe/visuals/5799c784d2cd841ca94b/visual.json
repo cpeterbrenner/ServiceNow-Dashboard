@@ -27,8 +27,7 @@
                 }
               },
               "queryRef": "DimDate.MonthStart",
-              "nativeQueryRef": "MonthStart",
-              "active": true
+              "nativeQueryRef": "MonthStart"
             }
           ]
         },
@@ -87,6 +86,7 @@
           }
         }
       ]
-    }
+    },
+    "drillFilterOtherVisuals": true
   }
 }

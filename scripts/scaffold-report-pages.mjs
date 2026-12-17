@@ -221,11 +221,12 @@ function lineChart(name, categoryEntity, categoryProp, measures, position, title
       query: {
         queryState: {
           Category: {
-            projections: [{ ...columnProj(categoryEntity, categoryProp), active: true }],
+            projections: [columnProj(categoryEntity, categoryProp)],
           },
           Y: { projections: measures.map(measureProj) },
         },
       },
+      drillFilterOtherVisuals: true,
       visualContainerObjects: {
         title: [
           {
@@ -250,11 +251,12 @@ function clusteredColumn(name, categoryEntity, categoryProp, measures, position,
       query: {
         queryState: {
           Category: {
-            projections: [{ ...columnProj(categoryEntity, categoryProp), active: true }],
+            projections: [columnProj(categoryEntity, categoryProp)],
           },
           Y: { projections: measures.map(measureProj) },
         },
       },
+      drillFilterOtherVisuals: true,
       visualContainerObjects: {
         title: [
           {
@@ -279,7 +281,7 @@ function stackedArea(name, categoryEntity, categoryProp, seriesEntity, seriesPro
       query: {
         queryState: {
           Category: {
-            projections: [{ ...columnProj(categoryEntity, categoryProp), active: true }],
+            projections: [columnProj(categoryEntity, categoryProp)],
           },
           Series: {
             projections: [columnProj(seriesEntity, seriesProp)],
@@ -287,6 +289,7 @@ function stackedArea(name, categoryEntity, categoryProp, seriesEntity, seriesPro
           Y: { projections: [measureProj(measure)] },
         },
       },
+      drillFilterOtherVisuals: true,
       visualContainerObjects: {
         title: [
           {
@@ -311,7 +314,7 @@ function barChart(name, categoryEntity, categoryProp, measure, position, title) 
       query: {
         queryState: {
           Category: {
-            projections: [{ ...columnProj(categoryEntity, categoryProp), active: true }],
+            projections: [columnProj(categoryEntity, categoryProp)],
           },
           Y: { projections: [measureProj(measure)] },
         },
@@ -325,6 +328,7 @@ function barChart(name, categoryEntity, categoryProp, measure, position, title) 
           isDefaultSort: true,
         },
       },
+      drillFilterOtherVisuals: true,
       visualContainerObjects: {
         title: [
           {
