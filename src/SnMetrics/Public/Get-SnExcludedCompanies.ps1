@@ -12,7 +12,10 @@ function Get-SnExcludedCompanies {
         Settings object from Get-SnConfig.
 
     .PARAMETER Credential
-        ServiceNow credential.
+        Optional Basic-auth credential.
+
+    .PARAMETER Session
+        Optional browser session (cookie auth).
 
     .PARAMETER StateDirectory
         Directory for excluded_companies.csv (typically data/state).
@@ -21,7 +24,7 @@ function Get-SnExcludedCompanies {
         Optional config root forwarded to Get-SnTableRecords.
 
     .EXAMPLE
-        Get-SnExcludedCompanies -Settings $cfg.Settings -Credential $cred -StateDirectory $stateDir
+        Get-SnExcludedCompanies -Settings $cfg.Settings -Session $session -StateDirectory $stateDir
     #>
     [CmdletBinding()]
     [OutputType([pscustomobject])]
@@ -29,8 +32,11 @@ function Get-SnExcludedCompanies {
         [Parameter(Mandatory)]
         [pscustomobject]$Settings,
 
-        [Parameter(Mandatory)]
+        [Parameter()]
         [pscredential]$Credential,
+
+        [Parameter()]
+        [pscustomobject]$Session,
 
         [Parameter(Mandatory)]
         [ValidateNotNullOrEmpty()]
@@ -47,11 +53,16 @@ function Get-SnExcludedCompanies {
 
     $query = "nameSTARTSWITH$prefix"
     $params = @{
-        Table      = 'core_company'
-        Query      = $query
-        Fields     = 'sys_id,name'
-        Settings   = $Settings
-        Credential = $Credential
+        Table    = 'core_company'
+        Query    = $query
+        Fields   = 'sys_id,name'
+        Settings = $Settings
+    }
+    if ($null -ne $Credential) {
+        $params['Credential'] = $Credential
+    }
+    if ($null -ne $Session) {
+        $params['Session'] = $Session
     }
     if (-not [string]::IsNullOrWhiteSpace($ConfigRoot)) {
         $params['ConfigRoot'] = $ConfigRoot

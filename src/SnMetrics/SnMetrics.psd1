@@ -11,6 +11,8 @@
         'Get-SnConfig'
         'Get-SnCredential'
         'Set-SnCredential'
+        'Connect-SnBrowserSession'
+        'Disconnect-SnBrowserSession'
         'Get-SnTableRecords'
         'Get-SnRecordsByIdBatch'
         'Test-SnAccess'

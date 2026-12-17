@@ -19,10 +19,13 @@ function Get-SnAggregateCount {
         Settings object from Get-SnConfig (InstanceUrl, timeouts, retries).
 
     .PARAMETER Credential
-        ServiceNow credential.
+        Optional Basic-auth credential.
+
+    .PARAMETER Session
+        Optional browser session (cookie auth). One of -Session or -Credential is required.
 
     .EXAMPLE
-        Get-SnAggregateCount -Table incident -Query 'active=true' -Settings $s -Credential $c
+        Get-SnAggregateCount -Table incident -Query 'active=true' -Settings $s -Session $session
     #>
     [CmdletBinding()]
     [OutputType([int])]
@@ -37,9 +40,16 @@ function Get-SnAggregateCount {
         [Parameter(Mandatory)]
         [pscustomobject]$Settings,
 
-        [Parameter(Mandatory)]
-        [pscredential]$Credential
+        [Parameter()]
+        [pscredential]$Credential,
+
+        [Parameter()]
+        [pscustomobject]$Session
     )
+
+    if ($null -eq $Session -and $null -eq $Credential) {
+        throw 'Get-SnAggregateCount requires -Session or -Credential.'
+    }
 
     $instanceUrl = ([string]$Settings.InstanceUrl).TrimEnd('/')
     if ([string]::IsNullOrWhiteSpace($instanceUrl) -or $instanceUrl -match '<instance>') {
@@ -55,7 +65,7 @@ function Get-SnAggregateCount {
     $uri = "$instanceUrl/api/now/stats/${Table}?$($qs -join '&')"
     Write-SnLog -Level DEBUG -Message "Get-SnAggregateCount table=$Table"
 
-    $response = Invoke-SnRequest -Uri $uri -Credential $Credential `
+    $response = Invoke-SnRequestWithAuth -Uri $uri -Session $Session -Credential $Credential `
         -TimeoutSec ([int]$Settings.RequestTimeoutSec) `
         -MaxRetries ([int]$Settings.MaxRetries)
 

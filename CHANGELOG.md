@@ -7,7 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Extract / access / reconciliation default auth is **browser session** (`AuthMode=Browser`): opens Chrome to `InstanceUrl`, waits for interactive SSO login, then calls Table/Aggregate APIs with session cookies (no Basic auth from Credential Manager on that path).
+- `Set-SnCredential.ps1` / Credential Manager remain optional for `AuthMode=Basic` only.
+- README documents browser-login extract flow; cookie values are never logged.
+
 ### Added
+
+- `Connect-SnBrowserSession` / `Disconnect-SnBrowserSession`, Chrome DevTools cookie capture, and Pester coverage for session detection, timeout messaging, and Cookie-header REST calls.
+- Settings: `AuthMode`, `BrowserLoginTimeoutSec`, `BrowserLoginPollSeconds`.
 
 - Phase 5 Power BI project `powerbi/ServiceDesk/ServiceDesk.pbip` with TMDL semantic model: `DataFolder` / `ConfigFolder` parameters, typed `Csv.Document` (en-US) queries, star schema relationships (no DimAgent–FactTicket link), `ScoreWindow`, and `_Measures` (Volume, Speed, Compliance, Quality, Backlog, Agent, Score) including TREATAS agent variants, composite score components, Productivity, Composite Score, Is Ranked, Agent Rank.
 - Full `docs/MEASURES.md` (every measure: DAX + one-line English) and six-page `docs/REPORT_BUILD.md` checklist.

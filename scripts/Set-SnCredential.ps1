@@ -1,13 +1,16 @@
 #Requires -Version 7.4
 <#
 .SYNOPSIS
-    Stores ServiceNow credentials in Windows Credential Manager.
+    Stores ServiceNow credentials in Windows Credential Manager (optional Basic auth).
 .DESCRIPTION
     Prompts with Get-Credential and saves under CredentialTarget from
     config/settings.json via TUN.CredentialManager (installs for CurrentUser if missing).
     Never writes passwords to disk, logs, or the console.
+
+    Default extract auth is AuthMode=Browser (Chrome interactive login). This script is
+    only needed when settings.AuthMode is set to Basic (username/password REST).
 .NOTES
-    See docs/BRIEF.md Phase 2.
+    See docs/BRIEF.md Phase 2; browser SSO is preferred when Basic auth returns 401.
 #>
 [CmdletBinding()]
 param(

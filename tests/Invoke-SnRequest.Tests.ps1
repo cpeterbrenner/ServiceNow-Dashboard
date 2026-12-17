@@ -96,9 +96,29 @@ Describe 'Invoke-SnRequest retry behavior' {
 
             { Invoke-SnRequest -Uri 'https://example.service-now.com/api/now/table/incident' `
                     -Credential $Cred -TimeoutSec 30 -MaxRetries 5 } |
-                Should -Throw -ExpectedMessage '*Set-SnCredential.ps1*'
+                Should -Throw -ExpectedMessage '*authentication/authorization failed*'
 
             $global:SnTestIrmCall | Should -Be 1
+        }
+    }
+
+    It 'uses Cookie header for browser Session without Basic Authorization' {
+        InModuleScope SnMetrics {
+            $global:SnTestIrmHeaders = $null
+            Mock Invoke-RestMethod {
+                $global:SnTestIrmHeaders = $Headers
+                $script:SnIrmTestStatusCode = 200
+                $script:SnIrmTestHeaders = @{}
+                return [pscustomobject]@{ result = @([pscustomobject]@{ sys_id = 'ok' }) }
+            }
+
+            $session = [pscustomobject]@{ CookieHeader = 'JSESSIONID=unit-test' }
+            $result = Invoke-SnRequest -Uri 'https://example.service-now.com/api/now/table/incident' `
+                -Session $session -TimeoutSec 30 -MaxRetries 0
+
+            $result.StatusCode | Should -Be 200
+            $global:SnTestIrmHeaders['Cookie'] | Should -Be 'JSESSIONID=unit-test'
+            $global:SnTestIrmHeaders.ContainsKey('Authorization') | Should -BeFalse
         }
     }
 }

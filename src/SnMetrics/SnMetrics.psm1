@@ -17,6 +17,7 @@ $script:SnMetricsRepoRoot   = Split-Path -Parent (Split-Path -Parent $PSScriptRo
 # Test seam for Pester mocks of Invoke-RestMethod (cannot populate *Variable params).
 $script:SnIrmTestStatusCode = $null
 $script:SnIrmTestHeaders = $null
+$script:SnCdpCommandId = 0
 
 $privatePath = Join-Path $PSScriptRoot 'Private'
 $publicPath  = Join-Path $PSScriptRoot 'Public'
@@ -25,6 +26,7 @@ $orderedPublic = @(
     'Write-SnLog.ps1'
     'Get-SnConfig.ps1'
     'Get-SnCredential.ps1'
+    'Connect-SnBrowserSession.ps1'
     'Get-SnTableRecords.ps1'
     'Get-SnRecordsByIdBatch.ps1'
     'Test-SnAccess.ps1'
@@ -85,6 +87,8 @@ $exportList = @(
     'Get-SnConfig'
     'Get-SnCredential'
     'Set-SnCredential'
+    'Connect-SnBrowserSession'
+    'Disconnect-SnBrowserSession'
     'Get-SnTableRecords'
     'Get-SnRecordsByIdBatch'
     'Test-SnAccess'

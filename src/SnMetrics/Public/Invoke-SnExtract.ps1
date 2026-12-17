@@ -20,11 +20,15 @@ function Invoke-SnExtract {
         Optional data root override.
 
     .PARAMETER Credential
-        Optional credential (tests / pre-loaded).
+        Optional Basic-auth credential (tests / AuthMode=Basic). Prefer browser session.
+
+    .PARAMETER Session
+        Optional browser session from Connect-SnBrowserSession. When omitted and
+        AuthMode=Browser (default), Chrome opens for interactive login.
 
     .PARAMETER Settings
         Optional settings object (skips Get-SnConfig settings load when provided
-        with -Credential and -ConfigRoot as needed).
+        with auth and -ConfigRoot as needed).
 
     .EXAMPLE
         Invoke-SnExtract -Mode Auto
@@ -46,6 +50,9 @@ function Invoke-SnExtract {
         [pscredential]$Credential,
 
         [Parameter()]
+        [pscustomobject]$Session,
+
+        [Parameter()]
         [pscustomobject]$Settings
     )
 
@@ -57,6 +64,7 @@ function Invoke-SnExtract {
     $watermarksPath = $null
     $runLogPath = $null
     $status = 'Failed'
+    $auth = $null
 
     try {
         if ($null -eq $Settings) {
@@ -71,15 +79,9 @@ function Invoke-SnExtract {
             }
         }
 
-        if ($null -eq $Credential) {
-            $credParams = @{
-                Target = [string]$Settings.CredentialTarget
-            }
-            if (-not [string]::IsNullOrWhiteSpace($ConfigRoot)) {
-                $credParams['ConfigRoot'] = $ConfigRoot
-            }
-            $Credential = Get-SnCredential @credParams
-        }
+        $auth = Resolve-SnAuth -Settings $Settings -ConfigRoot $ConfigRoot -Session $Session -Credential $Credential
+        $Session = $auth.Session
+        $Credential = $auth.Credential
 
         $dataRootResolved = Resolve-SnDataRoot -Settings $Settings -DataRoot $DataRoot
         $rawDir = Join-Path $dataRootResolved 'raw'
@@ -96,7 +98,7 @@ function Invoke-SnExtract {
         $accessPath = Join-Path $stateDir 'access.json'
 
         $resolvedMode = Resolve-SnExtractMode -Mode $Mode -WatermarksPath $watermarksPath
-        Write-SnLog -Level INFO -Message "Invoke-SnExtract starting runId=$runId mode=$resolvedMode (requested=$Mode)"
+        Write-SnLog -Level INFO -Message "Invoke-SnExtract starting runId=$runId mode=$resolvedMode (requested=$Mode) auth=$($auth.AuthMode)"
 
         $existingWatermarks = Get-SnWatermarks -Path $watermarksPath
         if ($resolvedMode -eq 'Incremental') {
@@ -106,13 +108,28 @@ function Invoke-SnExtract {
             }
         }
 
-        $exclude = Get-SnExcludedCompanies -Settings $Settings -Credential $Credential `
-            -StateDirectory $stateDir -ConfigRoot $ConfigRoot
+        $excludeParams = @{
+            Settings       = $Settings
+            StateDirectory = $stateDir
+            ConfigRoot     = $ConfigRoot
+        }
+        if ($null -ne $Session) {
+            $excludeParams['Session'] = $Session
+        }
+        if ($null -ne $Credential) {
+            $excludeParams['Credential'] = $Credential
+        }
+        $exclude = Get-SnExcludedCompanies @excludeParams
         $bsiClause = [string]$exclude.Clause
 
         $clientParams = @{
-            Settings   = $Settings
-            Credential = $Credential
+            Settings = $Settings
+        }
+        if ($null -ne $Session) {
+            $clientParams['Session'] = $Session
+        }
+        if ($null -ne $Credential) {
+            $clientParams['Credential'] = $Credential
         }
         if (-not [string]::IsNullOrWhiteSpace($ConfigRoot)) {
             $clientParams['ConfigRoot'] = $ConfigRoot
@@ -291,5 +308,10 @@ function Invoke-SnExtract {
         }
 
         throw
+    }
+    finally {
+        if ($null -ne $auth -and $auth.OwnsSession -and $null -ne $auth.Session) {
+            Disconnect-SnBrowserSession -Session $auth.Session
+        }
     }
 }

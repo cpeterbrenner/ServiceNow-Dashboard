@@ -66,7 +66,7 @@ function Get-SnConfig {
         'PageSize', 'IncrementalOverlapMinutes', 'MaxRetries', 'RequestTimeoutSec',
         'CredentialTarget', 'DataRoot', 'FcrWindowBusinessMinutes', 'AgedBacklogBusinessDays',
         'OnHoldStaleBusinessDays', 'BusinessDayStart', 'BusinessDayEnd', 'TimeZoneId',
-        'FirstResponseSourceOrder'
+        'FirstResponseSourceOrder', 'AuthMode', 'BrowserLoginTimeoutSec', 'BrowserLoginPollSeconds'
     )
     $missingKeys = @()
     foreach ($key in $requiredKeys) {
@@ -77,6 +77,17 @@ function Get-SnConfig {
     if ($missingKeys.Count -gt 0) {
         $keyList = $missingKeys -join ', '
         throw "settings.json is missing required key(s): $keyList"
+    }
+
+    $authMode = [string]$settings.AuthMode
+    if ($authMode -notin @('Browser', 'Basic')) {
+        throw "settings.json AuthMode must be 'Browser' or 'Basic' (got '$authMode')."
+    }
+    if ([int]$settings.BrowserLoginTimeoutSec -lt 1) {
+        throw 'settings.json BrowserLoginTimeoutSec must be at least 1.'
+    }
+    if ([int]$settings.BrowserLoginPollSeconds -lt 1) {
+        throw 'settings.json BrowserLoginPollSeconds must be at least 1.'
     }
 
     $targets = @(Import-Csv -LiteralPath $targetsPath -Encoding utf8)
