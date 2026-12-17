@@ -1,1 +1,9 @@
 Component,Weight,Direction,FloorOrCeiling,Target,MinSample
+Resolution target compliance,20,Higher,60,95,20
+First Contact Resolution,20,Higher,40,80,10
+Productivity,15,Relative,,75,20
+First response target compliance,10,Higher,60,95,10
+Median time to resolve vs target,10,Lower,150,50,20
+Reopen rate,10,Lower,15,2,20
+Aged backlog share,10,Lower,40,5,1
+Reassignment rate,5,Lower,40,5,20

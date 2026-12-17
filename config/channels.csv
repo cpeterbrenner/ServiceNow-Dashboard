@@ -1,1 +1,7 @@
 ContactType,IsLive
+phone,true
+walk-in,true
+chat,true
+email,false
+self-service,false
+virtual_agent,false

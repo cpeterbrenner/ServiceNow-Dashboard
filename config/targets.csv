@@ -1,1 +1,11 @@
 TicketType,Priority,ResponseTargetMin,ResponseClock,ResolveTargetMin,ResolveClock
+Incident,1,15,Business,240,Business
+Incident,2,30,Business,480,Business
+Incident,3,240,Business,1620,Business
+Incident,4,540,Business,2700,Business
+Incident,5,540,Business,2700,Business
+Request,1,15,Business,240,Business
+Request,2,30,Business,540,Business
+Request,3,240,Business,1620,Business
+Request,4,540,Business,2700,Business
+Request,5,540,Business,2700,Business
