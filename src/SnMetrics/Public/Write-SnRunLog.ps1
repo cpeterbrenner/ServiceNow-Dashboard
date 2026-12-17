@@ -84,9 +84,9 @@ function Write-SnRunLog {
 
     $writeHeader = -not (Test-Path -LiteralPath $Path) -or ((Get-Item -LiteralPath $Path).Length -eq 0)
     if ($writeHeader) {
-        @($row) | Export-Csv -LiteralPath $Path -NoTypeInformation -Encoding utf8NoBOM
+        @($row) | Export-Csv -LiteralPath $Path -Encoding utf8NoBOM
     }
     else {
-        @($row) | Export-Csv -LiteralPath $Path -NoTypeInformation -Encoding utf8NoBOM -Append
+        @($row) | Export-Csv -LiteralPath $Path -Encoding utf8NoBOM -Append
     }
 }

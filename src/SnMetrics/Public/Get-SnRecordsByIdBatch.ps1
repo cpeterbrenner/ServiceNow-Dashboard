@@ -28,7 +28,10 @@ function Get-SnRecordsByIdBatch {
         Optional config folder.
 
     .PARAMETER Credential
-        Optional credential.
+        Optional Basic-auth credential.
+
+    .PARAMETER Session
+        Optional browser session (cookie auth).
 
     .PARAMETER Settings
         Optional settings object.
@@ -65,6 +68,9 @@ function Get-SnRecordsByIdBatch {
 
         [Parameter()]
         [pscredential]$Credential,
+
+        [Parameter()]
+        [pscustomobject]$Session,
 
         [Parameter()]
         [pscustomobject]$Settings,
@@ -112,6 +118,9 @@ function Get-SnRecordsByIdBatch {
         }
         if ($null -ne $Credential) {
             $params['Credential'] = $Credential
+        }
+        if ($null -ne $Session) {
+            $params['Session'] = $Session
         }
         if ($null -ne $Settings) {
             $params['Settings'] = $Settings

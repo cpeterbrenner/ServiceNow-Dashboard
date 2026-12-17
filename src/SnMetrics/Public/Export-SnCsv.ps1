@@ -41,5 +41,6 @@ function Export-SnCsv {
         return
     }
 
-    $rows | Export-Csv -LiteralPath $Path -NoTypeInformation -Encoding utf8NoBOM
+    # PowerShell 7+: -NoTypeInformation is obsolete (omitting #TYPE is already the default).
+    $rows | Export-Csv -LiteralPath $Path -Encoding utf8NoBOM
 }

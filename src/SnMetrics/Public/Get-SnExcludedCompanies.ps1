@@ -7,12 +7,17 @@ function Get-SnExcludedCompanies {
     .DESCRIPTION
         Queries core_company with nameSTARTSWITH&lt;prefix&gt;, writes excluded_companies.csv
         under data/state, and returns Companies plus Clause (empty clause when none match).
+        When -Transport is ListDo (AuthMode=Browser extract), uses Chrome list.do CSV
+        download. When Rest, uses the Table API (Basic auth or cookie session).
 
     .PARAMETER Settings
         Settings object from Get-SnConfig.
 
     .PARAMETER Credential
-        ServiceNow credential.
+        Optional Basic-auth credential (Rest transport).
+
+    .PARAMETER Session
+        Optional browser cookie session (Rest transport).
 
     .PARAMETER StateDirectory
         Directory for excluded_companies.csv (typically data/state).
@@ -20,8 +25,23 @@ function Get-SnExcludedCompanies {
     .PARAMETER ConfigRoot
         Optional config root forwarded to Get-SnTableRecords.
 
+    .PARAMETER Transport
+        ListDo (Chrome CSV) or Rest (Table API). Default Rest.
+
+    .PARAMETER ChromePath
+        Optional chrome.exe for ListDo.
+
+    .PARAMETER ProfileDirectory
+        Chrome user-data-dir for ListDo.
+
+    .PARAMETER DownloadsFolder
+        Downloads folder for ListDo.
+
+    .PARAMETER CsvTimeoutSec
+        Download wait timeout for ListDo.
+
     .EXAMPLE
-        Get-SnExcludedCompanies -Settings $cfg.Settings -Credential $cred -StateDirectory $stateDir
+        Get-SnExcludedCompanies -Settings $cfg.Settings -Transport ListDo -StateDirectory $stateDir
     #>
     [CmdletBinding()]
     [OutputType([pscustomobject])]
@@ -29,15 +49,35 @@ function Get-SnExcludedCompanies {
         [Parameter(Mandatory)]
         [pscustomobject]$Settings,
 
-        [Parameter(Mandatory)]
+        [Parameter()]
         [pscredential]$Credential,
+
+        [Parameter()]
+        [pscustomobject]$Session,
 
         [Parameter(Mandatory)]
         [ValidateNotNullOrEmpty()]
         [string]$StateDirectory,
 
         [Parameter()]
-        [string]$ConfigRoot
+        [string]$ConfigRoot,
+
+        [Parameter()]
+        [ValidateSet('ListDo', 'Rest')]
+        [string]$Transport = 'Rest',
+
+        [Parameter()]
+        [string]$ChromePath,
+
+        [Parameter()]
+        [string]$ProfileDirectory,
+
+        [Parameter()]
+        [string]$DownloadsFolder,
+
+        [Parameter()]
+        [ValidateRange(1, 7200)]
+        [int]$CsvTimeoutSec = 600
     )
 
     $prefix = [string]$Settings.CompanyExcludePrefix
@@ -46,26 +86,61 @@ function Get-SnExcludedCompanies {
     }
 
     $query = "nameSTARTSWITH$prefix"
-    $params = @{
-        Table      = 'core_company'
-        Query      = $query
-        Fields     = 'sys_id,name'
-        Settings   = $Settings
-        Credential = $Credential
+    $fields = 'sys_id,name'
+
+    Write-SnLog -Level INFO -Message "Querying core_company for nameSTARTSWITH$prefix (transport=$Transport)"
+
+    if ($Transport -eq 'ListDo') {
+        if (-not (Test-Path -LiteralPath $StateDirectory)) {
+            New-Item -ItemType Directory -Path $StateDirectory -Force | Out-Null
+        }
+        $csvPath = Join-Path $StateDirectory 'excluded_companies.csv'
+        $exportParams = @{
+            InstanceUrl     = [string]$Settings.InstanceUrl
+            Table           = 'core_company'
+            Query           = $query
+            Fields          = $fields
+            DestinationPath = $csvPath
+            TimeoutSec      = $CsvTimeoutSec
+        }
+        if (-not [string]::IsNullOrWhiteSpace($ChromePath)) {
+            $exportParams['ChromePath'] = $ChromePath
+        }
+        if (-not [string]::IsNullOrWhiteSpace($ProfileDirectory)) {
+            $exportParams['ProfileDirectory'] = $ProfileDirectory
+        }
+        if (-not [string]::IsNullOrWhiteSpace($DownloadsFolder)) {
+            $exportParams['DownloadsFolder'] = $DownloadsFolder
+        }
+        $companies = @(Invoke-SnListDoCsvExport @exportParams)
     }
-    if (-not [string]::IsNullOrWhiteSpace($ConfigRoot)) {
-        $params['ConfigRoot'] = $ConfigRoot
+    else {
+        $params = @{
+            Table    = 'core_company'
+            Query    = $query
+            Fields   = $fields
+            Settings = $Settings
+        }
+        if ($null -ne $Credential) {
+            $params['Credential'] = $Credential
+        }
+        if ($null -ne $Session) {
+            $params['Session'] = $Session
+        }
+        if (-not [string]::IsNullOrWhiteSpace($ConfigRoot)) {
+            $params['ConfigRoot'] = $ConfigRoot
+        }
+
+        $companies = @(Get-SnTableRecords @params)
+
+        if (-not (Test-Path -LiteralPath $StateDirectory)) {
+            New-Item -ItemType Directory -Path $StateDirectory -Force | Out-Null
+        }
+
+        $csvPath = Join-Path $StateDirectory 'excluded_companies.csv'
+        Export-SnCsv -InputObject $companies -Path $csvPath
     }
 
-    Write-SnLog -Level INFO -Message "Querying core_company for nameSTARTSWITH$prefix"
-    $companies = @(Get-SnTableRecords @params)
-
-    if (-not (Test-Path -LiteralPath $StateDirectory)) {
-        New-Item -ItemType Directory -Path $StateDirectory -Force | Out-Null
-    }
-
-    $csvPath = Join-Path $StateDirectory 'excluded_companies.csv'
-    Export-SnCsv -InputObject $companies -Path $csvPath
     Write-SnLog -Level INFO -Message "Wrote $($companies.Count) excluded companies to $csvPath"
 
     $ids = @(

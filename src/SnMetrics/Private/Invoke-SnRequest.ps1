@@ -2,20 +2,24 @@
 function Invoke-SnRequest {
     <#
     .SYNOPSIS
-        Private ServiceNow REST helper with Basic auth, retries, and rate-limit handling.
+        Private ServiceNow REST helper with cookie or Basic auth, retries, and rate-limit handling.
     .DESCRIPTION
-        Calls Invoke-RestMethod against a ServiceNow URL. Retries on 429 (Retry-After)
+        Calls Invoke-RestMethod against a ServiceNow URL. Prefer -Session (browser cookies) when
+        interactive SSO is required; -Credential uses Basic auth. Retries on 429 (Retry-After)
         and on 500/502/503/504 or timeouts with exponential backoff and jitter. Does not
-        retry 401/403. Never logs credentials or Authorization headers.
+        retry 401/403. Never logs credentials, cookies, or Authorization headers.
     #>
-    [CmdletBinding()]
+    [CmdletBinding(DefaultParameterSetName = 'Browser')]
     param(
         [Parameter(Mandatory)]
         [ValidateNotNullOrEmpty()]
         [string]$Uri,
 
-        [Parameter(Mandatory)]
+        [Parameter(ParameterSetName = 'Basic', Mandatory)]
         [pscredential]$Credential,
+
+        [Parameter(ParameterSetName = 'Browser', Mandatory)]
+        [pscustomobject]$Session,
 
         [Parameter(Mandatory)]
         [ValidateRange(1, 3600)]
@@ -36,15 +40,27 @@ function Invoke-SnRequest {
         [switch]$ReturnErrorResponse
     )
 
-    $userName = $Credential.UserName
-    $password = $Credential.GetNetworkCredential().Password
-    $token = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("${userName}:${password}"))
-    # Clear plain password from local variable as soon as the token is built.
-    $password = $null
-
     $headers = @{
-        Authorization = "Basic $token"
-        Accept        = 'application/json'
+        Accept = 'application/json'
+    }
+
+    if ($PSCmdlet.ParameterSetName -eq 'Basic') {
+        $userName = $Credential.UserName
+        $password = $Credential.GetNetworkCredential().Password
+        $token = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("${userName}:${password}"))
+        # Clear plain password from local variable as soon as the token is built.
+        $password = $null
+        $headers['Authorization'] = "Basic $token"
+    }
+    else {
+        $cookieHeader = $null
+        if ($null -ne $Session.PSObject.Properties['CookieHeader']) {
+            $cookieHeader = [string]$Session.CookieHeader
+        }
+        if ([string]::IsNullOrWhiteSpace($cookieHeader)) {
+            throw 'Browser session has no CookieHeader. Re-run Connect-SnBrowserSession and complete login.'
+        }
+        $headers['Cookie'] = $cookieHeader
     }
 
     $attempt = 0
@@ -117,7 +133,7 @@ function Invoke-SnRequest {
         }
 
         if ($statusInt -eq 401 -or $statusInt -eq 403) {
-            Write-SnLog -Level ERROR -Message "ServiceNow returned HTTP $statusInt (no retry). Check credentials and roles."
+            Write-SnLog -Level ERROR -Message "ServiceNow returned HTTP $statusInt (no retry). Check login session or roles."
             if ($ReturnErrorResponse) {
                 return [pscustomobject]@{
                     Body       = $responseBody
@@ -127,7 +143,7 @@ function Invoke-SnRequest {
             }
             throw @"
 ServiceNow authentication/authorization failed (HTTP $statusInt).
-Run scripts/Set-SnCredential.ps1 to update your stored credential, or verify your account has the roles needed for Table API access.
+Complete interactive Chrome login again (default AuthMode=Browser), or if using AuthMode=Basic run scripts/Set-SnCredential.ps1. Verify your account has the roles needed for Table API access.
 "@
         }
 
@@ -287,4 +303,62 @@ function Test-SnLinkRelNext {
     }
 
     return [bool]($LinkHeader -match '(?i)rel\s*=\s*"?next"?')
+}
+
+function Invoke-SnRequestWithAuth {
+    <#
+    .SYNOPSIS
+        Calls Invoke-SnRequest with either a browser Session or Basic Credential.
+    #>
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)]
+        [string]$Uri,
+
+        [Parameter()]
+        [pscustomobject]$Session,
+
+        [Parameter()]
+        [pscredential]$Credential,
+
+        [Parameter(Mandatory)]
+        [int]$TimeoutSec,
+
+        [Parameter(Mandatory)]
+        [int]$MaxRetries,
+
+        [Parameter()]
+        [string]$Method = 'GET',
+
+        [Parameter()]
+        [object]$Body,
+
+        [Parameter()]
+        [switch]$ReturnErrorResponse
+    )
+
+    $params = @{
+        Uri        = $Uri
+        TimeoutSec = $TimeoutSec
+        MaxRetries = $MaxRetries
+        Method     = $Method
+    }
+    if ($PSBoundParameters.ContainsKey('Body')) {
+        $params['Body'] = $Body
+    }
+    if ($ReturnErrorResponse) {
+        $params['ReturnErrorResponse'] = $true
+    }
+
+    if ($null -ne $Session) {
+        $params['Session'] = $Session
+    }
+    elseif ($null -ne $Credential) {
+        $params['Credential'] = $Credential
+    }
+    else {
+        throw 'Invoke-SnRequestWithAuth requires -Session or -Credential.'
+    }
+
+    return Invoke-SnRequest @params
 }

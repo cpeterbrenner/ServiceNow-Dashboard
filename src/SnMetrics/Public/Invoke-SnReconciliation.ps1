@@ -21,7 +21,11 @@ function Invoke-SnReconciliation {
         Optional settings object (tests).
 
     .PARAMETER Credential
-        Optional credential (tests).
+        Optional Basic-auth credential (tests / AuthMode=Basic).
+
+    .PARAMETER Session
+        Optional browser session (cookie auth). When omitted and AuthMode=Browser,
+        Chrome opens for interactive login.
 
     .PARAMETER MonthCount
         Number of full months (default 6).
@@ -49,6 +53,9 @@ function Invoke-SnReconciliation {
 
         [Parameter()]
         [pscredential]$Credential,
+
+        [Parameter()]
+        [pscustomobject]$Session,
 
         [Parameter()]
         [ValidateRange(1, 24)]
@@ -87,16 +94,11 @@ function Invoke-SnReconciliation {
         }
     }
 
-    if ($null -eq $Credential) {
-        $credParams = @{
-            Target = [string]$Settings.CredentialTarget
-        }
-        if (-not [string]::IsNullOrWhiteSpace($ConfigRoot)) {
-            $credParams['ConfigRoot'] = $ConfigRoot
-        }
-        $Credential = Get-SnCredential @credParams
-    }
+    $auth = Resolve-SnAuth -Settings $Settings -ConfigRoot $ConfigRoot -Session $Session -Credential $Credential
+    $Session = $auth.Session
+    $Credential = $auth.Credential
 
+    try {
     $dataRootResolved = Resolve-SnDataRoot -Settings $Settings -DataRoot $DataRoot
     $curatedDir = Join-Path $dataRootResolved 'curated'
     $stateDir = Join-Path $dataRootResolved 'state'
@@ -108,7 +110,7 @@ function Invoke-SnReconciliation {
         throw "FactTicket.csv not found at '$factPath'. Run Invoke-SnTransform before reconciliation."
     }
 
-    Write-SnLog -Level INFO -Message "Reconciliation starting; FactTicket=$factPath"
+    Write-SnLog -Level INFO -Message "Reconciliation starting; FactTicket=$factPath auth=$($auth.AuthMode)"
 
     $factTickets = @(Import-SnCsv -Path $factPath)
     Write-SnLog -Level INFO -Message "Loaded $($factTickets.Count) FactTicket rows."
@@ -120,8 +122,13 @@ function Invoke-SnReconciliation {
 
     $excludeParams = @{
         Settings       = $Settings
-        Credential     = $Credential
         StateDirectory = $stateDir
+    }
+    if ($null -ne $Session) {
+        $excludeParams['Session'] = $Session
+    }
+    if ($null -ne $Credential) {
+        $excludeParams['Credential'] = $Credential
     }
     if (-not [string]::IsNullOrWhiteSpace($ConfigRoot)) {
         $excludeParams['ConfigRoot'] = $ConfigRoot
@@ -150,8 +157,18 @@ function Invoke-SnReconciliation {
                     -BsiClause $bsiClause
 
                 Write-SnLog -Level INFO -Message ("Aggregate {0} {1} {2}" -f $month.MonthKey, $tm.Table, $metric)
-                $apiCount = Get-SnAggregateCount -Table $tm.Table -Query $query `
-                    -Settings $Settings -Credential $Credential
+                $aggParams = @{
+                    Table    = $tm.Table
+                    Query    = $query
+                    Settings = $Settings
+                }
+                if ($null -ne $Session) {
+                    $aggParams['Session'] = $Session
+                }
+                if ($null -ne $Credential) {
+                    $aggParams['Credential'] = $Credential
+                }
+                $apiCount = Get-SnAggregateCount @aggParams
 
                 $factCount = 0
                 if ($metric -eq 'Opened') {
@@ -245,5 +262,11 @@ function Invoke-SnReconciliation {
         InfoCount    = $infoCount
         HasFailures  = ($failCount -gt 0)
         DataRoot     = $dataRootResolved
+    }
+    }
+    finally {
+        if ($null -ne $auth -and $auth.OwnsSession -and $null -ne $auth.Session) {
+            Disconnect-SnBrowserSession -Session $auth.Session
+        }
     }
 }

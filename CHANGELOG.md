@@ -11,7 +11,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Power BI Desktop TMDL open failure (`Unexpected line type: ReferenceObject` on `ref table`): unindent `ref table` lines in `model.tmdl` so they sit at column 0 under `model` (Desktop does not accept tab-indented refs).
 
+### Changed
+
+- Default extract transport (`AuthMode=Browser`) is **Chrome list.do CSV download**, matching the working KPI `Export-ServiceNowIncidents.ps1` / `Export-ServiceNowRequestedItems.ps1` pattern: open `{InstanceUrl}/sp`, press Enter after SSO, then `{table}_list.do?CSV&sysparm_query=…&sysparm_fields=…` with `--user-data-dir` and Downloads-folder wait. Query filters still follow **BRIEF** (`service_offering` + BSI), not KPI `assignment_group` filters.
+- `Set-SnCredential.ps1` / Credential Manager remain optional for `AuthMode=Basic` (Table API) only.
+- README documents list.do extract, related-row gaps, and reconciliation REST dependency.
+
 ### Added
+
+- `Request-SnChromeLogin`, `New-SnListDoExportUrl`, `Wait-SnChromeCsvDownload`, `ConvertFrom-SnListDoCsv`, `Invoke-SnListDoCsvExport`, plus Pester coverage for URL building and download wait (mocked).
+- Settings: `AuthMode`, `BrowserLoginTimeoutSec`, `BrowserLoginPollSeconds`, `CsvDownloadTimeoutSec`.
+- Legacy `Connect-SnBrowserSession` (CDP cookie capture) remains available for optional cookie REST helpers; ticket extract no longer depends on it.
 
 - Phase 5 Power BI project `powerbi/ServiceDesk/ServiceDesk.pbip` with TMDL semantic model: `DataFolder` / `ConfigFolder` parameters, typed `Csv.Document` (en-US) queries, star schema relationships (no DimAgent–FactTicket link), `ScoreWindow`, and `_Measures` (Volume, Speed, Compliance, Quality, Backlog, Agent, Score) including TREATAS agent variants, composite score components, Productivity, Composite Score, Is Ranked, Agent Rank.
 - Full `docs/MEASURES.md` (every measure: DAX + one-line English) and six-page `docs/REPORT_BUILD.md` checklist.
