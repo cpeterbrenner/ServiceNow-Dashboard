@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Power BI report pages scaffolded in PBIR (`ServiceDesk.Report/definition/pages/`): Executive summary, Operations queue, Agent leaderboard, Agent detail, Trends and demand, Data health (hidden). Shared period / ticket type / priority slicers and Data As Of stamp. `Reconciliation` table + data-health measures. Generator: `scripts/scaffold-report-pages.mjs`.
+
 ### Changed
 
 - Reconciliation (`Test-Reconciliation.ps1` / `Invoke-SnReconciliation`) uses Chrome list.do CSV counts when `AuthMode=Browser` (same login pattern as extract); Aggregate API remains for `AuthMode=Basic`. Resolved queries use numeric state codes (`stateIN6,7` / `state=3`); BSI exclusion for ListDo counts is applied client-side after CSV download.

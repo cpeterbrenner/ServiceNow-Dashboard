@@ -1,15 +1,16 @@
 # Report build checklist
 
-Step-by-step checklist to build the six report pages by hand in Power BI Desktop after opening `powerbi/ServiceDesk/ServiceDesk.pbip`. Follow the Report pages table in [BRIEF.md](BRIEF.md). Measure definitions: [MEASURES.md](MEASURES.md).
+The six BRIEF pages are **scaffolded in PBIR** under `powerbi/ServiceDesk/ServiceDesk.Report/definition/pages/` (shared slicers + primary visuals wired to `_Measures`). Regenerate with `node scripts/scaffold-report-pages.mjs` after a `powerbi-report-author scaffold` into `%TEMP%\SnPbipScaffold` if needed. This checklist is for finishing polish in Desktop (sparklines, age bands, conditional formatting, filters). Measure definitions: [MEASURES.md](MEASURES.md).
 
 ## Before you start
 
-1. Run extract + transform so `data/curated/` has CSV files (and `config/` is populated).
-2. Open `powerbi/ServiceDesk/ServiceDesk.pbip` in Power BI Desktop (Project + TMDL preview features enabled).
+1. Run extract + transform so `data/curated/` has CSV files (and `config/` is populated). Run `Test-Reconciliation.ps1` so `Reconciliation.csv` exists.
+2. Open `powerbi/ServiceDesk/ServiceDesk.pbip` in Power BI Desktop (Project + TMDL; enable **PBIR / enhanced report format** if Desktop prompts).
 3. Set parameters **DataFolder** (absolute path to `data/curated`) and **ConfigFolder** (absolute path to `config`).
-4. Refresh the semantic model. Confirm tables: `FactTicket`, `DimDate` (date table), `DimAgent`, `DimAgentDay`, `DimTarget`, `ConfigScore`, `RunLog`, `ScoreWindow`, `_Measures`.
+4. Refresh the semantic model. Confirm tables: `FactTicket`, `DimDate` (date table), `DimAgent`, `DimAgentDay`, `DimTarget`, `ConfigScore`, `RunLog`, `Reconciliation`, `ScoreWindow`, `_Measures`.
 5. Confirm there is **no** relationship between `DimAgent` and `FactTicket`.
 6. Mark `DimDate[Date]` as the date table if Desktop did not auto-detect it.
+7. Confirm six pages open: Executive summary, Operations queue, Agent leaderboard, Agent detail, Trends and demand, Data health (hidden in view mode).
 
 ### Shared chrome (every page)
 

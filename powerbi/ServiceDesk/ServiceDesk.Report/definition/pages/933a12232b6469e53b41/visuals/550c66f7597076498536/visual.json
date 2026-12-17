@@ -1,0 +1,137 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
+  "name": "550c66f7597076498536",
+  "position": {
+    "x": 16,
+    "y": 544,
+    "z": 8000,
+    "width": 1248,
+    "height": 160,
+    "tabOrder": 8000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactTicket"
+                    }
+                  },
+                  "Property": "TicketNumber"
+                }
+              },
+              "queryRef": "FactTicket.TicketNumber",
+              "nativeQueryRef": "TicketNumber"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactTicket"
+                    }
+                  },
+                  "Property": "Priority"
+                }
+              },
+              "queryRef": "FactTicket.Priority",
+              "nativeQueryRef": "Priority"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactTicket"
+                    }
+                  },
+                  "Property": "State"
+                }
+              },
+              "queryRef": "FactTicket.State",
+              "nativeQueryRef": "State"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactTicket"
+                    }
+                  },
+                  "Property": "ResolveVsTargetPct"
+                }
+              },
+              "queryRef": "FactTicket.ResolveVsTargetPct",
+              "nativeQueryRef": "ResolveVsTargetPct"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactTicket"
+                    }
+                  },
+                  "Property": "OpenedDate"
+                }
+              },
+              "queryRef": "FactTicket.OpenedDate",
+              "nativeQueryRef": "OpenedDate"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "columnHeaders": [
+        {
+          "properties": {
+            "columnAdjustment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'growToFit'"
+                }
+              }
+            },
+            "autoSizeColumnWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Open queue'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

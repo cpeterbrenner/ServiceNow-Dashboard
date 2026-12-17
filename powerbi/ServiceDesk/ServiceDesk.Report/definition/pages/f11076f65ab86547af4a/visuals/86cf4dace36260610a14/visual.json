@@ -1,0 +1,113 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
+  "name": "86cf4dace36260610a14",
+  "position": {
+    "x": 832,
+    "y": 120,
+    "z": 6000,
+    "width": 432,
+    "height": 576,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "scatterChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DimAgent"
+                    }
+                  },
+                  "Property": "AgentName"
+                }
+              },
+              "queryRef": "DimAgent.AgentName",
+              "nativeQueryRef": "AgentName"
+            }
+          ]
+        },
+        "X": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Agent Median Resolve Min"
+                }
+              },
+              "queryRef": "_Measures.Agent Median Resolve Min",
+              "nativeQueryRef": "Agent Median Resolve Min"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Agent Reopen Rate %"
+                }
+              },
+              "queryRef": "_Measures.Agent Reopen Rate %",
+              "nativeQueryRef": "Agent Reopen Rate %"
+            }
+          ]
+        },
+        "Size": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Agent Resolved (Window)"
+                }
+              },
+              "queryRef": "_Measures.Agent Resolved (Window)",
+              "nativeQueryRef": "Agent Resolved (Window)"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Resolve vs reopen'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -817,6 +817,33 @@ table _Measures
 			lineageTag: d8196027-baba-5d47-9682-2da051fa1238
 		lineageTag: e0f92e72-77bc-43df-8e09-9868fdfba808
 
+	measure 'Missing First Response Source' =
+			CALCULATE (
+			    COUNTROWS ( FactTicket ),
+			    OR ( ISBLANK ( FactTicket[FirstResponseSource] ), FactTicket[FirstResponseSource] = "" )
+			)
+			formatString: #,##0
+			displayFolder: Data health
+			lineageTag: 11aa22bb-33cc-44dd-55ee-66ff77889900
+		lineageTag: 11aa22bb-33cc-44dd-55ee-66ff77889901
+
+	measure 'No Company Count' =
+			CALCULATE (
+			    COUNTROWS ( FactTicket ),
+			    OR ( ISBLANK ( FactTicket[CompanyName] ), FactTicket[CompanyName] = "" )
+			)
+			formatString: #,##0
+			displayFolder: Data health
+			lineageTag: 22bb33cc-44dd-55ee-66ff-7788990011aa
+		lineageTag: 22bb33cc-44dd-55ee-66ff-7788990011ab
+
+	measure 'Recon Fail Count' =
+			CALCULATE ( COUNTROWS ( Reconciliation ), Reconciliation[Status] = "FAIL" )
+			formatString: #,##0
+			displayFolder: Data health
+			lineageTag: 33cc44dd-55ee-66ff-7788-990011aabb22
+		lineageTag: 33cc44dd-55ee-66ff-7788-990011aabb23
+
 	column Dummy
 		lineageTag: 65d46244-c386-4288-8d02-dfb583ce04f4
 		isNameInferred

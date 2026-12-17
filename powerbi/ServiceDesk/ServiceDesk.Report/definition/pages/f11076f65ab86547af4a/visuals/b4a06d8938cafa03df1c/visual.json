@@ -1,0 +1,249 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
+  "name": "b4a06d8938cafa03df1c",
+  "position": {
+    "x": 16,
+    "y": 120,
+    "z": 5000,
+    "width": 800,
+    "height": 576,
+    "tabOrder": 5000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DimAgent"
+                    }
+                  },
+                  "Property": "AgentName"
+                }
+              },
+              "queryRef": "DimAgent.AgentName",
+              "nativeQueryRef": "AgentName"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Agent Rank"
+                }
+              },
+              "queryRef": "_Measures.Agent Rank",
+              "nativeQueryRef": "Agent Rank"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Composite Score"
+                }
+              },
+              "queryRef": "_Measures.Composite Score",
+              "nativeQueryRef": "Composite Score"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Score Resolution Compliance"
+                }
+              },
+              "queryRef": "_Measures.Score Resolution Compliance",
+              "nativeQueryRef": "Score Resolution Compliance"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Score FCR"
+                }
+              },
+              "queryRef": "_Measures.Score FCR",
+              "nativeQueryRef": "Score FCR"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Score Productivity"
+                }
+              },
+              "queryRef": "_Measures.Score Productivity",
+              "nativeQueryRef": "Score Productivity"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Score Response Compliance"
+                }
+              },
+              "queryRef": "_Measures.Score Response Compliance",
+              "nativeQueryRef": "Score Response Compliance"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Score Median Resolve Vs Target"
+                }
+              },
+              "queryRef": "_Measures.Score Median Resolve Vs Target",
+              "nativeQueryRef": "Score Median Resolve Vs Target"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Score Reopen Rate"
+                }
+              },
+              "queryRef": "_Measures.Score Reopen Rate",
+              "nativeQueryRef": "Score Reopen Rate"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Score Aged Backlog Share"
+                }
+              },
+              "queryRef": "_Measures.Score Aged Backlog Share",
+              "nativeQueryRef": "Score Aged Backlog Share"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Score Reassignment Rate"
+                }
+              },
+              "queryRef": "_Measures.Score Reassignment Rate",
+              "nativeQueryRef": "Score Reassignment Rate"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Agent Resolved (Window)"
+                }
+              },
+              "queryRef": "_Measures.Agent Resolved (Window)",
+              "nativeQueryRef": "Agent Resolved (Window)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Rank Status"
+                }
+              },
+              "queryRef": "_Measures.Rank Status",
+              "nativeQueryRef": "Rank Status"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "columnHeaders": [
+        {
+          "properties": {
+            "columnAdjustment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'growToFit'"
+                }
+              }
+            },
+            "autoSizeColumnWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Leaderboard'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
