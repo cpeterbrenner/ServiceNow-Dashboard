@@ -3,8 +3,8 @@
 .SYNOPSIS
     SnMetrics module root for the ServiceNow help desk metrics pipeline.
 .DESCRIPTION
-    Loads private then public function scripts. Phase 4 adds business-minute rules,
-    first response, targets, FCR, status flags, scope filter, and Invoke-SnTransform.
+    Loads private then public function scripts. Phase 6 adds Aggregate API
+    reconciliation helpers and Invoke-SnReconciliation.
 #>
 
 Set-StrictMode -Version Latest
@@ -56,6 +56,12 @@ $orderedPublic = @(
     'New-SnDimAgentDay.ps1'
     'New-SnValidationSample.ps1'
     'Invoke-SnTransform.ps1'
+    'Get-SnAggregateCount.ps1'
+    'Get-SnReconciliationMonths.ps1'
+    'New-SnReconciliationQuery.ps1'
+    'Measure-SnCountDifference.ps1'
+    'Test-FactTicketDataQuality.ps1'
+    'Invoke-SnReconciliation.ps1'
 )
 
 Get-ChildItem -Path $privatePath -Filter '*.ps1' -ErrorAction SilentlyContinue |
@@ -111,5 +117,11 @@ $exportList = @(
     'New-SnDimAgentDay'
     'New-SnValidationSample'
     'Invoke-SnTransform'
+    'Get-SnAggregateCount'
+    'Get-SnReconciliationMonths'
+    'New-SnReconciliationQuery'
+    'Measure-SnCountDifference'
+    'Test-FactTicketDataQuality'
+    'Invoke-SnReconciliation'
 )
 Export-ModuleMember -Function $exportList
