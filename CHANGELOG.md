@@ -7,8 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-17
+
 ### Added
 
+- Phase 7 daily operations: `scripts/Invoke-DailyRun.ps1` runs Extract (Auto) → Transform → Reconciliation, stops on first failure, writes one summary log line, and supports optional `-CopyTo` for curated + config sync folders.
+- `scripts/Register-DailyTask.ps1` registers Windows Task Scheduler task **ServiceDesk Metrics Daily** (Mon–Fri 06:00, current user, logged-on only, 60-minute limit) with `-Unregister`.
+- Full README: Purpose, Prerequisites, First-time setup, Running manually, Scheduling, Opening the Power BI report, Changing targets/weights/roster/holidays, How each metric is calculated (links to `docs/MEASURES.md` and the brief), Troubleshooting, Data retention, Known limitations.
+- `docs/MEASURES.md` stub linking measure definitions to `docs/BRIEF.md` until Phase 5 DAX listings land.
 - Phase 6 reconciliation: `Invoke-SnReconciliation` / `scripts/Test-Reconciliation.ps1` compares ServiceNow Aggregate API opened/resolved counts to `FactTicket.csv` for the last six full months (FAIL when difference > 1%), runs FactTicket data-quality checks, writes `data/curated/Reconciliation.csv`, prints a console summary, and exits 1 on FAIL. Helpers: `Get-SnAggregateCount`, `Get-SnReconciliationMonths`, `New-SnReconciliationQuery`, `Measure-SnCountDifference`, `Test-FactTicketDataQuality`. Data health page notes updated in `docs/REPORT_BUILD.md`.
 - Phase 4 transform pipeline: `Invoke-SnTransform` / `scripts/Invoke-SnTransform.ps1` applies defensive BSI/service_offering scope drops, computes business/calendar minutes, first response, targets, FCR, status flags, and request resolvers, then writes curated `FactTicket`, `DimDate`, `DimAgent`, `DimAgentDay`, `DimTarget`, `ConfigScore` (UTF-8 no BOM) plus `docs/validation-sample.csv`.
 - Metric rule functions with Pester coverage: `Get-BusinessMinutes` / `Get-CalendarMinutes` (including DST 2026-03-08 and 2026-11-01), `Get-FirstResponse`, `Get-TargetResult`, `Get-FcrFlags`, `Get-RequestResolver`, `Get-TicketStatusFlags`, `Select-SnInScopeTickets`, dimension builders, and `New-SnValidationSample`.
