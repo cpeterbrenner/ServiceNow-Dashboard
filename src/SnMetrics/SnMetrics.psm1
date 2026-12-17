@@ -3,8 +3,8 @@
 .SYNOPSIS
     SnMetrics module root for the ServiceNow help desk metrics pipeline.
 .DESCRIPTION
-    Loads private then public function scripts. Phase 2 exports the ServiceNow REST
-    client, credential helpers, access probe, and logging alongside Get-SnConfig.
+    Loads private then public function scripts. Phase 3 adds extract orchestration,
+    query builders, raw CSV merge/retention, and watermark/RunLog helpers.
 #>
 
 Set-StrictMode -Version Latest
@@ -29,14 +29,27 @@ $orderedPublic = @(
     'Get-SnTableRecords.ps1'
     'Get-SnRecordsByIdBatch.ps1'
     'Test-SnAccess.ps1'
+    'Export-SnCsv.ps1'
+    'Import-SnCsv.ps1'
+    'Resolve-SnExtractMode.ps1'
+    'New-SnBsiExclusionClause.ps1'
+    'New-SnTicketQuery.ps1'
+    'Get-SnExtractFieldList.ps1'
+    'Merge-SnRawRecords.ps1'
+    'Select-SnRetainedRawData.ps1'
+    'Get-SnWatermarks.ps1'
+    'Save-SnWatermarks.ps1'
+    'Get-SnMaxSysUpdatedOn.ps1'
+    'Write-SnRunLog.ps1'
+    'Get-SnExcludedCompanies.ps1'
+    'Get-SnStateChangeSource.ps1'
+    'Invoke-SnExtract.ps1'
 )
 
 Get-ChildItem -Path $privatePath -Filter '*.ps1' -ErrorAction SilentlyContinue |
     Sort-Object Name |
     ForEach-Object { . $_.FullName }
 
-# Dot-source Write-SnLog before other private? Initialize-SnCredentialManager needs it at runtime only.
-# Ensure public load order: Write-SnLog before credential helpers.
 $loaded = @{}
 foreach ($name in $orderedPublic) {
     $path = Join-Path $publicPath $name
@@ -58,5 +71,20 @@ $exportList = @(
     'Get-SnRecordsByIdBatch'
     'Test-SnAccess'
     'Write-SnLog'
+    'Export-SnCsv'
+    'Import-SnCsv'
+    'Resolve-SnExtractMode'
+    'New-SnBsiExclusionClause'
+    'New-SnTicketQuery'
+    'Get-SnExtractFieldList'
+    'Merge-SnRawRecords'
+    'Select-SnRetainedRawData'
+    'Get-SnWatermarks'
+    'Save-SnWatermarks'
+    'Get-SnMaxSysUpdatedOn'
+    'Write-SnRunLog'
+    'Get-SnExcludedCompanies'
+    'Get-SnStateChangeSource'
+    'Invoke-SnExtract'
 )
 Export-ModuleMember -Function $exportList

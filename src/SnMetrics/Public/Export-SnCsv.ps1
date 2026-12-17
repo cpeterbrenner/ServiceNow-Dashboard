@@ -1,0 +1,45 @@
+#Requires -Version 7.4
+function Export-SnCsv {
+    <#
+    .SYNOPSIS
+        Writes objects to a UTF-8 (no BOM) CSV file with a header row.
+
+    .DESCRIPTION
+        Creates the parent directory when needed. Empty input writes an empty file
+        (Import-SnCsv treats that as zero rows).
+
+    .PARAMETER InputObject
+        Rows to export.
+
+    .PARAMETER Path
+        Destination CSV path.
+
+    .EXAMPLE
+        Export-SnCsv -InputObject $rows -Path ./data/raw/incident.csv
+    #>
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [AllowEmptyCollection()]
+        [AllowNull()]
+        [object[]]$InputObject = @(),
+
+        [Parameter(Mandatory)]
+        [ValidateNotNullOrEmpty()]
+        [string]$Path
+    )
+
+    $dir = Split-Path -Parent $Path
+    if (-not [string]::IsNullOrWhiteSpace($dir) -and -not (Test-Path -LiteralPath $dir)) {
+        New-Item -ItemType Directory -Path $dir -Force | Out-Null
+    }
+
+    $rows = @($InputObject | Where-Object { $null -ne $_ })
+    if ($rows.Count -eq 0) {
+        $utf8NoBom = [System.Text.UTF8Encoding]::new($false)
+        [System.IO.File]::WriteAllText($Path, '', $utf8NoBom)
+        return
+    }
+
+    $rows | Export-Csv -LiteralPath $Path -NoTypeInformation -Encoding utf8NoBOM
+}
