@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Browser reconciliation: Opened API counts were ~25–32% high because list.do `company.nameNOT LIKEBSI%` did not exclude BSI companies (exactly the Fact gap). `Get-SnListDoCount` now exports `company.name` and drops prefix matches locally. Resolved API counts were 0 because display-label filters (`stateINClosed,Resolved`) return empty list.do CSVs; queries now use choice values.
+- Browser reconciliation residual gaps: month bounds now use UTC instants of Eastern midnights (Fact `OpenedDate`/`EndDate` are Eastern); Resolved queries also apply the extract `HistoryMonths` `opened_at` floor so old openings resolved in-window are not counted.
 - Transform no longer skips all list.do tickets for priority: `ConvertTo-SnPriority` accepts labels like `4 - Low` / `3 - Medium`. `Get-TicketStatusFlags` also accepts list.do state labels (`Closed`, `Closed Complete`, `Waiting for response`, etc.).
 - Browser/list.do extract returned 0 tickets because the BSI `companyNOT IN` clause (~4k chars, 126 companies) blew the export URL past ~5k characters. ListDo now uses compact `company.nameNOT LIKEBSI%^ORcompanyISEMPTY`; Rest/Table API still uses sys_id `NOT IN`. Warn when a list.do URL exceeds 2000 characters.
 - Empty curated exports no longer break Power BI: `Export-SnCsv -ColumnNames` writes a header-only CSV when there are zero rows; `Invoke-SnTransform` passes FactTicket/dim column names; FactTicket M query returns a typed empty table when the CSV is 0 bytes.

@@ -204,22 +204,64 @@ function Invoke-SnReconciliation {
         )
         $metrics = @('Opened', 'Resolved')
 
+        # Fact OpenedDate/EndDate are Eastern calendar days; API bounds must use the
+        # UTC instants of those Eastern midnights (not UTC midnights).
+        $tzId = 'Eastern Standard Time'
+        if ($null -ne $Settings.PSObject.Properties['TimeZoneId'] -and
+            -not [string]::IsNullOrWhiteSpace([string]$Settings.TimeZoneId)) {
+            $tzId = [string]$Settings.TimeZoneId
+        }
+
+        $historyMonths = 12
+        if ($null -ne $Settings.PSObject.Properties['HistoryMonths'] -and
+            [int]$Settings.HistoryMonths -gt 0) {
+            $historyMonths = [int]$Settings.HistoryMonths
+        }
+        $openedSinceDate = $AsOfUtc.ToUniversalTime().AddMonths(-1 * $historyMonths).ToString(
+            'yyyy-MM-dd',
+            [System.Globalization.CultureInfo]::InvariantCulture
+        )
+
         $results = [System.Collections.Generic.List[object]]::new()
         $totalChecks = $months.Count * $tableMap.Count * $metrics.Count
         $checkIndex = 0
 
         foreach ($month in $months) {
+            $startLocal = [datetime]::ParseExact(
+                "$($month.StartDate) 00:00:00",
+                'yyyy-MM-dd HH:mm:ss',
+                [System.Globalization.CultureInfo]::InvariantCulture
+            )
+            $endLocal = [datetime]::ParseExact(
+                "$($month.EndDateExclusive) 00:00:00",
+                'yyyy-MM-dd HH:mm:ss',
+                [System.Globalization.CultureInfo]::InvariantCulture
+            )
+            $startUtcBound = ConvertFrom-SnEasternDateTime -EasternDateTime $startLocal -TimeZoneId $tzId
+            $endUtcBound = ConvertFrom-SnEasternDateTime -EasternDateTime $endLocal -TimeZoneId $tzId
+            $startTime = $startUtcBound.ToString('HH:mm:ss', [System.Globalization.CultureInfo]::InvariantCulture)
+            $endTime = $endUtcBound.ToString('HH:mm:ss', [System.Globalization.CultureInfo]::InvariantCulture)
+            $startDateUtc = $startUtcBound.ToString('yyyy-MM-dd', [System.Globalization.CultureInfo]::InvariantCulture)
+            $endDateUtc = $endUtcBound.ToString('yyyy-MM-dd', [System.Globalization.CultureInfo]::InvariantCulture)
+
             foreach ($tm in $tableMap) {
                 foreach ($metric in $metrics) {
                     $checkIndex++
-                    $query = New-SnReconciliationQuery `
-                        -Table $tm.Table `
-                        -Metric $metric `
-                        -ServiceOfferingName ([string]$Settings.ServiceOfferingName) `
-                        -MonthStartDate $month.StartDate `
-                        -MonthEndExclusiveDate $month.EndDateExclusive `
-                        -BsiClause $bsiClause `
-                        -StateStyle $stateStyle
+                    $queryParams = @{
+                        Table                 = $tm.Table
+                        Metric                = $metric
+                        ServiceOfferingName   = [string]$Settings.ServiceOfferingName
+                        MonthStartDate        = $startDateUtc
+                        MonthEndExclusiveDate = $endDateUtc
+                        MonthStartTime        = $startTime
+                        MonthEndExclusiveTime = $endTime
+                        BsiClause             = $bsiClause
+                        StateStyle            = $stateStyle
+                    }
+                    if ($metric -eq 'Resolved') {
+                        $queryParams['OpenedSinceDate'] = $openedSinceDate
+                    }
+                    $query = New-SnReconciliationQuery @queryParams
 
                     Write-SnLog -Level INFO -Message (
                         "Count {0}/{1} {2} {3} {4}" -f `
