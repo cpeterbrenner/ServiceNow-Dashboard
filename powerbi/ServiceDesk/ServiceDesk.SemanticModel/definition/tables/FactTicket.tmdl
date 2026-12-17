@@ -109,7 +109,7 @@ table FactTicket
 	column EndDate
 		dataType: dateTime
 		formatString: yyyy-MM-dd
-		lineageTag: 643d0ffb-36bf-5cdf-8744-1e37300ac4bf
+		lineageTag: 1f6c42a4-47dd-4d5b-ac33-a118a86e69c7
 		summarizeBy: none
 		sourceColumn: EndDate
 

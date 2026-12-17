@@ -3,31 +3,31 @@ table DimTarget
 
 	column TicketType
 		dataType: string
-		lineageTag: c25e6fea-44db-5619-85c2-dbdc08d9013d
+		lineageTag: cd580b4e-035e-4589-9da3-1e3e587aea16
 		summarizeBy: none
 		sourceColumn: TicketType
 
 	column Priority
 		dataType: int64
-		lineageTag: aff3764f-baaa-5087-ad30-bc6399f8d927
+		lineageTag: a771ad1e-1bd5-4648-a009-8174446382bc
 		summarizeBy: none
 		sourceColumn: Priority
 
 	column ResponseTargetMin
 		dataType: int64
-		lineageTag: e2d05808-267e-5f79-a770-d2344303d053
+		lineageTag: 640efa89-43d5-4638-9ff9-d35fd7e5fc55
 		summarizeBy: none
 		sourceColumn: ResponseTargetMin
 
 	column ResolveTargetMin
 		dataType: int64
-		lineageTag: d0588b9b-7630-567e-8228-ff8312d9c235
+		lineageTag: 3280acc6-248d-414a-b974-cf1e68ca8a7e
 		summarizeBy: none
 		sourceColumn: ResolveTargetMin
 
 	column ClockType
 		dataType: string
-		lineageTag: 998ead63-42b9-54f4-a5bc-fe2bd461f1dd
+		lineageTag: 65017dcb-1fe5-4e46-9a37-caae7558837c
 		summarizeBy: none
 		sourceColumn: ClockType
 

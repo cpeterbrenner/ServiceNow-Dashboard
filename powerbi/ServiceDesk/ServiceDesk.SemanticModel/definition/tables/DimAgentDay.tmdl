@@ -3,14 +3,14 @@ table DimAgentDay
 
 	column AgentKey
 		dataType: string
-		lineageTag: 719d5cbd-bccc-5ea8-9a63-b3eeb6836c91
+		lineageTag: 98e51477-fbf6-4c26-aeb1-8de39ac467cc
 		summarizeBy: none
 		sourceColumn: AgentKey
 
 	column Date
 		dataType: dateTime
 		formatString: yyyy-MM-dd
-		lineageTag: 154569dd-34c3-5856-9b15-3edbd4465ede
+		lineageTag: 5386d1d5-5f4a-44e4-8060-f9f81137288e
 		summarizeBy: none
 		sourceColumn: Date
 

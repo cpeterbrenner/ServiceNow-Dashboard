@@ -818,7 +818,7 @@ function buildPages() {
           columnProj('Reconciliation', 'CheckType'),
           columnProj('Reconciliation', 'CheckName'),
           columnProj('Reconciliation', 'MonthKey'),
-          columnProj('Reconciliation', 'Table'),
+          columnProj('Reconciliation', 'SourceTable'),
           columnProj('Reconciliation', 'ApiCount'),
           columnProj('Reconciliation', 'FactCount'),
           columnProj('Reconciliation', 'DiffPct'),

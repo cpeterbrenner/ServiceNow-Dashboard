@@ -142,7 +142,7 @@ Import `Reconciliation.csv` into the model (same `DataFolder` as other curated f
 | `CheckType` | `Opened`, `Resolved`, or `DataQuality` |
 | `CheckName` | Stable check id (for example `Opened\|incident\|2026-06` or `DuplicateTicketKey`) |
 | `MonthKey` | `yyyy-MM` for Aggregate comparisons; blank for DQ |
-| `Table` | `incident`, `sc_req_item`, or `FactTicket` (TMDL column is quoted as `'Table'` because `Table` is a reserved keyword) |
+| `Table` (CSV) / `SourceTable` (model) | `incident`, `sc_req_item`, or `FactTicket` — M maps CSV `Table` to model column `SourceTable` (avoids reserved TMDL keyword `Table`) |
 | `TicketType` | `Incident` / `Request` when applicable |
 | `ApiCount` | ServiceNow Aggregate API count (blank for DQ) |
 | `FactCount` | Matching `FactTicket` count, or DQ hit count |

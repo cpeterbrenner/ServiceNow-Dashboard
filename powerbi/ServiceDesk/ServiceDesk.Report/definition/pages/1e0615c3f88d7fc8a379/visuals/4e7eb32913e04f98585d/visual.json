@@ -79,11 +79,11 @@
                       "Entity": "Reconciliation"
                     }
                   },
-                  "Property": "Table"
+                  "Property": "SourceTable"
                 }
               },
-              "queryRef": "Reconciliation.Table",
-              "nativeQueryRef": "Table"
+              "queryRef": "Reconciliation.SourceTable",
+              "nativeQueryRef": "SourceTable"
             },
             {
               "field": {
@@ -191,4 +191,4 @@
     },
     "drillFilterOtherVisuals": true
   }
-}
+}\n
