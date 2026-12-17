@@ -662,8 +662,6 @@ First calendar day of the rolling score window.
 
 ```dax
 VAR ComponentName = "Resolution target compliance"
-VAR Weight =
-    LOOKUPVALUE ( ConfigScore[Weight], ConfigScore[Component], ComponentName )
 VAR FloorVal =
     LOOKUPVALUE ( ConfigScore[FloorOrCeiling], ConfigScore[Component], ComponentName )
 VAR TargetVal =
@@ -693,8 +691,6 @@ RETURN
 
 ```dax
 VAR ComponentName = "First Contact Resolution"
-VAR Weight =
-    LOOKUPVALUE ( ConfigScore[Weight], ConfigScore[Component], ComponentName )
 VAR FloorVal =
     LOOKUPVALUE ( ConfigScore[FloorOrCeiling], ConfigScore[Component], ComponentName )
 VAR TargetVal =
@@ -724,8 +720,6 @@ RETURN
 
 ```dax
 VAR ComponentName = "First response target compliance"
-VAR Weight =
-    LOOKUPVALUE ( ConfigScore[Weight], ConfigScore[Component], ComponentName )
 VAR FloorVal =
     LOOKUPVALUE ( ConfigScore[FloorOrCeiling], ConfigScore[Component], ComponentName )
 VAR TargetVal =
@@ -755,8 +749,6 @@ RETURN
 
 ```dax
 VAR ComponentName = "Median time to resolve vs target"
-VAR Weight =
-    LOOKUPVALUE ( ConfigScore[Weight], ConfigScore[Component], ComponentName )
 VAR CeilingVal =
     LOOKUPVALUE ( ConfigScore[FloorOrCeiling], ConfigScore[Component], ComponentName )
 VAR TargetVal =
@@ -786,8 +778,6 @@ RETURN
 
 ```dax
 VAR ComponentName = "Reopen rate"
-VAR Weight =
-    LOOKUPVALUE ( ConfigScore[Weight], ConfigScore[Component], ComponentName )
 VAR CeilingVal =
     LOOKUPVALUE ( ConfigScore[FloorOrCeiling], ConfigScore[Component], ComponentName )
 VAR TargetVal =
@@ -817,8 +807,6 @@ RETURN
 
 ```dax
 VAR ComponentName = "Aged backlog share"
-VAR Weight =
-    LOOKUPVALUE ( ConfigScore[Weight], ConfigScore[Component], ComponentName )
 VAR CeilingVal =
     LOOKUPVALUE ( ConfigScore[FloorOrCeiling], ConfigScore[Component], ComponentName )
 VAR TargetVal =
@@ -848,8 +836,6 @@ RETURN
 
 ```dax
 VAR ComponentName = "Reassignment rate"
-VAR Weight =
-    LOOKUPVALUE ( ConfigScore[Weight], ConfigScore[Component], ComponentName )
 VAR CeilingVal =
     LOOKUPVALUE ( ConfigScore[FloorOrCeiling], ConfigScore[Component], ComponentName )
 VAR TargetVal =
@@ -912,7 +898,7 @@ RETURN
         ),
         BLANK (),
         IF (
-            OR ( ISBLANK ( AgentProd ), ISBLANK ( TeamP75 ), TeamP75 <= 0 ),
+            OR ( OR ( ISBLANK ( AgentProd ), ISBLANK ( TeamP75 ) ), TeamP75 <= 0 ),
             BLANK (),
             100 * MIN ( 1, DIVIDE ( AgentProd, TeamP75 ) )
         )

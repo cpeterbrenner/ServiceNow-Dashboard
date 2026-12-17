@@ -412,8 +412,6 @@ table _Measures
 
 	measure 'Score Resolution Compliance' =
 			VAR ComponentName = "Resolution target compliance"
-			VAR Weight =
-			    LOOKUPVALUE ( ConfigScore[Weight], ConfigScore[Component], ComponentName )
 			VAR FloorVal =
 			    LOOKUPVALUE ( ConfigScore[FloorOrCeiling], ConfigScore[Component], ComponentName )
 			VAR TargetVal =
@@ -438,8 +436,6 @@ table _Measures
 
 	measure 'Score FCR' =
 			VAR ComponentName = "First Contact Resolution"
-			VAR Weight =
-			    LOOKUPVALUE ( ConfigScore[Weight], ConfigScore[Component], ComponentName )
 			VAR FloorVal =
 			    LOOKUPVALUE ( ConfigScore[FloorOrCeiling], ConfigScore[Component], ComponentName )
 			VAR TargetVal =
@@ -464,8 +460,6 @@ table _Measures
 
 	measure 'Score Response Compliance' =
 			VAR ComponentName = "First response target compliance"
-			VAR Weight =
-			    LOOKUPVALUE ( ConfigScore[Weight], ConfigScore[Component], ComponentName )
 			VAR FloorVal =
 			    LOOKUPVALUE ( ConfigScore[FloorOrCeiling], ConfigScore[Component], ComponentName )
 			VAR TargetVal =
@@ -490,8 +484,6 @@ table _Measures
 
 	measure 'Score Median Resolve Vs Target' =
 			VAR ComponentName = "Median time to resolve vs target"
-			VAR Weight =
-			    LOOKUPVALUE ( ConfigScore[Weight], ConfigScore[Component], ComponentName )
 			VAR CeilingVal =
 			    LOOKUPVALUE ( ConfigScore[FloorOrCeiling], ConfigScore[Component], ComponentName )
 			VAR TargetVal =
@@ -516,8 +508,6 @@ table _Measures
 
 	measure 'Score Reopen Rate' =
 			VAR ComponentName = "Reopen rate"
-			VAR Weight =
-			    LOOKUPVALUE ( ConfigScore[Weight], ConfigScore[Component], ComponentName )
 			VAR CeilingVal =
 			    LOOKUPVALUE ( ConfigScore[FloorOrCeiling], ConfigScore[Component], ComponentName )
 			VAR TargetVal =
@@ -542,8 +532,6 @@ table _Measures
 
 	measure 'Score Aged Backlog Share' =
 			VAR ComponentName = "Aged backlog share"
-			VAR Weight =
-			    LOOKUPVALUE ( ConfigScore[Weight], ConfigScore[Component], ComponentName )
 			VAR CeilingVal =
 			    LOOKUPVALUE ( ConfigScore[FloorOrCeiling], ConfigScore[Component], ComponentName )
 			VAR TargetVal =
@@ -568,8 +556,6 @@ table _Measures
 
 	measure 'Score Reassignment Rate' =
 			VAR ComponentName = "Reassignment rate"
-			VAR Weight =
-			    LOOKUPVALUE ( ConfigScore[Weight], ConfigScore[Component], ComponentName )
 			VAR CeilingVal =
 			    LOOKUPVALUE ( ConfigScore[FloorOrCeiling], ConfigScore[Component], ComponentName )
 			VAR TargetVal =
@@ -627,7 +613,7 @@ table _Measures
 			        ),
 			        BLANK (),
 			        IF (
-			            OR ( ISBLANK ( AgentProd ), ISBLANK ( TeamP75 ), TeamP75 <= 0 ),
+			            OR ( OR ( ISBLANK ( AgentProd ), ISBLANK ( TeamP75 ) ), TeamP75 <= 0 ),
 			            BLANK (),
 			            100 * MIN ( 1, DIVIDE ( AgentProd, TeamP75 ) )
 			        )

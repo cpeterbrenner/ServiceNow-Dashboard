@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Score measures: drop unused `VAR Weight` (Desktop reported “syntax for 'Weight' is incorrect”); nest `OR` in `Score Productivity` (DAX `OR` accepts only 2 args). Sync `docs/MEASURES.md`.
 - Power BI Desktop “Something's wrong with one or more fields…” on scaffolded PBIR visuals: re-indent `_Measures` properties to TMDL depth 2 (over-indented `formatString`/`displayFolder` were parsed as DAX); quote formatStrings containing `#`/`%`; `[Data As Of]` single-line `FORMAT(...)`; Reconciliation `SourceTable`; unique `lineageTag`s; chart `active` cleanup.
 - Browser reconciliation: Opened API counts were ~25–32% high because list.do `company.nameNOT LIKEBSI%` did not exclude BSI companies (exactly the Fact gap). `Get-SnListDoCount` now exports `company.name` and drops prefix matches locally. Resolved API counts were 0 because display-label filters (`stateINClosed,Resolved`) return empty list.do CSVs; queries now use choice values.
 - Browser reconciliation residual gaps: month bounds now use UTC instants of Eastern midnights (Fact `OpenedDate`/`EndDate` are Eastern); Resolved queries also apply the extract `HistoryMonths` `opened_at` floor so old openings resolved in-window are not counted.
