@@ -85,9 +85,9 @@ Schedule Power BI service refresh about an hour later if you use `-CopyTo` with 
 ## Opening the Power BI report
 
 1. Ensure curated CSV files exist under `data/curated/` (and config under `config/`) after a successful transform.
-2. Open `powerbi/ServiceDesk.pbip` in Power BI Desktop (Phase 5 semantic model). Until that project lands, follow the page checklist in [docs/REPORT_BUILD.md](docs/REPORT_BUILD.md).
-3. Set the `DataFolder` parameter to your `data/curated` path and `ConfigFolder` to `config` (or the synced `-CopyTo` folders).
-4. Refresh the model. Build pages using [docs/REPORT_BUILD.md](docs/REPORT_BUILD.md).
+2. Open `powerbi/ServiceDesk/ServiceDesk.pbip` in Power BI Desktop (enable Project / TMDL preview features if still listed).
+3. Set the `DataFolder` parameter to the absolute path of `data/curated` and `ConfigFolder` to the absolute path of `config` (or the synced `-CopyTo` folders). See `powerbi/README.md`.
+4. Refresh the model. Build the six pages using [docs/REPORT_BUILD.md](docs/REPORT_BUILD.md). Measure DAX: [docs/MEASURES.md](docs/MEASURES.md).
 
 ## Changing targets, weights, roster and holidays
 
@@ -101,7 +101,7 @@ Schedule Power BI service refresh about an hour later if you use `-CopyTo` with 
 | PTO / absences | `config/absences.csv` | Optional; affects productivity score |
 | Instance, offering, overlap, etc. | `config/settings.json` | No secrets |
 
-After edits, re-run transform (or the full daily run) so curated tables and Power BI refresh pick up the change. Score weight changes take effect on the next model refresh once `ConfigScore.csv` is rewritten.
+After edits, re-run transform (or the full daily run) so curated fact/dim tables pick up roster, holiday, and target-driven flags. `DimTarget` and `ConfigScore` in the Power BI model read directly from `ConfigFolder` (`targets.csv`, `score_config.csv`), so weight/anchor/target edits apply on the next model refresh without rewriting curated copies.
 
 ## How each metric is calculated
 
@@ -136,8 +136,6 @@ Curated flags such as `MetResolve`, `IsFCR`, and `ResolveMin` are computed in Po
 - **Personal login dependency** — the pipeline uses Peter’s Windows Credential Manager entry and machine. A later service account needs only a credential (and host) change.
 - Reopen rate applies to **incidents only**; requested items have no reopen count.
 - FCR requires the opener and resolver to be the same agent; hand-offs in the same contact are not counted as FCR.
-- Phase 5 Power BI project files may still be pending; use [docs/REPORT_BUILD.md](docs/REPORT_BUILD.md) and [docs/MEASURES.md](docs/MEASURES.md) until they land.
-
 ## Layout
 
 | Path | Purpose |
@@ -148,7 +146,7 @@ Curated flags such as `MetResolve`, `IsFCR`, and `ResolveMin` are computed in Po
 | `tests/` | Pester 5 tests (one file per public function) |
 | `data/raw/`, `data/curated/`, `data/state/` | Pipeline data (git-ignored contents) |
 | `logs/` | Run logs (git-ignored contents) |
-| `powerbi/` | Power BI Project files (Phase 5) |
+| `powerbi/ServiceDesk/` | ServiceDesk.pbip + TMDL semantic model + report stub |
 | `docs/` | BRIEF, REPORT_BUILD, MEASURES, validation sample |
 
 ## Quick check

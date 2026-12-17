@@ -42,3 +42,6 @@ secrets.json
 *.pbix.bak
 *.pbit.bak
 *.tmp
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+**/.pbi/unappliedChanges.json
