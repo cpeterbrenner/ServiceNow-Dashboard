@@ -9,7 +9,7 @@ Open `ServiceDesk/ServiceDesk.pbip` in Power BI Desktop (enable **Power BI Proje
 | `DataFolder` | Absolute path to `data/curated` | `FactTicket`, `DimDate`, `DimAgent`, `DimAgentDay`, `RunLog` |
 | `ConfigFolder` | Absolute path to `config` | `DimTarget` (`targets.csv`), `ConfigScore` (`score_config.csv`) |
 
-Default parameter values are Windows placeholders (`C:\Repos\ServiceNow-Dashboard\...`). Change them once after clone, then refresh.
+Default parameter values point at Peter's local clone (`C:\Users\pebren\Development\ServiceNow Dashboard\ServiceNow-Dashboard\...`). On another machine, change them once after clone, then refresh.
 
 ## Model notes
 

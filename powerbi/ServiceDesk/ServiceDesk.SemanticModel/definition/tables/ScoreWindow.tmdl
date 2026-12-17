@@ -1,20 +1,19 @@
 table ScoreWindow
 	lineageTag: 35b2dee5-eaab-553a-9f68-4b324c7a93ff
 
+	column Days
+		lineageTag: 6830664a-fb25-446c-a975-4850b78fd196
+		isNameInferred
+		sourceColumn: [Days]
+
 	partition ScoreWindow = calculated
 		mode: import
 		source =
-			DATATABLE (
-				"Days", INTEGER,
-				{
-					{ 30 },
-					{ 90 }
-				}
-			)
+				DATATABLE (
+					"Days", INTEGER,
+					{
+						{ 30 },
+						{ 90 }
+					}
+				)
 
-	column Days
-		dataType: int64
-		formatString: 0
-		summarizeBy: none
-		sourceColumn: Days
-		lineageTag: 520c7e95-eea3-50e3-8081-d3d1cbf6da33

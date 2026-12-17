@@ -1,321 +1,321 @@
 table FactTicket
 	lineageTag: 90e8e3ee-c024-5ea0-a466-e2998b564e87
 
-	partition 'FactTicket' = m
-		mode: import
-		source =
-			let
-			    Source = Csv.Document(
-			        File.Contents(DataFolder & "\\FactTicket.csv"),
-			        [Delimiter = ",", Columns = null, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
-			    ),
-			    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
-			    #"Changed Type" = Table.TransformColumnTypes(
-			        #"Promoted Headers",
-			        {{"TicketKey", type text},
-			            {"TicketNumber", type text},
-			            {"TicketType", type text},
-			            {"Priority", Int64.Type},
-			            {"State", type text},
-			            {"IsOpen", Int64.Type},
-			            {"IsResolved", Int64.Type},
-			            {"IsCancelled", Int64.Type},
-			            {"ContactType", type text},
-			            {"IsLiveChannel", Int64.Type},
-			            {"Category", type text},
-			            {"Subcategory", type text},
-			            {"CatalogItem", type text},
-			            {"CompanyName", type text},
-			            {"OpenedAtET", type datetime},
-			            {"OpenedDate", type date},
-			            {"EndAtET", type datetime},
-			            {"EndDate", type date},
-			            {"OpenedByKey", type text},
-			            {"AssignedToKey", type text},
-			            {"ResolvedByKey", type text},
-			            {"FirstResponderKey", type text},
-			            {"FirstResponseAtET", type datetime},
-			            {"FirstResponseSource", type text},
-			            {"ResponseMin", type number},
-			            {"ResolveMin", type number},
-			            {"ResponseTargetMin", Int64.Type},
-			            {"ResolveTargetMin", Int64.Type},
-			            {"ClockType", type text},
-			            {"MetResponse", Int64.Type},
-			            {"MetResolve", Int64.Type},
-			            {"ResolveVsTargetPct", type number},
-			            {"ReassignmentCount", Int64.Type},
-			            {"ReopenCount", Int64.Type},
-			            {"IsReassigned", Int64.Type},
-			            {"IsReopened", Int64.Type},
-			            {"FCREligible", Int64.Type},
-			            {"IsFCR", Int64.Type},
-			            {"IsOnHold", Int64.Type},
-			            {"BusinessDaysSinceUpdate", Int64.Type},
-			            {"CallerKey", type text},
-			            {"OpenedBusinessDayIndex", Int64.Type}},
-			        "en-US"
-			    )
-			in
-			    #"Changed Type"
-
 	column TicketKey
 		dataType: string
+		lineageTag: 00436997-223d-546f-825f-53aa526219ef
 		summarizeBy: none
 		sourceColumn: TicketKey
-		lineageTag: 00436997-223d-546f-825f-53aa526219ef
 
 	column TicketNumber
 		dataType: string
+		lineageTag: 3bde76d7-7fa5-50cb-bcec-d75a58e31301
 		summarizeBy: none
 		sourceColumn: TicketNumber
-		lineageTag: 3bde76d7-7fa5-50cb-bcec-d75a58e31301
 
 	column TicketType
 		dataType: string
+		lineageTag: c25e6fea-44db-5619-85c2-dbdc08d9013d
 		summarizeBy: none
 		sourceColumn: TicketType
-		lineageTag: c25e6fea-44db-5619-85c2-dbdc08d9013d
 
 	column Priority
 		dataType: int64
+		lineageTag: aff3764f-baaa-5087-ad30-bc6399f8d927
 		summarizeBy: none
 		sourceColumn: Priority
-		lineageTag: aff3764f-baaa-5087-ad30-bc6399f8d927
 
 	column State
 		dataType: string
+		lineageTag: 21511448-0e9b-53a2-8c83-e7b80f48723d
 		summarizeBy: none
 		sourceColumn: State
-		lineageTag: 21511448-0e9b-53a2-8c83-e7b80f48723d
 
 	column IsOpen
 		dataType: int64
+		lineageTag: 6305bd15-44c2-5cd7-bec6-eee8d608c427
 		summarizeBy: none
 		sourceColumn: IsOpen
-		lineageTag: 6305bd15-44c2-5cd7-bec6-eee8d608c427
 
 	column IsResolved
 		dataType: int64
+		lineageTag: e793e2ed-a238-5087-ac04-91de798519a7
 		summarizeBy: none
 		sourceColumn: IsResolved
-		lineageTag: e793e2ed-a238-5087-ac04-91de798519a7
 
 	column IsCancelled
 		dataType: int64
+		lineageTag: 1af579a1-fcfc-59fc-99b3-dec4504a2b2c
 		summarizeBy: none
 		sourceColumn: IsCancelled
-		lineageTag: 1af579a1-fcfc-59fc-99b3-dec4504a2b2c
 
 	column ContactType
 		dataType: string
+		lineageTag: 57a5c840-d4d4-5c98-95c8-a4e992b78cd3
 		summarizeBy: none
 		sourceColumn: ContactType
-		lineageTag: 57a5c840-d4d4-5c98-95c8-a4e992b78cd3
 
 	column IsLiveChannel
 		dataType: int64
+		lineageTag: b66f3e58-e7dc-5eb6-b0aa-5d2ce15ab8ff
 		summarizeBy: none
 		sourceColumn: IsLiveChannel
-		lineageTag: b66f3e58-e7dc-5eb6-b0aa-5d2ce15ab8ff
 
 	column Category
 		dataType: string
+		lineageTag: 3036b56f-f711-56ea-aac5-6bb5bf7bae37
 		summarizeBy: none
 		sourceColumn: Category
-		lineageTag: 3036b56f-f711-56ea-aac5-6bb5bf7bae37
 
 	column Subcategory
 		dataType: string
+		lineageTag: 8d31038e-06df-5f7e-9f64-117596e43c9f
 		summarizeBy: none
 		sourceColumn: Subcategory
-		lineageTag: 8d31038e-06df-5f7e-9f64-117596e43c9f
 
 	column CatalogItem
 		dataType: string
+		lineageTag: 41f290eb-67d6-5cc6-8610-b2089da8516e
 		summarizeBy: none
 		sourceColumn: CatalogItem
-		lineageTag: 41f290eb-67d6-5cc6-8610-b2089da8516e
 
 	column CompanyName
 		dataType: string
+		lineageTag: dfe37a63-defe-5cf8-91cd-d4555a424ae4
 		summarizeBy: none
 		sourceColumn: CompanyName
-		lineageTag: dfe37a63-defe-5cf8-91cd-d4555a424ae4
 
 	column OpenedAtET
 		dataType: dateTime
 		formatString: yyyy-MM-dd HH:mm:ss
+		lineageTag: 7a36f966-9f85-5e84-9a30-528bf62e1345
 		summarizeBy: none
 		sourceColumn: OpenedAtET
-		lineageTag: 7a36f966-9f85-5e84-9a30-528bf62e1345
 
 	column OpenedDate
 		dataType: dateTime
 		formatString: yyyy-MM-dd
+		lineageTag: dc7e5f16-4a95-5973-b5e2-7f02aeebfa9c
 		summarizeBy: none
 		sourceColumn: OpenedDate
-		lineageTag: dc7e5f16-4a95-5973-b5e2-7f02aeebfa9c
 
 	column EndAtET
 		dataType: dateTime
 		formatString: yyyy-MM-dd HH:mm:ss
+		lineageTag: 6c6ec242-d7fa-5ae9-84b6-56fa1c700e77
 		summarizeBy: none
 		sourceColumn: EndAtET
-		lineageTag: 6c6ec242-d7fa-5ae9-84b6-56fa1c700e77
 
 	column EndDate
 		dataType: dateTime
 		formatString: yyyy-MM-dd
+		lineageTag: 643d0ffb-36bf-5cdf-8744-1e37300ac4bf
 		summarizeBy: none
 		sourceColumn: EndDate
-		lineageTag: 643d0ffb-36bf-5cdf-8744-1e37300ac4bf
 
 	column OpenedByKey
 		dataType: string
+		lineageTag: 2865c160-2551-5b74-a00d-3750d346d333
 		summarizeBy: none
 		sourceColumn: OpenedByKey
-		lineageTag: 2865c160-2551-5b74-a00d-3750d346d333
 
 	column AssignedToKey
 		dataType: string
+		lineageTag: bddddc49-38ff-5d5a-86bd-81b8ce526466
 		summarizeBy: none
 		sourceColumn: AssignedToKey
-		lineageTag: bddddc49-38ff-5d5a-86bd-81b8ce526466
 
 	column ResolvedByKey
 		dataType: string
+		lineageTag: 4d24e834-4bbb-5954-98c5-a4001d191913
 		summarizeBy: none
 		sourceColumn: ResolvedByKey
-		lineageTag: 4d24e834-4bbb-5954-98c5-a4001d191913
 
 	column FirstResponderKey
 		dataType: string
+		lineageTag: cfcb630a-f9b9-5747-976c-f4d2e0846fd1
 		summarizeBy: none
 		sourceColumn: FirstResponderKey
-		lineageTag: cfcb630a-f9b9-5747-976c-f4d2e0846fd1
 
 	column FirstResponseAtET
 		dataType: dateTime
 		formatString: yyyy-MM-dd HH:mm:ss
+		lineageTag: 54326917-0112-554f-8bc0-07678396ce64
 		summarizeBy: none
 		sourceColumn: FirstResponseAtET
-		lineageTag: 54326917-0112-554f-8bc0-07678396ce64
 
 	column FirstResponseSource
 		dataType: string
+		lineageTag: da5eeb45-ca67-5f96-8714-062f17352ff4
 		summarizeBy: none
 		sourceColumn: FirstResponseSource
-		lineageTag: da5eeb45-ca67-5f96-8714-062f17352ff4
 
 	column ResponseMin
 		dataType: double
 		formatString: 0
+		lineageTag: 1ffa9a99-b95c-5468-94c7-ee5b80304a5a
 		summarizeBy: none
 		sourceColumn: ResponseMin
-		lineageTag: 1ffa9a99-b95c-5468-94c7-ee5b80304a5a
 
 	column ResolveMin
 		dataType: double
 		formatString: 0
+		lineageTag: 1c0ae11b-76bd-58d1-a07f-279bd9ff9ed0
 		summarizeBy: none
 		sourceColumn: ResolveMin
-		lineageTag: 1c0ae11b-76bd-58d1-a07f-279bd9ff9ed0
 
 	column ResponseTargetMin
 		dataType: int64
+		lineageTag: e2d05808-267e-5f79-a770-d2344303d053
 		summarizeBy: none
 		sourceColumn: ResponseTargetMin
-		lineageTag: e2d05808-267e-5f79-a770-d2344303d053
 
 	column ResolveTargetMin
 		dataType: int64
+		lineageTag: d0588b9b-7630-567e-8228-ff8312d9c235
 		summarizeBy: none
 		sourceColumn: ResolveTargetMin
-		lineageTag: d0588b9b-7630-567e-8228-ff8312d9c235
 
 	column ClockType
 		dataType: string
+		lineageTag: 998ead63-42b9-54f4-a5bc-fe2bd461f1dd
 		summarizeBy: none
 		sourceColumn: ClockType
-		lineageTag: 998ead63-42b9-54f4-a5bc-fe2bd461f1dd
 
 	column MetResponse
 		dataType: int64
+		lineageTag: 3e217d6e-1b69-594d-a29b-f30b7d5770e9
 		summarizeBy: none
 		sourceColumn: MetResponse
-		lineageTag: 3e217d6e-1b69-594d-a29b-f30b7d5770e9
 
 	column MetResolve
 		dataType: int64
+		lineageTag: c36ade34-fde3-5c5b-959f-fa99df0d934c
 		summarizeBy: none
 		sourceColumn: MetResolve
-		lineageTag: c36ade34-fde3-5c5b-959f-fa99df0d934c
 
 	column ResolveVsTargetPct
 		dataType: double
 		formatString: 0.0
+		lineageTag: cea30678-c16d-56b9-92ce-694cf99e8a23
 		summarizeBy: none
 		sourceColumn: ResolveVsTargetPct
-		lineageTag: cea30678-c16d-56b9-92ce-694cf99e8a23
 
 	column ReassignmentCount
 		dataType: int64
+		lineageTag: 836c67ef-5176-5b84-a61d-d0b3f90570f8
 		summarizeBy: none
 		sourceColumn: ReassignmentCount
-		lineageTag: 836c67ef-5176-5b84-a61d-d0b3f90570f8
 
 	column ReopenCount
 		dataType: int64
+		lineageTag: 714c4169-49ca-5cd6-a0aa-b9eb5695af92
 		summarizeBy: none
 		sourceColumn: ReopenCount
-		lineageTag: 714c4169-49ca-5cd6-a0aa-b9eb5695af92
 
 	column IsReassigned
 		dataType: int64
+		lineageTag: e3594c4a-3fa8-5edf-abd7-571c4b0cb7d1
 		summarizeBy: none
 		sourceColumn: IsReassigned
-		lineageTag: e3594c4a-3fa8-5edf-abd7-571c4b0cb7d1
 
 	column IsReopened
 		dataType: int64
+		lineageTag: 76d7fc1c-e5f0-5188-ab87-29d6eaf9cc4d
 		summarizeBy: none
 		sourceColumn: IsReopened
-		lineageTag: 76d7fc1c-e5f0-5188-ab87-29d6eaf9cc4d
 
 	column FCREligible
 		dataType: int64
+		lineageTag: d02d800e-6dc6-5948-bf12-3ef992fb4c68
 		summarizeBy: none
 		sourceColumn: FCREligible
-		lineageTag: d02d800e-6dc6-5948-bf12-3ef992fb4c68
 
 	column IsFCR
 		dataType: int64
+		lineageTag: 77f6d5e3-5e50-55d1-838d-28b0decc2972
 		summarizeBy: none
 		sourceColumn: IsFCR
-		lineageTag: 77f6d5e3-5e50-55d1-838d-28b0decc2972
 
 	column IsOnHold
 		dataType: int64
+		lineageTag: 83e880c3-e2ab-5ea4-88d3-d97a1b9f5141
 		summarizeBy: none
 		sourceColumn: IsOnHold
-		lineageTag: 83e880c3-e2ab-5ea4-88d3-d97a1b9f5141
 
 	column BusinessDaysSinceUpdate
 		dataType: int64
+		lineageTag: 0aa52f10-9b03-515c-b5a7-c3b5966fbbaa
 		summarizeBy: none
 		sourceColumn: BusinessDaysSinceUpdate
-		lineageTag: 0aa52f10-9b03-515c-b5a7-c3b5966fbbaa
 
 	column CallerKey
 		dataType: string
+		lineageTag: 6ae80c2b-58c1-5361-85b1-60e60eb04c08
 		summarizeBy: none
 		sourceColumn: CallerKey
-		lineageTag: 6ae80c2b-58c1-5361-85b1-60e60eb04c08
 
 	column OpenedBusinessDayIndex
 		dataType: int64
+		lineageTag: 285fbcfa-1f9e-5362-b361-67797c1725a5
 		summarizeBy: none
 		sourceColumn: OpenedBusinessDayIndex
-		lineageTag: 285fbcfa-1f9e-5362-b361-67797c1725a5
+
+	partition FactTicket = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(
+				        File.Contents(DataFolder & "\\FactTicket.csv"),
+				        [Delimiter = ",", Columns = null, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				    ),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    #"Changed Type" = Table.TransformColumnTypes(
+				        #"Promoted Headers",
+				        {{"TicketKey", type text},
+				            {"TicketNumber", type text},
+				            {"TicketType", type text},
+				            {"Priority", Int64.Type},
+				            {"State", type text},
+				            {"IsOpen", Int64.Type},
+				            {"IsResolved", Int64.Type},
+				            {"IsCancelled", Int64.Type},
+				            {"ContactType", type text},
+				            {"IsLiveChannel", Int64.Type},
+				            {"Category", type text},
+				            {"Subcategory", type text},
+				            {"CatalogItem", type text},
+				            {"CompanyName", type text},
+				            {"OpenedAtET", type datetime},
+				            {"OpenedDate", type date},
+				            {"EndAtET", type datetime},
+				            {"EndDate", type date},
+				            {"OpenedByKey", type text},
+				            {"AssignedToKey", type text},
+				            {"ResolvedByKey", type text},
+				            {"FirstResponderKey", type text},
+				            {"FirstResponseAtET", type datetime},
+				            {"FirstResponseSource", type text},
+				            {"ResponseMin", type number},
+				            {"ResolveMin", type number},
+				            {"ResponseTargetMin", Int64.Type},
+				            {"ResolveTargetMin", Int64.Type},
+				            {"ClockType", type text},
+				            {"MetResponse", Int64.Type},
+				            {"MetResolve", Int64.Type},
+				            {"ResolveVsTargetPct", type number},
+				            {"ReassignmentCount", Int64.Type},
+				            {"ReopenCount", Int64.Type},
+				            {"IsReassigned", Int64.Type},
+				            {"IsReopened", Int64.Type},
+				            {"FCREligible", Int64.Type},
+				            {"IsFCR", Int64.Type},
+				            {"IsOnHold", Int64.Type},
+				            {"BusinessDaysSinceUpdate", Int64.Type},
+				            {"CallerKey", type text},
+				            {"OpenedBusinessDayIndex", Int64.Type}},
+				        "en-US"
+				    )
+				in
+				    #"Changed Type"
 
