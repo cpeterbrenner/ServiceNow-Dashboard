@@ -19,7 +19,7 @@ Design, metrics, and build phases: **[docs/BRIEF.md](docs/BRIEF.md)**.
 
 ## Status
 
-Phase 2 complete: ServiceNow REST client, credential storage, access probe, and logging are in `src/SnMetrics`. Extract, transform, and Power BI arrive in later phases.
+Phase 3 complete: `scripts/Invoke-SnExtract.ps1` extracts incident / sc_req_item and related rows into `data/raw`, merges by `sys_id`, applies retention, and advances `data/state/watermarks.json` only after successful writes. Transform and Power BI arrive in later phases.
 
 ## Prerequisites
 
@@ -37,6 +37,7 @@ Get-SnConfig
 # On Windows, after setting InstanceUrl in config/settings.json:
 #   ./scripts/Set-SnCredential.ps1
 #   Test-SnAccess   # writes data/state/access.json
+#   ./scripts/Invoke-SnExtract.ps1 -Mode Auto
 Invoke-Pester ./tests
 ```
 
