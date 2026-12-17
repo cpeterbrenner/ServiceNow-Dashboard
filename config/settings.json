@@ -1,0 +1,23 @@
+{
+  "InstanceUrl": "https://<instance>.service-now.com",
+  "ServiceOfferingName": "AAES North American IT Workspace",
+  "CompanyExcludePrefix": "BSI",
+  "HistoryMonths": 12,
+  "PageSize": 1000,
+  "IncrementalOverlapMinutes": 1440,
+  "MaxRetries": 5,
+  "RequestTimeoutSec": 120,
+  "CredentialTarget": "ServiceNow-HelpDeskMetrics",
+  "DataRoot": "./data",
+  "FcrWindowBusinessMinutes": 30,
+  "AgedBacklogBusinessDays": 10,
+  "OnHoldStaleBusinessDays": 5,
+  "BusinessDayStart": "08:00",
+  "BusinessDayEnd": "17:00",
+  "TimeZoneId": "Eastern Standard Time",
+  "FirstResponseSourceOrder": [
+    "comment",
+    "state_change",
+    "resolution"
+  ]
+}
