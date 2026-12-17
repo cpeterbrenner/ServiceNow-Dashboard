@@ -62,7 +62,7 @@ Describe 'Get-SnConfig' {
         try {
             $rows = @(Import-Csv -LiteralPath (Join-Path $temp 'score_config.csv'))
             $rows[0].Weight = '15'
-            $rows | Export-Csv -LiteralPath (Join-Path $temp 'score_config.csv') -NoTypeInformation -Encoding utf8
+            $rows | Export-Csv -LiteralPath (Join-Path $temp 'score_config.csv') -Encoding utf8
 
             { Get-SnConfig -ConfigRoot $temp } | Should -Throw -ExpectedMessage '*score_config.csv*sum to 100*'
         }
@@ -76,7 +76,7 @@ Describe 'Get-SnConfig' {
         try {
             $rows = @(Import-Csv -LiteralPath (Join-Path $temp 'targets.csv') |
                 Where-Object { -not ($_.TicketType -eq 'Incident' -and $_.Priority -eq '3') })
-            $rows | Export-Csv -LiteralPath (Join-Path $temp 'targets.csv') -NoTypeInformation -Encoding utf8
+            $rows | Export-Csv -LiteralPath (Join-Path $temp 'targets.csv') -Encoding utf8
 
             { Get-SnConfig -ConfigRoot $temp } | Should -Throw -ExpectedMessage '*targets.csv*Incident*Priority=3*'
         }
