@@ -155,7 +155,7 @@ function Invoke-SnExtract {
                 $loginParams['SkipPrompt'] = $true
             }
             $chromeLogin = Request-SnChromeLogin @loginParams
-            $profileDir = [string]$chromeLogin.ProfileDirectory
+            $profileDir = Get-SnChromeLoginProfileDirectory -Login $chromeLogin
         }
 
         $excludeParams = @{

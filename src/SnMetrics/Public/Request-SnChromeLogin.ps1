@@ -88,7 +88,10 @@ function Request-SnChromeLogin {
         }
     }
 
-    & $StartProcessCommand $chromeExe $chromeArgs
+    # Discard pipeline output so callers receive only the ChromeLogin object
+    # (Read-Host returns the typed line; under Set-StrictMode that would otherwise
+    # make $login.ProfileDirectory fail with "property cannot be found").
+    $null = & $StartProcessCommand $chromeExe $chromeArgs
 
     if (-not $SkipPrompt) {
         if ($null -eq $ReadHostCommand) {
@@ -97,7 +100,7 @@ function Request-SnChromeLogin {
                 Read-Host $Prompt
             }
         }
-        & $ReadHostCommand 'Once the ServiceNow portal has loaded and you are signed in, press Enter to start the export'
+        $null = & $ReadHostCommand 'Once the ServiceNow portal has loaded and you are signed in, press Enter to start the export'
     }
 
     return [pscustomobject]@{
