@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Power BI Desktop TMDL open failure (`Property 'description' is unknown` on relationships): replace `///` documentation comments in `relationships.tmdl` with `#` comments so they are not serialized as relationship `Description` (unsupported on SingleColumnRelationship in Desktop 2.160.x).
 - Power BI Desktop TMDL open failure (`Unsupported property - dataView`): remove `dataView: full` from `DimDate.tmdl`. Date-table marking remains via table `dataCategory: Time` and the `Date` column `dataCategory: Date` / `isKey` (accepted by Desktop 2.160.x).
 - Power BI Desktop TMDL open failure (`Unexpected line type: ReferenceObject` on `ref table`): unindent `ref table` lines in `model.tmdl` so they sit at column 0 under `model` (Desktop does not accept tab-indented refs).
 
