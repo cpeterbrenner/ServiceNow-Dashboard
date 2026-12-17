@@ -67,15 +67,18 @@ CALCULATE (
 
 ### Data As Of
 
-EndedAtUtc of the latest successful RunLog row.
+EndedAtUtc of the latest successful RunLog row, returned as text via `FORMAT` (avoids invalid TMDL/datetime `formatString` on the measure).
 
 - Display folder: `Volume`
-- Format: `yyyy-MM-dd HH:mm`
+- Format: embedded in DAX as `yyyy-MM-dd HH:mm`
 
 ```dax
-CALCULATE (
-    MAX ( RunLog[EndedAtUtc] ),
-    RunLog[Status] = "Success"
+FORMAT (
+    CALCULATE (
+        MAX ( RunLog[EndedAtUtc] ),
+        RunLog[Status] = "Success"
+    ),
+    "yyyy-MM-dd HH:mm"
 )
 ```
 

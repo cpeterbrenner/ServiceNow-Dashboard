@@ -808,14 +808,15 @@ table _Measures
 		lineageTag: 777b7238-c6e8-43df-a101-94e7b08f98e9
 
 	measure 'Data As Of' =
-			CALCULATE (
-			    MAX ( RunLog[EndedAtUtc] ),
-			    RunLog[Status] = "Success"
+			FORMAT (
+			    CALCULATE (
+			        MAX ( RunLog[EndedAtUtc] ),
+			        RunLog[Status] = "Success"
+			    ),
+			    "yyyy-MM-dd HH:mm"
 			)
-			formatString: "yyyy-MM-dd HH:mm"
 			displayFolder: Volume
 			lineageTag: d8196027-baba-5d47-9682-2da051fa1238
-		lineageTag: e0f92e72-77bc-43df-8e09-9868fdfba808
 
 	measure 'Missing First Response Source' =
 			CALCULATE (
