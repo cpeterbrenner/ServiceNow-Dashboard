@@ -17,6 +17,11 @@ Describe 'New-SnBsiExclusionClause' {
         $clause = New-SnBsiExclusionClause -CompanySysIds @('aaa', 'bbb')
         $clause | Should -Be '^companyNOT INaaa,bbb^ORcompanyISEMPTY'
     }
+
+    It 'builds compact name-prefix LIKE clause for list.do' {
+        $clause = New-SnBsiExclusionClause -CompanyExcludePrefix 'BSI'
+        $clause | Should -Be '^company.nameNOT LIKEBSI%^ORcompanyISEMPTY'
+    }
 }
 
 Describe 'Resolve-SnExtractMode' {
