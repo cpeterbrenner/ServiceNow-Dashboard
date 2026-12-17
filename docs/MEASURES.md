@@ -73,14 +73,10 @@ EndedAtUtc of the latest successful RunLog row, returned as text via `FORMAT` (a
 - Format: embedded in DAX as `yyyy-MM-dd HH:mm`
 
 ```dax
-FORMAT (
-    CALCULATE (
-        MAX ( RunLog[EndedAtUtc] ),
-        RunLog[Status] = "Success"
-    ),
-    "yyyy-MM-dd HH:mm"
-)
+FORMAT ( CALCULATE ( MAX ( RunLog[EndedAtUtc] ), RunLog[Status] = "Success" ), "yyyy-MM-dd HH:mm" )
 ```
+
+Keep this measure on one TMDL line: a multi-line DAX body containing `"yyyy-MM-dd HH:mm"` confuses the TMDL parser (colon), so `displayFolder` gets treated as DAX.
 
 ## Speed
 
