@@ -6,13 +6,17 @@ function Export-SnCsv {
 
     .DESCRIPTION
         Creates the parent directory when needed. Empty input writes an empty file
-        (Import-SnCsv treats that as zero rows).
+        unless -ColumnNames is supplied, in which case a header-only CSV is written
+        (so Power BI typed queries can load zero-row curated tables).
 
     .PARAMETER InputObject
         Rows to export.
 
     .PARAMETER Path
         Destination CSV path.
+
+    .PARAMETER ColumnNames
+        Optional header columns used when InputObject is empty.
 
     .EXAMPLE
         Export-SnCsv -InputObject $rows -Path ./data/raw/incident.csv
@@ -26,7 +30,11 @@ function Export-SnCsv {
 
         [Parameter(Mandatory)]
         [ValidateNotNullOrEmpty()]
-        [string]$Path
+        [string]$Path,
+
+        [Parameter()]
+        [AllowEmptyCollection()]
+        [string[]]$ColumnNames = @()
     )
 
     $dir = Split-Path -Parent $Path
@@ -34,10 +42,19 @@ function Export-SnCsv {
         New-Item -ItemType Directory -Path $dir -Force | Out-Null
     }
 
+    $utf8NoBom = [System.Text.UTF8Encoding]::new($false)
     $rows = @($InputObject | Where-Object { $null -ne $_ })
     if ($rows.Count -eq 0) {
-        $utf8NoBom = [System.Text.UTF8Encoding]::new($false)
-        [System.IO.File]::WriteAllText($Path, '', $utf8NoBom)
+        $names = @($ColumnNames | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+        if ($names.Count -gt 0) {
+            $header = ($names | ForEach-Object {
+                    '"' + ([string]$_).Replace('"', '""') + '"'
+                }) -join ','
+            [System.IO.File]::WriteAllText($Path, $header + [Environment]::NewLine, $utf8NoBom)
+        }
+        else {
+            [System.IO.File]::WriteAllText($Path, '', $utf8NoBom)
+        }
         return
     }
 

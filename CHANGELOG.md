@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Empty curated exports no longer break Power BI: `Export-SnCsv -ColumnNames` writes a header-only CSV when there are zero rows; `Invoke-SnTransform` passes FactTicket/dim column names; FactTicket M query returns a typed empty table when the CSV is 0 bytes.
 - Power BI `DataFolder` / `ConfigFolder` defaults now point at Peter's local clone (`...\ServiceNow Dashboard\ServiceNow-Dashboard\data\curated` and `...\config`) so Desktop can find curated CSVs and config after open.
 - Power BI Desktop TMDL open failure on relationships: remove comments from `relationships.tmdl`. `///` serializes as unsupported relationship `Description`; `#` is rejected as `Unexpected line type: Other` in Desktop 2.160.x.
 - Power BI Desktop TMDL open failure (`Unsupported property - dataView`): remove `dataView: full` from `DimDate.tmdl`. Date-table marking remains via table `dataCategory: Time` and the `Date` column `dataCategory: Date` / `isKey` (accepted by Desktop 2.160.x).
