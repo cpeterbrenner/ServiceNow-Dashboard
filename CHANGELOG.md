@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `Score Productivity`: drop `VAR`/`RETURN` inside `FILTER`; precompute `EligibleAgents` then `PERCENTILEX.INC` (Desktop flagged the measure; Composite Score cascaded).
 - Windowed agent measures: materialize `[Score Window Start]` / `[Latest Data Date]` into VARs before `CALCULATE` boolean filters (Desktop PLACEHOLDER-in-table-filter error on `Agent Resolved (Window)` and dependents).
 - Score measures: drop unused `VAR Weight` (Desktop reported “syntax for 'Weight' is incorrect”); nest `OR` in `Score Productivity` (DAX `OR` accepts only 2 args). Sync `docs/MEASURES.md`.
 - Power BI Desktop “Something's wrong with one or more fields…” on scaffolded PBIR visuals: re-indent `_Measures` properties to TMDL depth 2 (over-indented `formatString`/`displayFolder` were parsed as DAX); quote formatStrings containing `#`/`%`; `[Data As Of]` single-line `FORMAT(...)`; Reconciliation `SourceTable`; unique `lineageTag`s; chart `active` cleanup.

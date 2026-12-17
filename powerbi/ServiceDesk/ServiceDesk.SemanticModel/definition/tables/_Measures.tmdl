@@ -618,22 +618,18 @@ table _Measures
 			VAR SampleResolved = [Agent Resolved (Window)]
 			VAR SampleDays = [Active Business Days]
 			VAR AgentProd = [Resolved per Active Day]
+			VAR EligibleAgents =
+			    FILTER (
+			        ALLSELECTED ( DimAgent ),
+			        AND (
+			            CALCULATE ( [Agent Resolved (Window)] ) >= MinSample,
+			            CALCULATE ( [Active Business Days] ) >= MinSample
+			        )
+			    )
 			VAR TeamP75 =
 			    CALCULATE (
 			        PERCENTILEX.INC (
-			            FILTER (
-			                ALLSELECTED ( DimAgent ),
-			                VAR R =
-			                    CALCULATE (
-			                        [Agent Resolved (Window)]
-			                    )
-			                VAR D =
-			                    CALCULATE (
-			                        [Active Business Days]
-			                    )
-			                RETURN
-			                    AND ( R >= MinSample, D >= MinSample )
-			            ),
+			            EligibleAgents,
 			            CALCULATE ( [Resolved per Active Day] ),
 			            0.75
 			        )
