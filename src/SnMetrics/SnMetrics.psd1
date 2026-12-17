@@ -52,6 +52,7 @@
         'New-SnValidationSample'
         'Invoke-SnTransform'
         'Get-SnAggregateCount'
+        'Get-SnListDoCount'
         'Get-SnReconciliationMonths'
         'New-SnReconciliationQuery'
         'Measure-SnCountDifference'

@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Reconciliation (`Test-Reconciliation.ps1` / `Invoke-SnReconciliation`) uses Chrome list.do CSV counts when `AuthMode=Browser` (same login pattern as extract); Aggregate API remains for `AuthMode=Basic`. Display-state filters for list.do resolved queries; new `Get-SnListDoCount`.
 - `ServiceOfferingName` updated to **AAES North America User IT Workplace** (confirmed ServiceNow value).
 
 ### Fixed

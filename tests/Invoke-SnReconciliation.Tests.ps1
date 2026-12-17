@@ -125,4 +125,57 @@ Describe 'Invoke-SnReconciliation' {
                 -Credential $script:TestCredential -DataRoot $script:TempRoot } |
             Should -Throw -ExpectedMessage '*FactTicket.csv*'
     }
+
+    It 'uses ListDo counts when AuthMode=Browser without Credential' {
+        $fact = @(
+            [pscustomobject]@{
+                TicketKey = 'i1'; TicketType = 'Incident'; Priority = '2'; IsResolved = '1'
+                ResolveMin = '30'; CompanyName = 'Acme'; OpenedDate = '2026-06-15'
+                EndDate = '2026-06-20'; ResolvedByKey = 'agent1'
+            }
+        )
+        Export-SnCsv -InputObject $fact -Path (Join-Path $script:TempRoot 'curated' 'FactTicket.csv')
+        Export-SnCsv -InputObject @(
+            [pscustomobject]@{ AgentKey = 'agent1'; AgentName = 'A One' }
+        ) -Path (Join-Path $script:TempRoot 'curated' 'DimAgent.csv')
+
+        $browserSettings = [pscustomobject]@{
+            InstanceUrl            = 'https://example.service-now.com'
+            ServiceOfferingName    = 'AAES North America User IT Workplace'
+            CompanyExcludePrefix   = 'BSI'
+            AuthMode               = 'Browser'
+            CsvDownloadTimeoutSec  = 30
+            RequestTimeoutSec      = 30
+            MaxRetries             = 2
+            CredentialTarget       = 'unused'
+            DataRoot               = './data'
+        }
+
+        Mock Request-SnChromeLogin -ModuleName SnMetrics -MockWith {
+            [pscustomobject]@{ ProfileDirectory = 'C:\fake\profile'; PortalUrl = 'https://example/sp' }
+        }
+        Mock Get-SnChromeLoginProfileDirectory -ModuleName SnMetrics -MockWith { 'C:\fake\profile' }
+        Mock Get-SnExcludedCompanies -ModuleName SnMetrics -MockWith {
+            [pscustomobject]@{ Companies = @(); Clause = '^company.nameNOT LIKEBSI%^ORcompanyISEMPTY'; Path = 'x' }
+        }
+        Mock Get-SnListDoCount -ModuleName SnMetrics -MockWith {
+            param($Table, $Query)
+            if ($Query -match '2026-06-01' -and $Query -match '2026-07-01' -and $Table -eq 'incident') {
+                return 1
+            }
+            return 0
+        }
+        Mock Get-SnAggregateCount -ModuleName SnMetrics -MockWith {
+            throw 'Aggregate should not be called on ListDo path'
+        }
+
+        $asOf = [datetime]::SpecifyKind([datetime]'2026-12-16 12:00:00', 'Utc')
+        $summary = Invoke-SnReconciliation -Settings $browserSettings `
+            -DataRoot $script:TempRoot -MonthCount 1 -AsOfUtc $asOf -SkipChromeLoginPrompt
+
+        $summary.Transport | Should -Be 'ListDo'
+        $summary.HasFailures | Should -BeFalse
+        Should -Invoke Get-SnListDoCount -ModuleName SnMetrics -Times 4
+        Should -Invoke Get-SnAggregateCount -ModuleName SnMetrics -Times 0
+    }
 }

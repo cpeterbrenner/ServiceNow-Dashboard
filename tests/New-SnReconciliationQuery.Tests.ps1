@@ -46,6 +46,22 @@ Describe 'New-SnReconciliationQuery' {
         $q | Should -Match 'closed_at<'
     }
 
+    It 'builds Display-style resolved queries for list.do' {
+        $inc = New-SnReconciliationQuery -Table incident -Metric Resolved `
+            -ServiceOfferingName $script:Offering `
+            -MonthStartDate '2026-06-01' -MonthEndExclusiveDate '2026-07-01' `
+            -StateStyle Display
+        $inc | Should -Match 'stateINClosed,Resolved'
+
+        $req = New-SnReconciliationQuery -Table sc_req_item -Metric Resolved `
+            -ServiceOfferingName $script:Offering `
+            -MonthStartDate '2026-06-01' -MonthEndExclusiveDate '2026-07-01' `
+            -StateStyle Display
+        $req | Should -Match 'state=Closed Complete'
+        $req | Should -Match '\^NQ'
+        $req | Should -Match 'state=Fulfilled'
+    }
+
     It 'omits BSI clause when empty' {
         $q = New-SnReconciliationQuery -Table incident -Metric Opened `
             -ServiceOfferingName $script:Offering `
