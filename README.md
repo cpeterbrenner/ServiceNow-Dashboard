@@ -1,6 +1,6 @@
 # ServiceNow help desk metrics
 
-PowerShell extract from ServiceNow → curated CSV → Power BI report for the AAES North American IT help desk (service offering **AAES North American IT Workspace**).
+PowerShell extract from ServiceNow → curated CSV → Power BI report for the AAES North American IT help desk (service offering **AAES - North America - User IT Workplace**).
 
 Design, metrics, and build phases: **[docs/BRIEF.md](docs/BRIEF.md)**.
 

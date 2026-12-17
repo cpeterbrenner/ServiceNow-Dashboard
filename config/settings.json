@@ -1,6 +1,6 @@
 {
   "InstanceUrl": "https://<instance>.service-now.com",
-  "ServiceOfferingName": "AAES North American IT Workspace",
+  "ServiceOfferingName": "AAES - North America - User IT Workplace",
   "CompanyExcludePrefix": "BSI",
   "HistoryMonths": 12,
   "PageSize": 1000,

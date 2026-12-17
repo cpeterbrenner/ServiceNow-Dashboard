@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `ServiceOfferingName` updated to **AAES - North America - User IT Workplace** (confirmed ServiceNow value).
+
 ### Fixed
 
 - Browser/list.do extract returned 0 tickets because the BSI `companyNOT IN` clause (~4k chars, 126 companies) blew the export URL past ~5k characters. ListDo now uses compact `company.nameNOT LIKEBSI%^ORcompanyISEMPTY`; Rest/Table API still uses sys_id `NOT IN`. Warn when a list.do URL exceeds 2000 characters.
