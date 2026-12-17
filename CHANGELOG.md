@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- `ServiceOfferingName` updated to **AAES - North America - User IT Workplace** (confirmed ServiceNow value).
+- `ServiceOfferingName` updated to **AAES North America User IT Workplace** (confirmed ServiceNow value).
 
 ### Fixed
 
