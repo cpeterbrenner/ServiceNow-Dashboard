@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Power BI report pages scaffolded in PBIR (`ServiceDesk.Report/definition/pages/`): Executive summary, Operations queue, Agent leaderboard, Agent detail, Trends and demand, Data health (hidden). Shared period / ticket type / priority slicers and Data As Of stamp. `Reconciliation` table + data-health measures. Generator: `scripts/scaffold-report-pages.mjs`.
+
 ### Changed
 
 - Reconciliation (`Test-Reconciliation.ps1` / `Invoke-SnReconciliation`) uses Chrome list.do CSV counts when `AuthMode=Browser` (same login pattern as extract); Aggregate API remains for `AuthMode=Basic`. Resolved queries use numeric state codes (`stateIN6,7` / `state=3`); BSI exclusion for ListDo counts is applied client-side after CSV download.
@@ -14,6 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `Score Productivity`: drop `VAR`/`RETURN` inside `FILTER`; precompute `EligibleAgents` then `PERCENTILEX.INC` (Desktop flagged the measure; Composite Score cascaded).
+- Windowed agent measures: materialize `[Score Window Start]` / `[Latest Data Date]` into VARs before `CALCULATE` boolean filters (Desktop PLACEHOLDER-in-table-filter error on `Agent Resolved (Window)` and dependents).
+- Score measures: drop unused `VAR Weight` (Desktop reported “syntax for 'Weight' is incorrect”); nest `OR` in `Score Productivity` (DAX `OR` accepts only 2 args). Sync `docs/MEASURES.md`.
+- Power BI Desktop “Something's wrong with one or more fields…” on scaffolded PBIR visuals: re-indent `_Measures` properties to TMDL depth 2 (over-indented `formatString`/`displayFolder` were parsed as DAX); quote formatStrings containing `#`/`%`; `[Data As Of]` single-line `FORMAT(...)`; Reconciliation `SourceTable`; unique `lineageTag`s; chart `active` cleanup.
 - Browser reconciliation: Opened API counts were ~25–32% high because list.do `company.nameNOT LIKEBSI%` did not exclude BSI companies (exactly the Fact gap). `Get-SnListDoCount` now exports `company.name` and drops prefix matches locally. Resolved API counts were 0 because display-label filters (`stateINClosed,Resolved`) return empty list.do CSVs; queries now use choice values.
 - Browser reconciliation residual gaps: month bounds now use UTC instants of Eastern midnights (Fact `OpenedDate`/`EndDate` are Eastern); Resolved queries also apply the extract `HistoryMonths` `opened_at` floor so old openings resolved in-window are not counted.
 - Transform no longer skips all list.do tickets for priority: `ConvertTo-SnPriority` accepts labels like `4 - Low` / `3 - Medium`. `Get-TicketStatusFlags` also accepts list.do state labels (`Closed`, `Closed Complete`, `Waiting for response`, etc.).

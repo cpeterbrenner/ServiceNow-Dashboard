@@ -1,0 +1,152 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
+  "name": "b15cf99a0bd8f2caed79",
+  "position": {
+    "x": 16,
+    "y": 232,
+    "z": 6000,
+    "width": 616,
+    "height": 472,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RunLog"
+                    }
+                  },
+                  "Property": "StartedAtUtc"
+                }
+              },
+              "queryRef": "RunLog.StartedAtUtc",
+              "nativeQueryRef": "StartedAtUtc"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RunLog"
+                    }
+                  },
+                  "Property": "EndedAtUtc"
+                }
+              },
+              "queryRef": "RunLog.EndedAtUtc",
+              "nativeQueryRef": "EndedAtUtc"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RunLog"
+                    }
+                  },
+                  "Property": "Mode"
+                }
+              },
+              "queryRef": "RunLog.Mode",
+              "nativeQueryRef": "Mode"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RunLog"
+                    }
+                  },
+                  "Property": "RowsByTable"
+                }
+              },
+              "queryRef": "RunLog.RowsByTable",
+              "nativeQueryRef": "RowsByTable"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RunLog"
+                    }
+                  },
+                  "Property": "Status"
+                }
+              },
+              "queryRef": "RunLog.Status",
+              "nativeQueryRef": "Status"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RunLog"
+                    }
+                  },
+                  "Property": "WatermarkUtc"
+                }
+              },
+              "queryRef": "RunLog.WatermarkUtc",
+              "nativeQueryRef": "WatermarkUtc"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "columnHeaders": [
+        {
+          "properties": {
+            "columnAdjustment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'growToFit'"
+                }
+              }
+            },
+            "autoSizeColumnWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Run history'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "3fb24516750d96d28cf6",
+  "displayName": "Trends and demand",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280
+}

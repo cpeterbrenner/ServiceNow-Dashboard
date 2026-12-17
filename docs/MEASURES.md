@@ -67,17 +67,16 @@ CALCULATE (
 
 ### Data As Of
 
-EndedAtUtc of the latest successful RunLog row.
+EndedAtUtc of the latest successful RunLog row, returned as text via `FORMAT` (avoids invalid TMDL/datetime `formatString` on the measure).
 
 - Display folder: `Volume`
-- Format: `yyyy-MM-dd HH:mm`
+- Format: embedded in DAX as `yyyy-MM-dd HH:mm`
 
 ```dax
-CALCULATE (
-    MAX ( RunLog[EndedAtUtc] ),
-    RunLog[Status] = "Success"
-)
+FORMAT ( CALCULATE ( MAX ( RunLog[EndedAtUtc] ), RunLog[Status] = "Success" ), "yyyy-MM-dd HH:mm" )
 ```
+
+Keep this measure on one TMDL line: a multi-line DAX body containing `"yyyy-MM-dd HH:mm"` confuses the TMDL parser (colon), so `displayFolder` gets treated as DAX.
 
 ## Speed
 
@@ -429,11 +428,14 @@ Non-absent DimAgentDay rows in the score window.
 - Format: `#,##0`
 
 ```dax
+VAR WindowStart = [Score Window Start]
+VAR WindowEnd = [Latest Data Date]
+RETURN
 CALCULATE (
     COUNTROWS ( DimAgentDay ),
     DimAgentDay[IsAbsent] = 0,
-    DimDate[Date] >= [Score Window Start],
-    DimDate[Date] <= [Latest Data Date]
+    DimDate[Date] >= WindowStart,
+    DimDate[Date] <= WindowEnd
 )
 ```
 
@@ -445,11 +447,14 @@ Agent resolved tickets per active business day in the score window.
 - Format: `0.00`
 
 ```dax
+VAR WindowStart = [Score Window Start]
+VAR WindowEnd = [Latest Data Date]
+RETURN
 DIVIDE (
     CALCULATE (
         [Agent Resolved],
-        DimDate[Date] >= [Score Window Start],
-        DimDate[Date] <= [Latest Data Date]
+        DimDate[Date] >= WindowStart,
+        DimDate[Date] <= WindowEnd
     ),
     [Active Business Days]
 )
@@ -477,13 +482,16 @@ Median ResolveVsTargetPct (percent of priority target) for the agent in the wind
 - Format: `0.0`
 
 ```dax
+VAR WindowStart = [Score Window Start]
+VAR WindowEnd = [Latest Data Date]
+RETURN
 CALCULATE (
     MEDIAN ( FactTicket[ResolveVsTargetPct] ),
     FactTicket[IsResolved] = 1,
     USERELATIONSHIP ( FactTicket[EndDate], DimDate[Date] ),
     TREATAS ( VALUES ( DimAgent[AgentKey] ), FactTicket[ResolvedByKey] ),
-    DimDate[Date] >= [Score Window Start],
-    DimDate[Date] <= [Latest Data Date]
+    DimDate[Date] >= WindowStart,
+    DimDate[Date] <= WindowEnd
 )
 ```
 
@@ -495,13 +503,16 @@ FCR-eligible incidents for the agent opener in the score window.
 - Format: `#,##0`
 
 ```dax
+VAR WindowStart = [Score Window Start]
+VAR WindowEnd = [Latest Data Date]
+RETURN
 CALCULATE (
     COUNTROWS ( FactTicket ),
     FactTicket[FCREligible] = 1,
     USERELATIONSHIP ( FactTicket[EndDate], DimDate[Date] ),
     TREATAS ( VALUES ( DimAgent[AgentKey] ), FactTicket[OpenedByKey] ),
-    DimDate[Date] >= [Score Window Start],
-    DimDate[Date] <= [Latest Data Date]
+    DimDate[Date] >= WindowStart,
+    DimDate[Date] <= WindowEnd
 )
 ```
 
@@ -513,12 +524,15 @@ Tickets with a known MetResponse for the agent first responder in the window.
 - Format: `#,##0`
 
 ```dax
+VAR WindowStart = [Score Window Start]
+VAR WindowEnd = [Latest Data Date]
+RETURN
 CALCULATE (
     COUNTROWS ( FactTicket ),
     NOT ISBLANK ( FactTicket[MetResponse] ),
     TREATAS ( VALUES ( DimAgent[AgentKey] ), FactTicket[FirstResponderKey] ),
-    DimDate[Date] >= [Score Window Start],
-    DimDate[Date] <= [Latest Data Date]
+    DimDate[Date] >= WindowStart,
+    DimDate[Date] <= WindowEnd
 )
 ```
 
@@ -530,10 +544,13 @@ Agent resolution compliance restricted to the score window.
 - Format: `0.0%`
 
 ```dax
+VAR WindowStart = [Score Window Start]
+VAR WindowEnd = [Latest Data Date]
+RETURN
 CALCULATE (
     [Agent Resolve Target Met %],
-    DimDate[Date] >= [Score Window Start],
-    DimDate[Date] <= [Latest Data Date]
+    DimDate[Date] >= WindowStart,
+    DimDate[Date] <= WindowEnd
 )
 ```
 
@@ -545,10 +562,13 @@ Agent FCR restricted to the score window.
 - Format: `0.0%`
 
 ```dax
+VAR WindowStart = [Score Window Start]
+VAR WindowEnd = [Latest Data Date]
+RETURN
 CALCULATE (
     [Agent FCR %],
-    DimDate[Date] >= [Score Window Start],
-    DimDate[Date] <= [Latest Data Date]
+    DimDate[Date] >= WindowStart,
+    DimDate[Date] <= WindowEnd
 )
 ```
 
@@ -560,10 +580,13 @@ Agent response compliance restricted to the score window.
 - Format: `0.0%`
 
 ```dax
+VAR WindowStart = [Score Window Start]
+VAR WindowEnd = [Latest Data Date]
+RETURN
 CALCULATE (
     [Agent Response Target Met %],
-    DimDate[Date] >= [Score Window Start],
-    DimDate[Date] <= [Latest Data Date]
+    DimDate[Date] >= WindowStart,
+    DimDate[Date] <= WindowEnd
 )
 ```
 
@@ -575,10 +598,13 @@ Agent reopen rate restricted to the score window.
 - Format: `0.0%`
 
 ```dax
+VAR WindowStart = [Score Window Start]
+VAR WindowEnd = [Latest Data Date]
+RETURN
 CALCULATE (
     [Agent Reopen Rate %],
-    DimDate[Date] >= [Score Window Start],
-    DimDate[Date] <= [Latest Data Date]
+    DimDate[Date] >= WindowStart,
+    DimDate[Date] <= WindowEnd
 )
 ```
 
@@ -590,10 +616,13 @@ Agent reassignment rate restricted to the score window.
 - Format: `0.0%`
 
 ```dax
+VAR WindowStart = [Score Window Start]
+VAR WindowEnd = [Latest Data Date]
+RETURN
 CALCULATE (
     [Agent Reassignment Rate %],
-    DimDate[Date] >= [Score Window Start],
-    DimDate[Date] <= [Latest Data Date]
+    DimDate[Date] >= WindowStart,
+    DimDate[Date] <= WindowEnd
 )
 ```
 
@@ -605,10 +634,13 @@ Agent resolved count restricted to the score window.
 - Format: `#,##0`
 
 ```dax
+VAR WindowStart = [Score Window Start]
+VAR WindowEnd = [Latest Data Date]
+RETURN
 CALCULATE (
     [Agent Resolved],
-    DimDate[Date] >= [Score Window Start],
-    DimDate[Date] <= [Latest Data Date]
+    DimDate[Date] >= WindowStart,
+    DimDate[Date] <= WindowEnd
 )
 ```
 
@@ -663,8 +695,6 @@ First calendar day of the rolling score window.
 
 ```dax
 VAR ComponentName = "Resolution target compliance"
-VAR Weight =
-    LOOKUPVALUE ( ConfigScore[Weight], ConfigScore[Component], ComponentName )
 VAR FloorVal =
     LOOKUPVALUE ( ConfigScore[FloorOrCeiling], ConfigScore[Component], ComponentName )
 VAR TargetVal =
@@ -694,8 +724,6 @@ RETURN
 
 ```dax
 VAR ComponentName = "First Contact Resolution"
-VAR Weight =
-    LOOKUPVALUE ( ConfigScore[Weight], ConfigScore[Component], ComponentName )
 VAR FloorVal =
     LOOKUPVALUE ( ConfigScore[FloorOrCeiling], ConfigScore[Component], ComponentName )
 VAR TargetVal =
@@ -725,8 +753,6 @@ RETURN
 
 ```dax
 VAR ComponentName = "First response target compliance"
-VAR Weight =
-    LOOKUPVALUE ( ConfigScore[Weight], ConfigScore[Component], ComponentName )
 VAR FloorVal =
     LOOKUPVALUE ( ConfigScore[FloorOrCeiling], ConfigScore[Component], ComponentName )
 VAR TargetVal =
@@ -756,8 +782,6 @@ RETURN
 
 ```dax
 VAR ComponentName = "Median time to resolve vs target"
-VAR Weight =
-    LOOKUPVALUE ( ConfigScore[Weight], ConfigScore[Component], ComponentName )
 VAR CeilingVal =
     LOOKUPVALUE ( ConfigScore[FloorOrCeiling], ConfigScore[Component], ComponentName )
 VAR TargetVal =
@@ -787,8 +811,6 @@ RETURN
 
 ```dax
 VAR ComponentName = "Reopen rate"
-VAR Weight =
-    LOOKUPVALUE ( ConfigScore[Weight], ConfigScore[Component], ComponentName )
 VAR CeilingVal =
     LOOKUPVALUE ( ConfigScore[FloorOrCeiling], ConfigScore[Component], ComponentName )
 VAR TargetVal =
@@ -818,8 +840,6 @@ RETURN
 
 ```dax
 VAR ComponentName = "Aged backlog share"
-VAR Weight =
-    LOOKUPVALUE ( ConfigScore[Weight], ConfigScore[Component], ComponentName )
 VAR CeilingVal =
     LOOKUPVALUE ( ConfigScore[FloorOrCeiling], ConfigScore[Component], ComponentName )
 VAR TargetVal =
@@ -849,8 +869,6 @@ RETURN
 
 ```dax
 VAR ComponentName = "Reassignment rate"
-VAR Weight =
-    LOOKUPVALUE ( ConfigScore[Weight], ConfigScore[Component], ComponentName )
 VAR CeilingVal =
     LOOKUPVALUE ( ConfigScore[FloorOrCeiling], ConfigScore[Component], ComponentName )
 VAR TargetVal =
@@ -885,22 +903,18 @@ VAR MinSample =
 VAR SampleResolved = [Agent Resolved (Window)]
 VAR SampleDays = [Active Business Days]
 VAR AgentProd = [Resolved per Active Day]
+VAR EligibleAgents =
+    FILTER (
+        ALLSELECTED ( DimAgent ),
+        AND (
+            CALCULATE ( [Agent Resolved (Window)] ) >= MinSample,
+            CALCULATE ( [Active Business Days] ) >= MinSample
+        )
+    )
 VAR TeamP75 =
     CALCULATE (
         PERCENTILEX.INC (
-            FILTER (
-                ALLSELECTED ( DimAgent ),
-                VAR R =
-                    CALCULATE (
-                        [Agent Resolved (Window)]
-                    )
-                VAR D =
-                    CALCULATE (
-                        [Active Business Days]
-                    )
-                RETURN
-                    AND ( R >= MinSample, D >= MinSample )
-            ),
+            EligibleAgents,
             CALCULATE ( [Resolved per Active Day] ),
             0.75
         )
@@ -913,7 +927,7 @@ RETURN
         ),
         BLANK (),
         IF (
-            OR ( ISBLANK ( AgentProd ), ISBLANK ( TeamP75 ), TeamP75 <= 0 ),
+            OR ( OR ( ISBLANK ( AgentProd ), ISBLANK ( TeamP75 ) ), TeamP75 <= 0 ),
             BLANK (),
             100 * MIN ( 1, DIVIDE ( AgentProd, TeamP75 ) )
         )

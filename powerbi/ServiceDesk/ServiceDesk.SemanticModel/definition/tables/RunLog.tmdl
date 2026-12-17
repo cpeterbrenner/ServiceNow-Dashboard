@@ -9,14 +9,14 @@ table RunLog
 
 	column StartedAtUtc
 		dataType: dateTime
-		formatString: yyyy-MM-dd HH:mm:ss
+		formatString: "yyyy-MM-dd HH:mm:ss"
 		lineageTag: 1536c8ba-0f73-5c0d-9a8c-e9dfe17ed9ba
 		summarizeBy: none
 		sourceColumn: StartedAtUtc
 
 	column EndedAtUtc
 		dataType: dateTime
-		formatString: yyyy-MM-dd HH:mm:ss
+		formatString: "yyyy-MM-dd HH:mm:ss"
 		lineageTag: b8145534-3105-5684-b8bf-0ba78e151bab
 		summarizeBy: none
 		sourceColumn: EndedAtUtc

@@ -1,0 +1,859 @@
+#!/usr/bin/env node
+/**
+ * Migrates ServiceDesk.Report to PBIR and scaffolds the six BRIEF report pages
+ * with shared chrome + primary visuals (wired to _Measures / model tables).
+ */
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const repoRoot = path.resolve(__dirname, '..');
+const reportDir = path.join(repoRoot, 'powerbi', 'ServiceDesk', 'ServiceDesk.Report');
+const scaffoldSrc = path.join(process.env.TEMP || '/tmp', 'SnPbipScaffold', 'ServiceDesk.Report');
+
+const SCHEMA = {
+  visual:
+    'https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json',
+  page: 'https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json',
+  pages:
+    'https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.1.0/schema.json',
+};
+
+const MEASURES = '_Measures';
+
+function hex(n) {
+  return crypto.randomBytes(n).toString('hex');
+}
+
+function pageId() {
+  return hex(10);
+}
+
+function visualId() {
+  return hex(10);
+}
+
+function writeJson(filePath, obj) {
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  fs.writeFileSync(filePath, `${JSON.stringify(obj, null, 2)}\n`, 'utf8');
+}
+
+function measureProj(name) {
+  return {
+    field: {
+      Measure: {
+        Expression: { SourceRef: { Entity: MEASURES } },
+        Property: name,
+      },
+    },
+    queryRef: `${MEASURES}.${name}`,
+    nativeQueryRef: name,
+  };
+}
+
+function columnProj(entity, property) {
+  return {
+    field: {
+      Column: {
+        Expression: { SourceRef: { Entity: entity } },
+        Property: property,
+      },
+    },
+    queryRef: `${entity}.${property}`,
+    nativeQueryRef: property,
+  };
+}
+
+function cardVisual(name, measureNames, position) {
+  return {
+    $schema: SCHEMA.visual,
+    name,
+    position,
+    visual: {
+      visualType: 'cardVisual',
+      query: {
+        queryState: {
+          Data: {
+            projections: measureNames.map(measureProj),
+          },
+        },
+      },
+      objects: {
+        value: [
+          {
+            properties: {
+              fontSize: { expr: { Literal: { Value: '20D' } } },
+            },
+            selector: { id: 'default' },
+          },
+        ],
+        label: [
+          {
+            properties: {
+              fontSize: { expr: { Literal: { Value: '9D' } } },
+            },
+            selector: { id: 'default' },
+          },
+        ],
+      },
+      visualContainerObjects: {
+        title: [
+          {
+            properties: {
+              show: { expr: { Literal: { Value: 'false' } } },
+            },
+          },
+        ],
+        padding: [
+          {
+            properties: {
+              top: { expr: { Literal: { Value: '4D' } } },
+              bottom: { expr: { Literal: { Value: '4D' } } },
+              left: { expr: { Literal: { Value: '4D' } } },
+              right: { expr: { Literal: { Value: '4D' } } },
+            },
+          },
+        ],
+      },
+    },
+  };
+}
+
+function dropdownSlicer(name, entity, property, header, position) {
+  return {
+    $schema: SCHEMA.visual,
+    name,
+    position,
+    visual: {
+      visualType: 'slicer',
+      query: {
+        queryState: {
+          Values: { projections: [columnProj(entity, property)] },
+        },
+      },
+      objects: {
+        data: [
+          {
+            properties: {
+              mode: { expr: { Literal: { Value: "'Dropdown'" } } },
+            },
+          },
+        ],
+        header: [
+          {
+            properties: {
+              show: { expr: { Literal: { Value: 'true' } } },
+              text: { expr: { Literal: { Value: `'${header}'` } } },
+            },
+          },
+        ],
+      },
+      visualContainerObjects: {
+        padding: [
+          {
+            properties: {
+              top: { expr: { Literal: { Value: '8D' } } },
+              bottom: { expr: { Literal: { Value: '8D' } } },
+              left: { expr: { Literal: { Value: '8D' } } },
+              right: { expr: { Literal: { Value: '8D' } } },
+            },
+          },
+        ],
+      },
+    },
+  };
+}
+
+function betweenDateSlicer(name, position) {
+  return {
+    $schema: SCHEMA.visual,
+    name,
+    position,
+    visual: {
+      visualType: 'slicer',
+      query: {
+        queryState: {
+          Values: { projections: [columnProj('DimDate', 'Date')] },
+        },
+      },
+      objects: {
+        data: [
+          {
+            properties: {
+              mode: { expr: { Literal: { Value: "'Between'" } } },
+            },
+          },
+        ],
+        header: [
+          {
+            properties: {
+              show: { expr: { Literal: { Value: 'true' } } },
+              text: { expr: { Literal: { Value: "'Period'" } } },
+            },
+          },
+        ],
+      },
+      visualContainerObjects: {
+        padding: [
+          {
+            properties: {
+              top: { expr: { Literal: { Value: '8D' } } },
+              bottom: { expr: { Literal: { Value: '8D' } } },
+              left: { expr: { Literal: { Value: '8D' } } },
+              right: { expr: { Literal: { Value: '8D' } } },
+            },
+          },
+        ],
+      },
+    },
+  };
+}
+
+function lineChart(name, categoryEntity, categoryProp, measures, position, title) {
+  return {
+    $schema: SCHEMA.visual,
+    name,
+    position,
+    visual: {
+      visualType: 'lineChart',
+      query: {
+        queryState: {
+          Category: {
+            projections: [columnProj(categoryEntity, categoryProp)],
+          },
+          Y: { projections: measures.map(measureProj) },
+        },
+      },
+      drillFilterOtherVisuals: true,
+      visualContainerObjects: {
+        title: [
+          {
+            properties: {
+              show: { expr: { Literal: { Value: 'true' } } },
+              text: { expr: { Literal: { Value: `'${title}'` } } },
+            },
+          },
+        ],
+      },
+    },
+  };
+}
+
+function clusteredColumn(name, categoryEntity, categoryProp, measures, position, title) {
+  return {
+    $schema: SCHEMA.visual,
+    name,
+    position,
+    visual: {
+      visualType: 'clusteredColumnChart',
+      query: {
+        queryState: {
+          Category: {
+            projections: [columnProj(categoryEntity, categoryProp)],
+          },
+          Y: { projections: measures.map(measureProj) },
+        },
+      },
+      drillFilterOtherVisuals: true,
+      visualContainerObjects: {
+        title: [
+          {
+            properties: {
+              show: { expr: { Literal: { Value: 'true' } } },
+              text: { expr: { Literal: { Value: `'${title}'` } } },
+            },
+          },
+        ],
+      },
+    },
+  };
+}
+
+function stackedArea(name, categoryEntity, categoryProp, seriesEntity, seriesProp, measure, position, title) {
+  return {
+    $schema: SCHEMA.visual,
+    name,
+    position,
+    visual: {
+      visualType: 'stackedAreaChart',
+      query: {
+        queryState: {
+          Category: {
+            projections: [columnProj(categoryEntity, categoryProp)],
+          },
+          Series: {
+            projections: [columnProj(seriesEntity, seriesProp)],
+          },
+          Y: { projections: [measureProj(measure)] },
+        },
+      },
+      drillFilterOtherVisuals: true,
+      visualContainerObjects: {
+        title: [
+          {
+            properties: {
+              show: { expr: { Literal: { Value: 'true' } } },
+              text: { expr: { Literal: { Value: `'${title}'` } } },
+            },
+          },
+        ],
+      },
+    },
+  };
+}
+
+function barChart(name, categoryEntity, categoryProp, measure, position, title) {
+  return {
+    $schema: SCHEMA.visual,
+    name,
+    position,
+    visual: {
+      visualType: 'barChart',
+      query: {
+        queryState: {
+          Category: {
+            projections: [columnProj(categoryEntity, categoryProp)],
+          },
+          Y: { projections: [measureProj(measure)] },
+        },
+        sortDefinition: {
+          sort: [
+            {
+              field: measureProj(measure).field,
+              direction: 'Descending',
+            },
+          ],
+          isDefaultSort: true,
+        },
+      },
+      drillFilterOtherVisuals: true,
+      visualContainerObjects: {
+        title: [
+          {
+            properties: {
+              show: { expr: { Literal: { Value: 'true' } } },
+              text: { expr: { Literal: { Value: `'${title}'` } } },
+            },
+          },
+        ],
+      },
+    },
+  };
+}
+
+function scatterChart(name, position, title) {
+  return {
+    $schema: SCHEMA.visual,
+    name,
+    position,
+    visual: {
+      visualType: 'scatterChart',
+      query: {
+        queryState: {
+          Category: {
+            projections: [columnProj('DimAgent', 'AgentName')],
+          },
+          X: { projections: [measureProj('Agent Median Resolve Min')] },
+          Y: { projections: [measureProj('Agent Reopen Rate %')] },
+          Size: { projections: [measureProj('Agent Resolved (Window)')] },
+        },
+      },
+      visualContainerObjects: {
+        title: [
+          {
+            properties: {
+              show: { expr: { Literal: { Value: 'true' } } },
+              text: { expr: { Literal: { Value: `'${title}'` } } },
+            },
+          },
+        ],
+      },
+    },
+  };
+}
+
+function tableEx(name, projections, position, title) {
+  return {
+    $schema: SCHEMA.visual,
+    name,
+    position,
+    visual: {
+      visualType: 'tableEx',
+      query: {
+        queryState: {
+          Values: { projections },
+        },
+      },
+      objects: {
+        columnHeaders: [
+          {
+            properties: {
+              columnAdjustment: { expr: { Literal: { Value: "'growToFit'" } } },
+              autoSizeColumnWidth: { expr: { Literal: { Value: 'true' } } },
+            },
+          },
+        ],
+      },
+      visualContainerObjects: {
+        title: [
+          {
+            properties: {
+              show: { expr: { Literal: { Value: 'true' } } },
+              text: { expr: { Literal: { Value: `'${title}'` } } },
+            },
+          },
+        ],
+      },
+    },
+  };
+}
+
+function pivotTable(name, rowProj, valueMeasure, position, title) {
+  return {
+    $schema: SCHEMA.visual,
+    name,
+    position,
+    visual: {
+      visualType: 'pivotTable',
+      query: {
+        queryState: {
+          Rows: { projections: [rowProj] },
+          Values: { projections: [measureProj(valueMeasure)] },
+        },
+      },
+      objects: {
+        columnHeaders: [
+          {
+            properties: {
+              columnAdjustment: { expr: { Literal: { Value: "'growToFit'" } } },
+              autoSizeColumnWidth: { expr: { Literal: { Value: 'true' } } },
+            },
+          },
+        ],
+      },
+      visualContainerObjects: {
+        title: [
+          {
+            properties: {
+              show: { expr: { Literal: { Value: 'true' } } },
+              text: { expr: { Literal: { Value: `'${title}'` } } },
+            },
+          },
+        ],
+      },
+    },
+  };
+}
+
+function sharedChrome(z0 = 1000) {
+  return [
+    betweenDateSlicer(visualId(), {
+      x: 16,
+      y: 8,
+      z: z0,
+      width: 280,
+      height: 104,
+      tabOrder: z0,
+    }),
+    dropdownSlicer(visualId(), 'FactTicket', 'TicketType', 'Ticket type', {
+      x: 312,
+      y: 8,
+      z: z0 + 1000,
+      width: 160,
+      height: 80,
+      tabOrder: z0 + 1000,
+    }),
+    dropdownSlicer(visualId(), 'FactTicket', 'Priority', 'Priority', {
+      x: 488,
+      y: 8,
+      z: z0 + 2000,
+      width: 120,
+      height: 80,
+      tabOrder: z0 + 2000,
+    }),
+    cardVisual(visualId(), ['Data As Of'], {
+      x: 1000,
+      y: 8,
+      z: z0 + 3000,
+      width: 264,
+      height: 80,
+      tabOrder: z0 + 3000,
+    }),
+  ];
+}
+
+function writePage(pageName, displayName, visuals, opts = {}) {
+  const dir = path.join(reportDir, 'definition', 'pages', pageName);
+  fs.mkdirSync(path.join(dir, 'visuals'), { recursive: true });
+  const page = {
+    $schema: SCHEMA.page,
+    name: pageName,
+    displayName,
+    displayOption: 'FitToPage',
+    height: 720,
+    width: 1280,
+  };
+  if (opts.visibility) {
+    page.visibility = opts.visibility;
+  }
+  writeJson(path.join(dir, 'page.json'), page);
+  for (const v of visuals) {
+    writeJson(path.join(dir, 'visuals', v.name, 'visual.json'), v);
+  }
+  return pageName;
+}
+
+function copyScaffoldShell() {
+  if (!fs.existsSync(scaffoldSrc)) {
+    throw new Error(`Scaffold source missing: ${scaffoldSrc}. Run powerbi-report-author scaffold first.`);
+  }
+
+  // Preserve existing logicalId
+  const platformPath = path.join(reportDir, '.platform');
+  let logicalId = '3e3064ff-2ed0-5e5a-a79f-9aa79623c943';
+  if (fs.existsSync(platformPath)) {
+    logicalId = JSON.parse(fs.readFileSync(platformPath, 'utf8')).config.logicalId;
+  }
+
+  // Remove legacy report.json; keep folder
+  const legacyReport = path.join(reportDir, 'report.json');
+  if (fs.existsSync(legacyReport)) fs.unlinkSync(legacyReport);
+
+  // Copy definition + StaticResources from scaffold
+  const defSrc = path.join(scaffoldSrc, 'definition');
+  const defDst = path.join(reportDir, 'definition');
+  fs.rmSync(defDst, { recursive: true, force: true });
+  fs.cpSync(defSrc, defDst, { recursive: true });
+
+  const staticSrc = path.join(scaffoldSrc, 'StaticResources');
+  const staticDst = path.join(reportDir, 'StaticResources');
+  fs.rmSync(staticDst, { recursive: true, force: true });
+  fs.cpSync(staticSrc, staticDst, { recursive: true });
+
+  writeJson(path.join(reportDir, 'definition.pbir'), {
+    $schema:
+      'https://developer.microsoft.com/json-schemas/fabric/item/report/definitionProperties/2.0.0/schema.json',
+    version: '4.0',
+    datasetReference: {
+      byPath: { path: '../ServiceDesk.SemanticModel' },
+    },
+  });
+
+  writeJson(path.join(reportDir, '.platform'), {
+    $schema:
+      'https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json',
+    metadata: { type: 'Report', displayName: 'ServiceDesk' },
+    config: { version: '2.0', logicalId },
+  });
+
+  // Drop scaffold default page; we recreate all six
+  const pagesRoot = path.join(reportDir, 'definition', 'pages');
+  for (const entry of fs.readdirSync(pagesRoot, { withFileTypes: true })) {
+    if (entry.isDirectory()) {
+      fs.rmSync(path.join(pagesRoot, entry.name), { recursive: true, force: true });
+    }
+  }
+}
+
+function buildPages() {
+  const pages = [];
+
+  // 1. Executive summary
+  {
+    const id = pageId();
+    const visuals = [
+      ...sharedChrome(),
+      cardVisual(
+        visualId(),
+        [
+          'FCR %',
+          'Resolve Target Met %',
+          'Response Target Met %',
+          'Open Backlog',
+          'Aged Backlog (over 10 bd)',
+          'Reopen Rate %',
+        ],
+        { x: 16, y: 120, z: 5000, width: 1248, height: 112, tabOrder: 5000 },
+      ),
+      lineChart(
+        visualId(),
+        'DimDate',
+        'MonthStart',
+        ['Resolve Target Met %', 'FCR %'],
+        { x: 16, y: 248, z: 6000, width: 616, height: 448, tabOrder: 6000 },
+        'Compliance & FCR trend',
+      ),
+      clusteredColumn(
+        visualId(),
+        'DimDate',
+        'MonthStart',
+        ['Tickets Created', 'Tickets Resolved', 'Net Flow'],
+        { x: 648, y: 248, z: 7000, width: 616, height: 448, tabOrder: 7000 },
+        'Volume',
+      ),
+    ];
+    pages.push(writePage(id, 'Executive summary', visuals));
+  }
+
+  // 2. Operations queue
+  {
+    const id = pageId();
+    const visuals = [
+      ...sharedChrome(),
+      pivotTable(
+        visualId(),
+        columnProj('FactTicket', 'Priority'),
+        'Open Backlog',
+        { x: 16, y: 120, z: 5000, width: 400, height: 280, tabOrder: 5000 },
+        'Open by priority',
+      ),
+      tableEx(
+        visualId(),
+        [
+          columnProj('FactTicket', 'TicketNumber'),
+          columnProj('FactTicket', 'Priority'),
+          columnProj('FactTicket', 'AssignedToKey'),
+          columnProj('FactTicket', 'ResolveVsTargetPct'),
+          columnProj('FactTicket', 'OpenedDate'),
+          columnProj('FactTicket', 'State'),
+        ],
+        { x: 432, y: 120, z: 6000, width: 832, height: 280, tabOrder: 6000 },
+        'At risk / open tickets',
+      ),
+      tableEx(
+        visualId(),
+        [
+          columnProj('FactTicket', 'TicketNumber'),
+          columnProj('FactTicket', 'Priority'),
+          columnProj('FactTicket', 'State'),
+          columnProj('FactTicket', 'IsOnHold'),
+          columnProj('FactTicket', 'BusinessDaysSinceUpdate'),
+          columnProj('FactTicket', 'AssignedToKey'),
+        ],
+        { x: 16, y: 416, z: 7000, width: 900, height: 288, tabOrder: 7000 },
+        'Aged On Hold',
+      ),
+      cardVisual(visualId(), ['Tickets Created', 'Tickets Resolved'], {
+        x: 932,
+        y: 416,
+        z: 8000,
+        width: 332,
+        height: 288,
+        tabOrder: 8000,
+      }),
+    ];
+    pages.push(writePage(id, 'Operations queue', visuals));
+  }
+
+  // 3. Agent leaderboard
+  {
+    const id = pageId();
+    const visuals = [
+      ...sharedChrome(),
+      dropdownSlicer(visualId(), 'ScoreWindow', 'Days', 'Score window', {
+        x: 624,
+        y: 8,
+        z: 4500,
+        width: 140,
+        height: 80,
+        tabOrder: 4500,
+      }),
+      tableEx(
+        visualId(),
+        [
+          columnProj('DimAgent', 'AgentName'),
+          measureProj('Agent Rank'),
+          measureProj('Composite Score'),
+          measureProj('Score Resolution Compliance'),
+          measureProj('Score FCR'),
+          measureProj('Score Productivity'),
+          measureProj('Score Response Compliance'),
+          measureProj('Score Median Resolve Vs Target'),
+          measureProj('Score Reopen Rate'),
+          measureProj('Score Aged Backlog Share'),
+          measureProj('Score Reassignment Rate'),
+          measureProj('Agent Resolved (Window)'),
+          measureProj('Rank Status'),
+        ],
+        { x: 16, y: 120, z: 5000, width: 800, height: 576, tabOrder: 5000 },
+        'Leaderboard',
+      ),
+      scatterChart(visualId(), { x: 832, y: 120, z: 6000, width: 432, height: 576, tabOrder: 6000 }, 'Resolve vs reopen'),
+    ];
+    pages.push(writePage(id, 'Agent leaderboard', visuals));
+  }
+
+  // 4. Agent detail
+  {
+    const id = pageId();
+    const visuals = [
+      ...sharedChrome(),
+      dropdownSlicer(visualId(), 'DimAgent', 'AgentName', 'Agent', {
+        x: 624,
+        y: 8,
+        z: 4500,
+        width: 200,
+        height: 80,
+        tabOrder: 4500,
+      }),
+      cardVisual(
+        visualId(),
+        [
+          'Agent FCR %',
+          'Agent Resolve Target Met %',
+          'Agent Response Target Met %',
+          'Agent Open Backlog',
+          'Agent Reopen Rate %',
+          'Composite Score',
+        ],
+        { x: 16, y: 120, z: 5000, width: 1248, height: 112, tabOrder: 5000 },
+      ),
+      lineChart(
+        visualId(),
+        'DimDate',
+        'WeekStart',
+        ['Composite Score'],
+        { x: 16, y: 248, z: 6000, width: 616, height: 280, tabOrder: 6000 },
+        'Composite trend',
+      ),
+      barChart(
+        visualId(),
+        'FactTicket',
+        'Category',
+        'Agent Resolved',
+        { x: 648, y: 248, z: 7000, width: 616, height: 280, tabOrder: 7000 },
+        'Category mix',
+      ),
+      tableEx(
+        visualId(),
+        [
+          columnProj('FactTicket', 'TicketNumber'),
+          columnProj('FactTicket', 'Priority'),
+          columnProj('FactTicket', 'State'),
+          columnProj('FactTicket', 'ResolveVsTargetPct'),
+          columnProj('FactTicket', 'OpenedDate'),
+        ],
+        { x: 16, y: 544, z: 8000, width: 1248, height: 160, tabOrder: 8000 },
+        'Open queue',
+      ),
+    ];
+    pages.push(writePage(id, 'Agent detail', visuals));
+  }
+
+  // 5. Trends and demand
+  {
+    const id = pageId();
+    const visuals = [
+      ...sharedChrome(),
+      stackedArea(
+        visualId(),
+        'DimDate',
+        'WeekStart',
+        'FactTicket',
+        'ContactType',
+        'Tickets Created',
+        { x: 16, y: 120, z: 5000, width: 616, height: 280, tabOrder: 5000 },
+        'Channel volume',
+      ),
+      barChart(
+        visualId(),
+        'FactTicket',
+        'Category',
+        'Tickets Created',
+        { x: 648, y: 120, z: 6000, width: 616, height: 280, tabOrder: 6000 },
+        'Top categories',
+      ),
+      lineChart(
+        visualId(),
+        'DimDate',
+        'MonthStart',
+        ['Shift-left %'],
+        { x: 16, y: 416, z: 7000, width: 616, height: 288, tabOrder: 7000 },
+        'Shift-left %',
+      ),
+      tableEx(
+        visualId(),
+        [
+          columnProj('FactTicket', 'CallerKey'),
+          columnProj('FactTicket', 'TicketNumber'),
+          columnProj('FactTicket', 'OpenedDate'),
+          columnProj('FactTicket', 'Category'),
+        ],
+        { x: 648, y: 416, z: 8000, width: 616, height: 288, tabOrder: 8000 },
+        'Callers (filter incidents in Desktop)',
+      ),
+    ];
+    pages.push(writePage(id, 'Trends and demand', visuals));
+  }
+
+  // 6. Data health (hidden from consumers via page visibility when publishing)
+  {
+    const id = pageId();
+    const visuals = [
+      ...sharedChrome(),
+      cardVisual(
+        visualId(),
+        ['Missing First Response Source', 'No Company Count', 'Recon Fail Count'],
+        { x: 16, y: 120, z: 5000, width: 1248, height: 96, tabOrder: 5000 },
+      ),
+      tableEx(
+        visualId(),
+        [
+          columnProj('RunLog', 'StartedAtUtc'),
+          columnProj('RunLog', 'EndedAtUtc'),
+          columnProj('RunLog', 'Mode'),
+          columnProj('RunLog', 'RowsByTable'),
+          columnProj('RunLog', 'Status'),
+          columnProj('RunLog', 'WatermarkUtc'),
+        ],
+        { x: 16, y: 232, z: 6000, width: 616, height: 472, tabOrder: 6000 },
+        'Run history',
+      ),
+      tableEx(
+        visualId(),
+        [
+          columnProj('Reconciliation', 'Status'),
+          columnProj('Reconciliation', 'CheckType'),
+          columnProj('Reconciliation', 'CheckName'),
+          columnProj('Reconciliation', 'MonthKey'),
+          columnProj('Reconciliation', 'SourceTable'),
+          columnProj('Reconciliation', 'ApiCount'),
+          columnProj('Reconciliation', 'FactCount'),
+          columnProj('Reconciliation', 'DiffPct'),
+          columnProj('Reconciliation', 'Message'),
+        ],
+        { x: 648, y: 232, z: 7000, width: 616, height: 472, tabOrder: 7000 },
+        'Reconciliation',
+      ),
+    ];
+    pages.push(
+      writePage(id, 'Data health', visuals, {
+        visibility: 'HiddenInViewMode',
+      }),
+    );
+  }
+
+  writeJson(path.join(reportDir, 'definition', 'pages', 'pages.json'), {
+    $schema: SCHEMA.pages,
+    pageOrder: pages,
+    activePageName: pages[0],
+  });
+
+  return pages;
+}
+
+copyScaffoldShell();
+const pageIds = buildPages();
+console.log(
+  JSON.stringify(
+    {
+      reportDir,
+      pages: pageIds.length,
+      pageIds,
+    },
+    null,
+    2,
+  ),
+);

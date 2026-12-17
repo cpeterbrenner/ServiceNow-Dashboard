@@ -1,0 +1,95 @@
+table Reconciliation
+	lineageTag: a7c3e91f-2b4d-5e6a-8f01-9d2e3b4c5a60
+
+	column CheckType
+		dataType: string
+		lineageTag: b1c2d3e4-f5a6-5789-0123-456789abcdef
+		summarizeBy: none
+		sourceColumn: CheckType
+
+	column CheckName
+		dataType: string
+		lineageTag: c2d3e4f5-a6b7-5890-1234-56789abcdef0
+		summarizeBy: none
+		sourceColumn: CheckName
+
+	column MonthKey
+		dataType: string
+		lineageTag: d3e4f5a6-b7c8-5901-2345-6789abcdef01
+		summarizeBy: none
+		sourceColumn: MonthKey
+
+	column SourceTable
+		dataType: string
+		lineageTag: e4f5a6b7-c8d9-5012-3456-789abcdef012
+		summarizeBy: none
+		sourceColumn: Table
+
+	column TicketType
+		dataType: string
+		lineageTag: f5a6b7c8-d9e0-5123-4567-89abcdef0123
+		summarizeBy: none
+		sourceColumn: TicketType
+
+	column ApiCount
+		dataType: double
+		lineageTag: a6b7c8d9-e0f1-5234-5678-9abcdef01234
+		summarizeBy: none
+		sourceColumn: ApiCount
+
+	column FactCount
+		dataType: double
+		lineageTag: b7c8d9e0-f1a2-5345-6789-abcdef012345
+		summarizeBy: none
+		sourceColumn: FactCount
+
+	column DiffAbs
+		dataType: double
+		lineageTag: c8d9e0f1-a2b3-5456-789a-bcdef0123456
+		summarizeBy: none
+		sourceColumn: DiffAbs
+
+	column DiffPct
+		dataType: double
+		lineageTag: d9e0f1a2-b3c4-5567-89ab-cdef01234567
+		summarizeBy: none
+		sourceColumn: DiffPct
+
+	column Status
+		dataType: string
+		lineageTag: e0f1a2b3-c4d5-5678-9abc-def012345678
+		summarizeBy: none
+		sourceColumn: Status
+
+	column Message
+		dataType: string
+		lineageTag: f1a2b3c4-d5e6-5789-abcd-ef0123456789
+		summarizeBy: none
+		sourceColumn: Message
+
+	partition Reconciliation = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(
+				        File.Contents(DataFolder & "\\Reconciliation.csv"),
+				        [Delimiter = ",", Columns = null, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				    ),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    #"Changed Type" = Table.TransformColumnTypes(
+				        #"Promoted Headers",
+				        {{"CheckType", type text},
+				            {"CheckName", type text},
+				            {"MonthKey", type text},
+				            {"Table", type text},
+				            {"TicketType", type text},
+				            {"ApiCount", type number},
+				            {"FactCount", type number},
+				            {"DiffAbs", type number},
+				            {"DiffPct", type number},
+				            {"Status", type text},
+				            {"Message", type text}},
+				        "en-US"
+				    )
+				in
+				    #"Changed Type"
