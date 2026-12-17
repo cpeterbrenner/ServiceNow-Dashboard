@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Power BI Desktop TMDL open failure (`Unexpected line type: ReferenceObject` on `ref table`): unindent `ref table` lines in `model.tmdl` so they sit at column 0 under `model` (Desktop does not accept tab-indented refs).
+
 ### Added
 
 - Phase 5 Power BI project `powerbi/ServiceDesk/ServiceDesk.pbip` with TMDL semantic model: `DataFolder` / `ConfigFolder` parameters, typed `Csv.Document` (en-US) queries, star schema relationships (no DimAgent–FactTicket link), `ScoreWindow`, and `_Measures` (Volume, Speed, Compliance, Quality, Backlog, Agent, Score) including TREATAS agent variants, composite score components, Productivity, Composite Score, Is Ranked, Agent Rank.
