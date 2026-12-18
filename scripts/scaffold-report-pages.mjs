@@ -611,7 +611,7 @@ function buildPages() {
       cardVisual(
         visualId(),
         [
-          { measure: 'FCR %', display: 'First Contact Resolution (FCR) %' },
+          'FCR %',
           'Resolve Target Met %',
           'Response Target Met %',
           'Open Backlog',
