@@ -573,22 +573,17 @@ function buildPages() {
     const id = pageId();
     const visuals = [
       ...sharedChrome(),
-      // FCR alone needs ~300px so the full display name fits; other KPIs share the rest.
-      cardVisual(
-        visualId(),
-        [{ measure: 'FCR %', display: 'First Contact Resolution (FCR) %' }],
-        { x: 16, y: 120, z: 5000, width: 300, height: 112, tabOrder: 5000 },
-      ),
       cardVisual(
         visualId(),
         [
+          { measure: 'FCR %', display: 'First Contact Resolution (FCR) %' },
           'Resolve Target Met %',
           'Response Target Met %',
           'Open Backlog',
           'Aged Backlog (over 10 bd)',
           'Reopen Rate %',
         ],
-        { x: 324, y: 120, z: 5100, width: 940, height: 112, tabOrder: 5100 },
+        { x: 16, y: 120, z: 5000, width: 1248, height: 112, tabOrder: 5000 },
       ),
       lineChart(
         visualId(),
