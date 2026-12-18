@@ -52,7 +52,7 @@ Design conventions from the brief: green / amber / red only for target status (m
 **Audience:** Team leads, agents  
 **Question:** What needs attention today?
 
-**Open-ticket row filters:** for current open ticket tables (not as-of backlog measures), use `FactTicket[State]` **not in** `Closed`, `Resolved`, `Closed Complete`, `Fulfilled`, `Closed Incomplete`, `Closed Skipped`, `Cancelled`, `Canceled`. Do not use `IsOpen`. Keep `IsOnHold` (and other non-open) filters where specified. Cards that bind `[Open Backlog]` / `[Aged Backlog (over 10 bd)]` already encode open via `EndDate` + `IsCancelled` (BRIEF); do not add a State visual filter on those — it would break historical as-of backlog.
+**Open-ticket definition:** use `FactTicket[State]` **not in** `Closed`, `Resolved`, `Closed Complete`, `Fulfilled`, `Closed Incomplete`, `Closed Skipped`, `Cancelled`, `Canceled`. Do not use `IsOpen`. Keep `IsOnHold` (and other non-open) filters where specified. `[Open Backlog]` / `[Aged Backlog (over 10 bd)]` (and agent wrappers) use the same State exclusion in DAX, plus `OpenedDate <= AsOf`.
 
 | # | Visual | Type | Fields / measures | Sort / format | Notes |
 | --- | --- | --- | --- | --- | --- |

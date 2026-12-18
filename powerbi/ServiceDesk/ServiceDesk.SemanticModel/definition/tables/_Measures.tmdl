@@ -139,8 +139,20 @@ table _Measures
 			        COUNTROWS ( FactTicket ),
 			        REMOVEFILTERS ( DimDate ),
 			        FactTicket[OpenedDate] <= AsOf,
-			        FactTicket[IsCancelled] = 0,
-			        OR ( ISBLANK ( FactTicket[EndDate] ), FactTicket[EndDate] > AsOf )
+			        FILTER (
+			            ALL ( FactTicket[State] ),
+			            NOT FactTicket[State]
+			                IN {
+			                    "Closed",
+			                    "Resolved",
+			                    "Closed Complete",
+			                    "Fulfilled",
+			                    "Closed Incomplete",
+			                    "Closed Skipped",
+			                    "Cancelled",
+			                    "Canceled"
+			                }
+			        )
 			    )
 		formatString: "#,##0"
 		displayFolder: Backlog
@@ -156,8 +168,20 @@ table _Measures
 			            FactTicket,
 			            REMOVEFILTERS ( DimDate ),
 			            FactTicket[OpenedDate] <= AsOf,
-			            FactTicket[IsCancelled] = 0,
-			            OR ( ISBLANK ( FactTicket[EndDate] ), FactTicket[EndDate] > AsOf )
+			            FILTER (
+			                ALL ( FactTicket[State] ),
+			                NOT FactTicket[State]
+			                    IN {
+			                        "Closed",
+			                        "Resolved",
+			                        "Closed Complete",
+			                        "Fulfilled",
+			                        "Closed Incomplete",
+			                        "Closed Skipped",
+			                        "Cancelled",
+			                        "Canceled"
+			                    }
+			            )
 			        ),
 			        IF (
 			            AsOfIdx

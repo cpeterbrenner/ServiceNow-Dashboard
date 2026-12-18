@@ -246,8 +246,13 @@ RETURN
         COUNTROWS ( FactTicket ),
         REMOVEFILTERS ( DimDate ),
         FactTicket[OpenedDate] <= AsOf,
-        FactTicket[IsCancelled] = 0,
-        OR ( ISBLANK ( FactTicket[EndDate] ), FactTicket[EndDate] > AsOf )
+        FILTER (
+            ALL ( FactTicket[State] ),
+            NOT FactTicket[State] IN {
+                "Closed", "Resolved", "Closed Complete", "Fulfilled",
+                "Closed Incomplete", "Closed Skipped", "Cancelled", "Canceled"
+            }
+        )
     )
 
 Aged Backlog (over 10 bd) =
@@ -255,9 +260,18 @@ VAR AsOf = MAX ( DimDate[Date] )
 VAR AsOfIdx = LOOKUPVALUE ( DimDate[BusinessDayIndex], DimDate[Date], AsOf )
 RETURN
     SUMX (
-        CALCULATETABLE ( FactTicket, REMOVEFILTERS ( DimDate ),
-            FactTicket[OpenedDate] <= AsOf, FactTicket[IsCancelled] = 0,
-            OR ( ISBLANK ( FactTicket[EndDate] ), FactTicket[EndDate] > AsOf ) ),
+        CALCULATETABLE (
+            FactTicket,
+            REMOVEFILTERS ( DimDate ),
+            FactTicket[OpenedDate] <= AsOf,
+            FILTER (
+                ALL ( FactTicket[State] ),
+                NOT FactTicket[State] IN {
+                    "Closed", "Resolved", "Closed Complete", "Fulfilled",
+                    "Closed Incomplete", "Closed Skipped", "Cancelled", "Canceled"
+                }
+            )
+        ),
         IF ( AsOfIdx - LOOKUPVALUE ( DimDate[BusinessDayIndex], DimDate[Date], FactTicket[OpenedDate] ) > 10, 1 )
     )
 
