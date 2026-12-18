@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "_Measures.FCR %",
-              "nativeQueryRef": "First Contact Resolution (FCR) %"
+              "nativeQueryRef": "First Contact Resolution (FCR) %",
+              "displayName": "First Contact Resolution (FCR) %"
             },
             {
               "field": {

@@ -44,7 +44,7 @@ function measureProj(nameOrSpec) {
   const name = typeof nameOrSpec === 'string' ? nameOrSpec : nameOrSpec.measure;
   const display =
     typeof nameOrSpec === 'string' ? nameOrSpec : (nameOrSpec.display ?? nameOrSpec.measure);
-  return {
+  const proj = {
     field: {
       Measure: {
         Expression: { SourceRef: { Entity: MEASURES } },
@@ -54,6 +54,11 @@ function measureProj(nameOrSpec) {
     queryRef: `${MEASURES}.${name}`,
     nativeQueryRef: display,
   };
+  // Card/visual captions use displayName; nativeQueryRef alone does not relabel in Desktop.
+  if (display !== name) {
+    proj.displayName = display;
+  }
+  return proj;
 }
 
 function columnProj(entity, property) {
