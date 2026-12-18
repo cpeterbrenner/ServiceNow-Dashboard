@@ -40,7 +40,10 @@ function writeJson(filePath, obj) {
   fs.writeFileSync(filePath, `${JSON.stringify(obj, null, 2)}\n`, 'utf8');
 }
 
-function measureProj(name) {
+function measureProj(nameOrSpec) {
+  const name = typeof nameOrSpec === 'string' ? nameOrSpec : nameOrSpec.measure;
+  const display =
+    typeof nameOrSpec === 'string' ? nameOrSpec : (nameOrSpec.display ?? nameOrSpec.measure);
   return {
     field: {
       Measure: {
@@ -49,7 +52,7 @@ function measureProj(name) {
       },
     },
     queryRef: `${MEASURES}.${name}`,
-    nativeQueryRef: name,
+    nativeQueryRef: display,
   };
 }
 
@@ -568,7 +571,7 @@ function buildPages() {
       cardVisual(
         visualId(),
         [
-          'FCR %',
+          { measure: 'FCR %', display: 'First Contact Resolution (FCR) %' },
           'Resolve Target Met %',
           'Response Target Met %',
           'Open Backlog',
