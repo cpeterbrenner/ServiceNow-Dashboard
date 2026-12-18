@@ -45,4 +45,12 @@ Describe 'Get-RequestResolver' {
             -Tasks @() -RosterSysIds @('roster1')
         $key | Should -Be 'anyone'
     }
+
+    It 'maps list.do display-name closed_by to roster sys_id' {
+        $map = [hashtable]::new([System.StringComparer]::OrdinalIgnoreCase)
+        $map['Billy Staton'] = 'roster1'
+        $key = Get-RequestResolver -ClosedByKey 'Billy Staton' -RequestItemSysId 'ritm1' `
+            -Tasks @() -RosterSysIds @('roster1') -PersonToSysId $map
+        $key | Should -Be 'roster1'
+    }
 }

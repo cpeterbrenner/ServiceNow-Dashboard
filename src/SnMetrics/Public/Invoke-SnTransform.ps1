@@ -130,18 +130,34 @@ function Invoke-SnTransform {
     }
 
     $rosterIds = @($config.Roster | ForEach-Object { [string]$_.UserSysId } | Where-Object { $_ })
-    $userNameToSysId = @{}
+    # list.do CSV puts display names in opened_by / assigned_to / resolved_by; map to sys_id for TREATAS.
+    $personToSysId = [hashtable]::new([System.StringComparer]::OrdinalIgnoreCase)
+    $userNameToSysId = [hashtable]::new([System.StringComparer]::OrdinalIgnoreCase)
     foreach ($agent in @($config.Roster)) {
-        if (-not [string]::IsNullOrWhiteSpace([string]$agent.UserName) -and
-            -not [string]::IsNullOrWhiteSpace([string]$agent.UserSysId)) {
-            $userNameToSysId[[string]$agent.UserName] = [string]$agent.UserSysId
+        $sysId = [string]$agent.UserSysId
+        if ([string]::IsNullOrWhiteSpace($sysId)) { continue }
+        $agentName = [string]$agent.AgentName
+        $userName = [string]$agent.UserName
+        if (-not [string]::IsNullOrWhiteSpace($agentName)) {
+            $personToSysId[$agentName] = $sysId
+        }
+        if (-not [string]::IsNullOrWhiteSpace($userName)) {
+            $personToSysId[$userName] = $sysId
+            $userNameToSysId[$userName] = $sysId
         }
     }
     foreach ($u in @($sysUsers)) {
         $un = Get-SnRowProperty -Row $u -Name 'user_name'
         $id = Get-SnRowProperty -Row $u -Name 'sys_id'
-        if (-not [string]::IsNullOrWhiteSpace($un) -and -not [string]::IsNullOrWhiteSpace($id)) {
-            $userNameToSysId[$un] = $id
+        $displayName = Get-SnRowProperty -Row $u -Name 'name'
+        if (-not [string]::IsNullOrWhiteSpace($id)) {
+            if (-not [string]::IsNullOrWhiteSpace($un)) {
+                $personToSysId[$un] = $id
+                $userNameToSysId[$un] = $id
+            }
+            if (-not [string]::IsNullOrWhiteSpace($displayName)) {
+                $personToSysId[$displayName] = $id
+            }
         }
     }
 
@@ -181,9 +197,11 @@ function Invoke-SnTransform {
 
         if ($TicketType -eq 'Incident') {
             $endAt = ConvertFrom-SnDateTime -Value (Get-SnRowProperty -Row $Row -Name 'resolved_at')
-            $resolvedByKey = Get-SnRowProperty -Row $Row -Name 'resolved_by'
+            $resolvedByKey = Resolve-SnPersonKey -Value (Get-SnRowProperty -Row $Row -Name 'resolved_by') `
+                -PersonToSysId $personToSysId
             $callerUserName = Get-SnRowProperty -Row $Row -Name 'caller_id.user_name'
-            $callerKey = Get-SnRowProperty -Row $Row -Name 'caller_id'
+            $callerKey = Resolve-SnPersonKey -Value (Get-SnRowProperty -Row $Row -Name 'caller_id') `
+                -PersonToSysId $personToSysId
             $category = Get-SnRowProperty -Row $Row -Name 'category'
             $subcategory = Get-SnRowProperty -Row $Row -Name 'subcategory'
             $reopenText = Get-SnRowProperty -Row $Row -Name 'reopen_count'
@@ -193,11 +211,13 @@ function Invoke-SnTransform {
         }
         else {
             $endAt = ConvertFrom-SnDateTime -Value (Get-SnRowProperty -Row $Row -Name 'closed_at')
-            $closedBy = Get-SnRowProperty -Row $Row -Name 'closed_by'
+            $closedBy = Resolve-SnPersonKey -Value (Get-SnRowProperty -Row $Row -Name 'closed_by') `
+                -PersonToSysId $personToSysId
             $resolvedByKey = Get-RequestResolver -ClosedByKey $closedBy -RequestItemSysId $ticketKey `
-                -Tasks $tasks -RosterSysIds $rosterIds
+                -Tasks $tasks -RosterSysIds $rosterIds -PersonToSysId $personToSysId
             $callerUserName = Get-SnRowProperty -Row $Row -Name 'requested_for.user_name'
-            $callerKey = Get-SnRowProperty -Row $Row -Name 'requested_for'
+            $callerKey = Resolve-SnPersonKey -Value (Get-SnRowProperty -Row $Row -Name 'requested_for') `
+                -PersonToSysId $personToSysId
             $catalogItem = Get-SnRowProperty -Row $Row -Name 'cat_item.name'
         }
 
@@ -238,8 +258,10 @@ function Invoke-SnTransform {
         $contactType = Get-SnRowProperty -Row $Row -Name 'contact_type'
         $isLive = if (-not [string]::IsNullOrWhiteSpace($contactType) -and $liveChannels.Contains($contactType)) { 1 } else { 0 }
 
-        $openedByKey = Get-SnRowProperty -Row $Row -Name 'opened_by'
-        $assignedToKey = Get-SnRowProperty -Row $Row -Name 'assigned_to'
+        $openedByKey = Resolve-SnPersonKey -Value (Get-SnRowProperty -Row $Row -Name 'opened_by') `
+            -PersonToSysId $personToSysId
+        $assignedToKey = Resolve-SnPersonKey -Value (Get-SnRowProperty -Row $Row -Name 'assigned_to') `
+            -PersonToSysId $personToSysId
         $reassignCount = 0
         $reassignText = Get-SnRowProperty -Row $Row -Name 'reassignment_count'
         if (-not [string]::IsNullOrWhiteSpace($reassignText)) {
