@@ -83,7 +83,8 @@
                 }
               },
               "queryRef": "_Measures.Aged Backlog (over 10 bd)",
-              "nativeQueryRef": "Aged Backlog (over 10 bd)"
+              "nativeQueryRef": "Aged Backlog (over 10 BD)",
+              "displayName": "Aged Backlog (over 10 BD)"
             },
             {
               "field": {

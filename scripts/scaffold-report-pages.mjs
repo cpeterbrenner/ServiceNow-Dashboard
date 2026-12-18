@@ -615,7 +615,7 @@ function buildPages() {
           'Resolve Target Met %',
           'Response Target Met %',
           'Open Backlog',
-          'Aged Backlog (over 10 bd)',
+          { measure: 'Aged Backlog (over 10 bd)', display: 'Aged Backlog (over 10 BD)' },
           'Reopen Rate %',
         ],
         { x: 16, y: 120, z: 5000, width: 1248, height: 112, tabOrder: 5000 },
