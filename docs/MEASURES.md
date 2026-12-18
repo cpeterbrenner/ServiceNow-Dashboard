@@ -235,7 +235,7 @@ DIVIDE (
 
 ### Open Backlog
 
-Open (non-cancelled) tickets as of the latest selected DimDate.
+Tickets opened on or before the latest selected DimDate whose `State` is not Closed / Resolved / Closed Complete / Fulfilled / Closed Incomplete / Closed Skipped / Cancelled / Canceled (same open definition as report visuals; not `IsOpen` or EndDate).
 
 - Display folder: `Backlog`
 - Format: `#,##0`
@@ -247,14 +247,26 @@ RETURN
         COUNTROWS ( FactTicket ),
         REMOVEFILTERS ( DimDate ),
         FactTicket[OpenedDate] <= AsOf,
-        FactTicket[IsCancelled] = 0,
-        OR ( ISBLANK ( FactTicket[EndDate] ), FactTicket[EndDate] > AsOf )
+        FILTER (
+            ALL ( FactTicket[State] ),
+            NOT FactTicket[State]
+                IN {
+                    "Closed",
+                    "Resolved",
+                    "Closed Complete",
+                    "Fulfilled",
+                    "Closed Incomplete",
+                    "Closed Skipped",
+                    "Cancelled",
+                    "Canceled"
+                }
+        )
     )
 ```
 
 ### Aged Backlog (over 10 bd)
 
-Open tickets older than 10 business days as of the selected period end.
+Open tickets (State not in closed/cancelled family) older than 10 business days as of the selected period end.
 
 - Display folder: `Backlog`
 - Format: `#,##0`
@@ -269,8 +281,20 @@ RETURN
             FactTicket,
             REMOVEFILTERS ( DimDate ),
             FactTicket[OpenedDate] <= AsOf,
-            FactTicket[IsCancelled] = 0,
-            OR ( ISBLANK ( FactTicket[EndDate] ), FactTicket[EndDate] > AsOf )
+            FILTER (
+                ALL ( FactTicket[State] ),
+                NOT FactTicket[State]
+                    IN {
+                        "Closed",
+                        "Resolved",
+                        "Closed Complete",
+                        "Fulfilled",
+                        "Closed Incomplete",
+                        "Closed Skipped",
+                        "Cancelled",
+                        "Canceled"
+                    }
+            )
         ),
         IF (
             AsOfIdx
@@ -380,7 +404,7 @@ CALCULATE (
 
 ### Agent Open Backlog
 
-Open backlog for the selected agent as AssignedToKey.
+Open backlog (State not in closed/cancelled family) for the selected agent as AssignedToKey.
 
 - Display folder: `Agent`
 - Format: `#,##0`
@@ -394,7 +418,7 @@ CALCULATE (
 
 ### Agent Aged Backlog (over 10 bd)
 
-Aged open backlog for the selected agent as assignee.
+Aged open backlog (same State open definition) for the selected agent as assignee.
 
 - Display folder: `Agent`
 - Format: `#,##0`
