@@ -56,7 +56,7 @@ Design conventions from the brief: green / amber / red only for target status (m
 | --- | --- | --- | --- | --- | --- |
 | 1 | Open by age | Matrix | Rows: `FactTicket[Priority]`; Columns: age band (see below); Values: count of open tickets | Conditional format aged columns (11–20, over 20) amber/red | Filter `IsOpen = 1`, `IsCancelled = 0` |
 | 2 | At risk (≥ 80% of resolve target) | Table | `TicketNumber`, `Priority`, `AssignedToKey` / agent name via lookup, `ResolveVsTargetPct`, `OpenedDate`, `State` | Sort `ResolveVsTargetPct` descending | Filter `State` not in Closed / Resolved / Closed Complete / Fulfilled / Closed Incomplete / Closed Skipped / Cancelled / Canceled; `ResolveVsTargetPct >= 80` |
-| 3 | Aged On Hold | Table | Same ticket fields + `BusinessDaysSinceUpdate`, `IsOnHold` | Sort `BusinessDaysSinceUpdate` descending | Filter `IsOnHold = 1`; flag rows > 5 business days since update |
+| 3 | Aged On Hold | Table | Same ticket fields + `BusinessDaysSinceUpdate`, `IsOnHold` | Sort `BusinessDaysSinceUpdate` descending | Filter `State` not in Closed / Resolved / Closed Complete / Fulfilled / Closed Incomplete / Closed Skipped / Cancelled / Canceled; `IsOnHold = 1`; flag rows > 5 business days since update |
 | 4 | Unassigned open | Card | Count of open tickets with blank `AssignedToKey` | | |
 | 5 | Created today | Card | `[Tickets Created]` with DimDate filtered to today | | |
 | 6 | Resolved today | Card | `[Tickets Resolved]` with DimDate filtered to today | | |
