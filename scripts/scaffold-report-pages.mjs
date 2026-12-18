@@ -44,7 +44,7 @@ function measureProj(nameOrSpec) {
   const name = typeof nameOrSpec === 'string' ? nameOrSpec : nameOrSpec.measure;
   const display =
     typeof nameOrSpec === 'string' ? nameOrSpec : (nameOrSpec.display ?? nameOrSpec.measure);
-  return {
+  const proj = {
     field: {
       Measure: {
         Expression: { SourceRef: { Entity: MEASURES } },
@@ -54,6 +54,11 @@ function measureProj(nameOrSpec) {
     queryRef: `${MEASURES}.${name}`,
     nativeQueryRef: display,
   };
+  // Card/visual captions use displayName; nativeQueryRef alone does not relabel in Desktop.
+  if (display !== name) {
+    proj.displayName = display;
+  }
+  return proj;
 }
 
 function columnProj(entity, property) {
@@ -109,6 +114,41 @@ function cardVisual(name, measureNames, position) {
             },
           },
         ],
+        padding: [
+          {
+            properties: {
+              top: { expr: { Literal: { Value: '4D' } } },
+              bottom: { expr: { Literal: { Value: '4D' } } },
+              left: { expr: { Literal: { Value: '4D' } } },
+              right: { expr: { Literal: { Value: '4D' } } },
+            },
+          },
+        ],
+      },
+    },
+  };
+}
+
+function textboxVisual(name, paragraphs, position) {
+  return {
+    $schema: SCHEMA.visual,
+    name,
+    position,
+    visual: {
+      visualType: 'textbox',
+      objects: {
+        general: [
+          {
+            properties: {
+              paragraphs,
+            },
+          },
+        ],
+      },
+      visualContainerObjects: {
+        title: [{ properties: { show: { expr: { Literal: { Value: 'false' } } } } }],
+        background: [{ properties: { show: { expr: { Literal: { Value: 'false' } } } } }],
+        border: [{ properties: { show: { expr: { Literal: { Value: 'false' } } } } }],
         padding: [
           {
             properties: {
@@ -571,11 +611,11 @@ function buildPages() {
       cardVisual(
         visualId(),
         [
-          { measure: 'FCR %', display: 'First Contact Resolution (FCR) %' },
+          'FCR %',
           'Resolve Target Met %',
           'Response Target Met %',
           'Open Backlog',
-          'Aged Backlog (over 10 bd)',
+          { measure: 'Aged Backlog (over 10 bd)', display: 'Aged Backlog (over 10 BD)' },
           'Reopen Rate %',
         ],
         { x: 16, y: 120, z: 5000, width: 1248, height: 112, tabOrder: 5000 },
@@ -585,7 +625,7 @@ function buildPages() {
         'DimDate',
         'MonthStart',
         ['Resolve Target Met %', 'FCR %'],
-        { x: 16, y: 248, z: 6000, width: 616, height: 448, tabOrder: 6000 },
+        { x: 16, y: 248, z: 6000, width: 616, height: 400, tabOrder: 6000 },
         'Compliance & FCR trend',
       ),
       clusteredColumn(
@@ -593,8 +633,34 @@ function buildPages() {
         'DimDate',
         'MonthStart',
         ['Tickets Created', 'Tickets Resolved', 'Net Flow'],
-        { x: 648, y: 248, z: 7000, width: 616, height: 448, tabOrder: 7000 },
+        { x: 648, y: 248, z: 7000, width: 616, height: 400, tabOrder: 7000 },
         'Volume',
+      ),
+      textboxVisual(
+        visualId(),
+        [
+          {
+            textRuns: [
+              {
+                value:
+                  'FCR — First Contact Resolution: share of live-channel incidents resolved by the opening agent with no reassignment or reopen, within the FCR window.',
+                textStyle: { fontFamily: 'Segoe UI', fontSize: '9pt', color: '#605E5C' },
+              },
+            ],
+            horizontalTextAlignment: 'left',
+          },
+          {
+            textRuns: [
+              {
+                value:
+                  "Met — Response/Resolve Target Met: the ticket's first response or resolution finished within the target for its type and priority.",
+                textStyle: { fontFamily: 'Segoe UI', fontSize: '9pt', color: '#605E5C' },
+              },
+            ],
+            horizontalTextAlignment: 'left',
+          },
+        ],
+        { x: 16, y: 656, z: 8000, width: 1248, height: 56, tabOrder: 8000 },
       ),
     ];
     pages.push(writePage(id, 'Executive summary', visuals));
