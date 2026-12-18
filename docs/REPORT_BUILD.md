@@ -52,12 +52,14 @@ Design conventions from the brief: green / amber / red only for target status (m
 **Audience:** Team leads, agents  
 **Question:** What needs attention today?
 
+**Open-ticket row filters:** for current open ticket tables (not as-of backlog measures), use `FactTicket[State]` **not in** `Closed`, `Resolved`, `Closed Complete`, `Fulfilled`, `Closed Incomplete`, `Closed Skipped`, `Cancelled`, `Canceled`. Do not use `IsOpen`. Keep `IsOnHold` (and other non-open) filters where specified. Cards that bind `[Open Backlog]` / `[Aged Backlog (over 10 bd)]` already encode open via `EndDate` + `IsCancelled` (BRIEF); do not add a State visual filter on those — it would break historical as-of backlog.
+
 | # | Visual | Type | Fields / measures | Sort / format | Notes |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Open by age | Matrix | Rows: `FactTicket[Priority]`; Columns: age band (see below); Values: count of open tickets | Conditional format aged columns (11–20, over 20) amber/red | Filter `IsOpen = 1`, `IsCancelled = 0` |
+| 1 | Open by age | Matrix | Rows: `FactTicket[Priority]`; Columns: age band (see below); Values: count of open tickets | Conditional format aged columns (11–20, over 20) amber/red | Filter `State` not in Closed / Resolved / Closed Complete / Fulfilled / Closed Incomplete / Closed Skipped / Cancelled / Canceled (scaffold uses `[Open Backlog]` by priority until age bands exist) |
 | 2 | At risk (≥ 80% of resolve target) | Table | `TicketNumber`, `Priority`, `AssignedToKey` / agent name via lookup, `ResolveVsTargetPct`, `OpenedDate`, `State` | Sort `ResolveVsTargetPct` descending | Filter `State` not in Closed / Resolved / Closed Complete / Fulfilled / Closed Incomplete / Closed Skipped / Cancelled / Canceled; `ResolveVsTargetPct >= 80` |
 | 3 | Aged On Hold | Table | Same ticket fields + `BusinessDaysSinceUpdate`, `IsOnHold` | Sort `BusinessDaysSinceUpdate` descending | Filter `State` not in Closed / Resolved / Closed Complete / Fulfilled / Closed Incomplete / Closed Skipped / Cancelled / Canceled; `IsOnHold = 1`; flag rows > 5 business days since update |
-| 4 | Unassigned open | Card | Count of open tickets with blank `AssignedToKey` | | |
+| 4 | Unassigned open | Card | Count of open tickets with blank `AssignedToKey` | | Filter `State` not in Closed / Resolved / Closed Complete / Fulfilled / Closed Incomplete / Closed Skipped / Cancelled / Canceled; blank `AssignedToKey` |
 | 5 | Created today | Card | `[Tickets Created]` with DimDate filtered to today | | |
 | 6 | Resolved today | Card | `[Tickets Resolved]` with DimDate filtered to today | | |
 
@@ -92,7 +94,7 @@ Design conventions from the brief: green / amber / red only for target status (m
 | 2 | Headline cards | Cards | Agent: `[Agent FCR %]`, `[Agent Resolve Target Met %]`, `[Agent Response Target Met %]`, `[Agent Open Backlog]`, `[Agent Reopen Rate %]`; beside each, team measure without TREATAS | Show n via `[Agent Resolved]` / eligible counts | |
 | 3 | Composite trend | Line | `[Composite Score]` by `DimDate[WeekStart]` for agent; team average as second series (report measure or visual calc) | Week ascending | Honor ScoreWindow or page period |
 | 4 | Category mix | Bar | Axis: `FactTicket[Category]`; value: `[Agent Resolved]` | Descending by value | |
-| 5 | Open queue | Table | Open tickets for agent (`AssignedToKey` via TREATAS or filter); age; `ResolveVsTargetPct`; state | Sort by age or % of target | |
+| 5 | Open queue | Table | Open tickets for agent (`AssignedToKey` via TREATAS or filter); age; `ResolveVsTargetPct`; state | Sort by age or % of target | Filter `State` not in Closed / Resolved / Closed Complete / Fulfilled / Closed Incomplete / Closed Skipped / Cancelled / Canceled |
 
 ---
 
