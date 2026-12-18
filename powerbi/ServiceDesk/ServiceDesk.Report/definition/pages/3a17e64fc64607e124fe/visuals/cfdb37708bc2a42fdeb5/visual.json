@@ -5,7 +5,7 @@
     "x": 16,
     "y": 120,
     "z": 5000,
-    "width": 1248,
+    "width": 300,
     "height": 112,
     "tabOrder": 5000
   },
@@ -29,76 +29,6 @@
               "queryRef": "_Measures.FCR %",
               "nativeQueryRef": "First Contact Resolution (FCR) %",
               "displayName": "First Contact Resolution (FCR) %"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
-                  "Property": "Resolve Target Met %"
-                }
-              },
-              "queryRef": "_Measures.Resolve Target Met %",
-              "nativeQueryRef": "Resolve Target Met %"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
-                  "Property": "Response Target Met %"
-                }
-              },
-              "queryRef": "_Measures.Response Target Met %",
-              "nativeQueryRef": "Response Target Met %"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
-                  "Property": "Open Backlog"
-                }
-              },
-              "queryRef": "_Measures.Open Backlog",
-              "nativeQueryRef": "Open Backlog"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
-                  "Property": "Aged Backlog (over 10 bd)"
-                }
-              },
-              "queryRef": "_Measures.Aged Backlog (over 10 bd)",
-              "nativeQueryRef": "Aged Backlog (over 10 bd)"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
-                  "Property": "Reopen Rate %"
-                }
-              },
-              "queryRef": "_Measures.Reopen Rate %",
-              "nativeQueryRef": "Reopen Rate %"
             }
           ]
         }
@@ -128,6 +58,13 @@
               "expr": {
                 "Literal": {
                   "Value": "9D"
+                }
+              }
+            },
+            "textWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }
