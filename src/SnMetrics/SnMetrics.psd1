@@ -45,6 +45,7 @@
         'Get-RequestResolver'
         'Get-TicketStatusFlags'
         'ConvertTo-SnPriority'
+        'Resolve-SnPersonKey'
         'Select-SnInScopeTickets'
         'New-SnDimDate'
         'New-SnDimAgent'

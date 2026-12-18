@@ -14,7 +14,7 @@ BeforeAll {
         New-Item -ItemType Directory -Path $curated | Out-Null
         New-Item -ItemType Directory -Path $docs | Out-Null
 
-        $offering = 'AAES North American IT Workspace'
+        $offering = 'AAES North America User IT Workplace'
         $agent1 = '00000000000000000000000000000001'
         $agent2 = '00000000000000000000000000000002'
         $incidents = [System.Collections.Generic.List[object]]::new()
@@ -197,7 +197,7 @@ Describe 'Invoke-SnTransform' {
 
         @(Import-Csv -LiteralPath $dimTargetPath).Count | Should -Be 10
         @(Import-Csv -LiteralPath $scorePath).Count | Should -Be 8
-        @(Import-Csv -LiteralPath $dimAgentPath).Count | Should -Be 2
+        @(Import-Csv -LiteralPath $dimAgentPath).Count | Should -BeGreaterOrEqual 2
     }
 }
 

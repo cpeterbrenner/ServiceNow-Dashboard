@@ -1,4 +1,4 @@
-#Requires -Version 7.4
+﻿#Requires -Version 7.4
 function Get-RequestResolver {
     <#
     .SYNOPSIS
@@ -20,6 +20,9 @@ function Get-RequestResolver {
 
     .PARAMETER RosterSysIds
         Set or collection of roster agent sys_ids.
+
+    .PARAMETER PersonToSysId
+        Optional display-name / user_name → sys_id map for list.do CSV person fields.
 
     .EXAMPLE
         Get-RequestResolver -ClosedByKey $closedBy -RequestItemSysId $ritmId -Tasks $tasks -RosterSysIds $rosterIds
@@ -44,7 +47,11 @@ function Get-RequestResolver {
         [Parameter()]
         [AllowNull()]
         [AllowEmptyCollection()]
-        [string[]]$RosterSysIds = @()
+        [string[]]$RosterSysIds = @(),
+
+        [Parameter()]
+        [AllowNull()]
+        [hashtable]$PersonToSysId
     )
 
     $roster = [System.Collections.Generic.HashSet[string]]::new(
@@ -56,8 +63,9 @@ function Get-RequestResolver {
         }
     }
 
-    if (-not [string]::IsNullOrWhiteSpace($ClosedByKey) -and $roster.Contains($ClosedByKey.Trim())) {
-        return $ClosedByKey.Trim()
+    $closedByResolved = Resolve-SnPersonKey -Value $ClosedByKey -PersonToSysId $PersonToSysId
+    if (-not [string]::IsNullOrWhiteSpace($closedByResolved) -and $roster.Contains($closedByResolved.Trim())) {
+        return $closedByResolved.Trim()
     }
 
     $candidates = @()
@@ -75,7 +83,8 @@ function Get-RequestResolver {
             continue
         }
 
-        $taskClosedBy = Get-SnRowProperty -Row $task -Name 'closed_by'
+        $taskClosedBy = Resolve-SnPersonKey -Value (Get-SnRowProperty -Row $task -Name 'closed_by') `
+            -PersonToSysId $PersonToSysId
         if ([string]::IsNullOrWhiteSpace($taskClosedBy)) {
             continue
         }
@@ -88,8 +97,8 @@ function Get-RequestResolver {
     }
 
     if ($candidates.Count -eq 0) {
-        if (-not [string]::IsNullOrWhiteSpace($ClosedByKey)) {
-            return $ClosedByKey.Trim()
+        if (-not [string]::IsNullOrWhiteSpace($closedByResolved)) {
+            return $closedByResolved.Trim()
         }
         return $null
     }
