@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Agent leaderboard table sorts by `[Agent Rank]` ascending by default.
 - Extract, transform, and reconciliation exclude tickets opened by **Guest Guest** (`OpenedByExcludeName`). Extract adds `opened_by.name!=Guest Guest`, then drops matching raw rows (and their child rows). Transform drops remaining matches. Browser reconciliation counts drop those openers client-side.
 - Reconciliation (`Test-Reconciliation.ps1` / `Invoke-SnReconciliation`) uses Chrome list.do CSV counts when `AuthMode=Browser` (same login pattern as extract); Aggregate API remains for `AuthMode=Basic`. Resolved queries use numeric state codes (`stateIN6,7` / `state=3`); BSI exclusion for ListDo counts is applied client-side after CSV download.
 - `ServiceOfferingName` updated to **AAES North America User IT Workplace** (confirmed ServiceNow value).
