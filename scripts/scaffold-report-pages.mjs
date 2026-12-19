@@ -689,7 +689,7 @@ function buildPages() {
         [
           columnProj('FactTicket', 'TicketNumber'),
           columnProj('FactTicket', 'Priority'),
-          columnProj('FactTicket', 'AssignedToKey'),
+          columnProj('FactTicket', 'AssignedToKey', 'Assigned To'),
           columnProj('FactTicket', 'ResolveVsTargetPct'),
           columnProj('FactTicket', 'OpenedDate'),
           columnProj('FactTicket', 'State'),
@@ -705,7 +705,7 @@ function buildPages() {
           columnProj('FactTicket', 'State'),
           columnProj('FactTicket', 'IsOnHold'),
           columnProj('FactTicket', 'BusinessDaysSinceUpdate'),
-          columnProj('FactTicket', 'AssignedToKey'),
+          columnProj('FactTicket', 'AssignedToKey', 'Assigned To'),
         ],
         { x: 16, y: 416, z: 7000, width: 900, height: 288, tabOrder: 7000 },
         'Aged On Hold',
