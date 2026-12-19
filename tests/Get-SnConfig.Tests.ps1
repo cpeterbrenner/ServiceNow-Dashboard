@@ -38,6 +38,7 @@ Describe 'Get-SnConfig' {
         $config.Roster.Count | Should -Be 2
         $config.Absences.Count | Should -Be 0
         $config.Channels.Count | Should -Be 6
+        $config.VipUsers.Count | Should -Be 0
         $config.ScoreConfig.Count | Should -Be 8
 
         $weightSum = ($config.ScoreConfig | Measure-Object -Property Weight -Sum).Sum
@@ -96,6 +97,44 @@ Bad Agent,00000000000000000000000000000099,badagent,2026-06-01,2026-01-01
             Write-Utf8NoBom -Path (Join-Path $temp 'roster.csv') -Content $content
 
             { Get-SnConfig -ConfigRoot $temp } | Should -Throw -ExpectedMessage '*roster.csv row 2*EndDate*before StartDate*'
+        }
+        finally {
+            Remove-Item -LiteralPath $temp -Recurse -Force
+        }
+    }
+
+    It 'throws when vip.csv is missing' {
+        $temp = New-TempConfigRoot
+        try {
+            Remove-Item -LiteralPath (Join-Path $temp 'vip.csv') -Force
+            { Get-SnConfig -ConfigRoot $temp } | Should -Throw -ExpectedMessage '*vip.csv*'
+        }
+        finally {
+            Remove-Item -LiteralPath $temp -Recurse -Force
+        }
+    }
+
+    It 'throws when vip.csv has a blank VipName' {
+        $temp = New-TempConfigRoot
+        try {
+            Write-Utf8NoBom -Path (Join-Path $temp 'vip.csv') -Content "VipName,Extra`n,placeholder`n"
+            { Get-SnConfig -ConfigRoot $temp } | Should -Throw -ExpectedMessage '*vip.csv row 2*VipName is required*'
+        }
+        finally {
+            Remove-Item -LiteralPath $temp -Recurse -Force
+        }
+    }
+
+    It 'throws when vip.csv has a duplicate VipName' {
+        $temp = New-TempConfigRoot
+        try {
+            $content = @'
+VipName
+Jane Doe
+jane doe
+'@
+            Write-Utf8NoBom -Path (Join-Path $temp 'vip.csv') -Content $content
+            { Get-SnConfig -ConfigRoot $temp } | Should -Throw -ExpectedMessage '*vip.csv row 3*duplicate VipName*'
         }
         finally {
             Remove-Item -LiteralPath $temp -Recurse -Force

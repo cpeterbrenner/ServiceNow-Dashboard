@@ -10,3 +10,5 @@ Invoke-Pester ./tests
 | File | Covers |
 | --- | --- |
 | `Get-SnConfig.Tests.ps1` | Config load and validation (Phase 1) |
+| `Get-SnCallerDisplayName.Tests.ps1` | Caller / requested_for display name for VIP matching |
+| `Test-SnVipName.Tests.ps1` | VIP name match against `config/vip.csv` |

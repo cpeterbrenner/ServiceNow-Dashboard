@@ -14,6 +14,7 @@ This brief defines how the AAES North American IT help desk will measure effecti
 | Scope filter | Service offering = “AAES North America User IT Workplace” |
 | Exclusion | Any ticket whose Company name starts with “BSI” is excluded everywhere. Any ticket opened by **Guest Guest** is excluded everywhere |
 | Team definition | A roster CSV maintained by Peter (name, ServiceNow user sys\_id, start and end dates). One group, no tiers, same targets for all |
+| VIP list | A `vip.csv` maintained by Peter. Each row is a VIP user’s display name. The VIP Tickets page lists currently open tickets whose caller (incidents) or requested\_for (requests) matches that name |
 | Targets | Defined by Peter in a config table, computed from timestamps (no ServiceNow SLA records) |
 | Business hours | Monday to Friday, 8:00 AM to 5:00 PM Eastern, with a holiday table |
 | Clock rules | All response and resolution targets run on business hours, P1 and P2 included. On Hold and Awaiting User time counts toward resolution (no pause). Aged On Hold is reported separately |
@@ -65,6 +66,7 @@ The starting targets for FCR (70%) and reopen rate (under 5%) reflect commonly c
 - **In scope.** service\_offering is “AAES North America User IT Workplace”, company name does not start with “BSI” (empty company is kept), opener is not Guest Guest, and the ticket was opened within the 12-month window or is still open.
 - **Team ticket.** A ticket where the attributed agent appears in the roster and was active on the relevant date. Team-level totals use all in-scope tickets; agent views use only roster agents.
 - **Resolved.** Incident state Resolved or Closed with resolved\_at populated. Requested Item state Closed Complete (closed\_at populated). Closed Incomplete and Cancelled requests are excluded from compliance and time metrics but counted in volume.
+- **VIP ticket.** The person the ticket is for is on `config/vip.csv`. Incidents match `caller_id.name` (or the list.do display name in `caller_id`); Requested Items match `requested_for.name` (or `requested_for`). Comparison is trimmed and case-insensitive. The transform writes `CallerName` and `IsVip` (1 or 0).
 - **First response.** The earliest of: the first customer-visible comment by anyone other than the caller; the first change of state away from New; or the resolution time. Work notes do not count. The build uses the best available source (see the data model).
 - **Business minutes.** Minutes between two timestamps that fall Monday to Friday, 8:00 AM to 5:00 PM Eastern, excluding holidays in the holiday table. One business day = 540 business minutes.
 - **Clock type.** Each target row in the config table says whether it is measured in calendar minutes or business minutes. All targets use the business clock. The column exists so a 24x7 target can be added later without code changes.
@@ -142,8 +144,8 @@ The login and the config files are the only inputs Peter maintains; everything e
 
 | Table | Purpose | Key fields to request (`sysparm_fields`) |
 | --- | --- | --- |
-| `incident` | Incidents | sys\_id, number, opened\_at, opened\_by, caller\_id, caller\_id.user\_name, company, company.name, service\_offering.name, priority, state, contact\_type, category, subcategory, assigned\_to, assignment\_group.name, resolved\_at, resolved\_by, closed\_at, reopen\_count, reassignment\_count, hold\_reason, sys\_updated\_on |
-| `sc_req_item` | Requested Items | sys\_id, number, opened\_at, opened\_by, requested\_for, requested\_for.user\_name, company, company.name, service\_offering.name, priority, state, contact\_type, cat\_item.name, assigned\_to, closed\_at, closed\_by, reassignment\_count, sys\_updated\_on |
+| `incident` | Incidents | sys\_id, number, opened\_at, opened\_by, caller\_id, caller\_id.name, caller\_id.user\_name, company, company.name, service\_offering.name, priority, state, contact\_type, category, subcategory, assigned\_to, assignment\_group.name, resolved\_at, resolved\_by, closed\_at, reopen\_count, reassignment\_count, hold\_reason, sys\_updated\_on |
+| `sc_req_item` | Requested Items | sys\_id, number, opened\_at, opened\_by, requested\_for, requested\_for.name, requested\_for.user\_name, company, company.name, service\_offering.name, priority, state, contact\_type, cat\_item.name, assigned\_to, closed\_at, closed\_by, reassignment\_count, sys\_updated\_on |
 | `sc_task` | Catalog Tasks (agent attribution for requests) | sys\_id, number, request\_item, assigned\_to, opened\_at, closed\_at, closed\_by, state, reassignment\_count, sys\_updated\_on |
 | `sys_journal_field` | Customer-visible comments (first response) | element\_id, name, element, sys\_created\_on, sys\_created\_by |
 | `sys_audit` or `metric_instance` | State changes away from New (first response) | Whichever the login can read; see Phase 2 |
@@ -165,7 +167,7 @@ Base ticket query (incident shown; sc\_req\_item is the same): `service_offering
 
 | Table | Grain | Key columns |
 | --- | --- | --- |
-| `FactTicket` | One row per Incident or Requested Item | TicketKey (sys\_id), TicketNumber, TicketType, Priority, State, IsOpen, IsResolved, IsCancelled, ContactType, IsLiveChannel, Category, Subcategory, CatalogItem, CompanyName, OpenedAtET, OpenedDate, EndAtET, EndDate, OpenedByKey, AssignedToKey, ResolvedByKey, FirstResponderKey, FirstResponseAtET, FirstResponseSource, ResponseMin, ResolveMin, ResponseTargetMin, ResolveTargetMin, ClockType, MetResponse, MetResolve, ResolveVsTargetPct, ReassignmentCount, ReopenCount, IsReassigned, IsReopened, FCREligible, IsFCR, IsOnHold, BusinessDaysSinceUpdate, CallerKey |
+| `FactTicket` | One row per Incident or Requested Item | TicketKey (sys\_id), TicketNumber, TicketType, Priority, State, IsOpen, IsResolved, IsCancelled, ContactType, IsLiveChannel, Category, Subcategory, CatalogItem, CompanyName, OpenedAtET, OpenedDate, EndAtET, EndDate, OpenedByKey, AssignedToKey, ResolvedByKey, FirstResponderKey, FirstResponseAtET, FirstResponseSource, ResponseMin, ResolveMin, ResponseTargetMin, ResolveTargetMin, ClockType, MetResponse, MetResolve, ResolveVsTargetPct, ReassignmentCount, ReopenCount, IsReassigned, IsReopened, FCREligible, IsFCR, IsOnHold, BusinessDaysSinceUpdate, CallerKey, CallerName, IsVip |
 | `DimDate` | One row per calendar day, 13 months back to 1 month ahead | Date, Year, MonthStart, WeekStart (Monday), IsBusinessDay, IsHoliday, BusinessDayIndex (running count of business days) |
 | `DimAgent` | One row per roster agent | AgentKey (sys\_id), AgentName, UserName, StartDate, EndDate, IsActive |
 | `DimAgentDay` | One row per agent per business day active | AgentKey, Date, IsAbsent |
@@ -288,16 +290,17 @@ The composite score uses one measure per component score (reading Weight, FloorO
 
 ## Report pages
 
-Six pages, each built for one audience and one question. Every page carries the same slicers in the same place (period, ticket type, priority) and a “data as of” stamp from RunLog. No row-level security is needed because the leaderboard is open to everyone.
+Seven pages, each built for one audience and one question. Every page carries the same slicers in the same place (period, ticket type, priority) and a “data as of” stamp from RunLog. No row-level security is needed because the leaderboard is open to everyone.
 
 | Page | Primary audience | Question it answers | Visuals |
 | --- | --- | --- | --- |
 | 1. Executive summary | Peter, senior leadership | Are we meeting our service targets, and which way is it moving? | Five KPI cards (FCR %, Resolve Target Met %, Response Target Met %, Open and aged backlog, Reopen Rate %), each with target, prior period and a 13-month sparkline. Line chart: monthly Resolve Target Met % and FCR % against target lines. Column chart: tickets created vs resolved per month with net flow. Slicers: period, ticket type |
 | 2. Operations queue | Team leads, agents | What needs attention today? | Matrix: open tickets by priority (rows) and age band (columns), conditional formatting on aged cells. Table: open tickets at or past 80% of their resolution target, sorted by percent of target used. Table: Aged On Hold (On Hold or Awaiting User, business days since last update). Cards: unassigned open tickets, created today, resolved today |
-| 3. Agent leaderboard | Everyone | How does each agent perform on a balanced view? | Table: rank, agent, composite score, the eight component scores (data bars), tickets resolved, ranked or “Not ranked” flag, 30-day trend arrow. Scatter: median time to resolve (x) vs reopen rate (y), bubble size = resolved count. Window toggle: 30 or 90 days |
-| 4. Agent detail | Agents, team leads in one-to-ones | Where does this agent stand against the team, and what should they work on? | Agent slicer. Cards: each headline metric for the agent with team value beside it. Line chart: agent vs team composite by week. Bar chart: agent tickets by category. Table: agent’s open queue with age and target status |
-| 5. Trends and demand | Peter, leadership | What is driving the workload, and where would problem management or self-service help? | Stacked area: weekly volume by channel. Heatmap: arrivals by weekday and hour (Eastern). Bar: top 10 categories with change vs prior period. Table: repeat callers (5 or more incidents in 30 days). Line: shift-left % by month |
-| 6. Data health | Peter | Can I trust today’s numbers? | RunLog table (last 30 runs, rows, status). Cards: tickets missing first response source, resolved tickets with a non-roster resolver, rows excluded by the BSI rule, tickets with no company. Hidden from other audiences by page visibility |
+| 3. VIP Tickets | Peter, team leads | Which VIP users currently have open tickets? | Table: open tickets whose caller or requested\_for name is on `config/vip.csv`. Columns: ticket number, type, priority, state, VIP name, assigned to, opened date, business days since update, company |
+| 4. Agent leaderboard | Everyone | How does each agent perform on a balanced view? | Table: rank, agent, composite score, the eight component scores (data bars), tickets resolved, ranked or “Not ranked” flag, 30-day trend arrow. Scatter: median time to resolve (x) vs reopen rate (y), bubble size = resolved count. Window toggle: 30 or 90 days |
+| 5. Agent detail | Agents, team leads in one-to-ones | Where does this agent stand against the team, and what should they work on? | Agent slicer. Cards: each headline metric for the agent with team value beside it. Line chart: agent vs team composite by week. Bar chart: agent tickets by category. Table: agent’s open queue with age and target status |
+| 6. Trends and demand | Peter, leadership | What is driving the workload, and where would problem management or self-service help? | Stacked area: weekly volume by channel. Heatmap: arrivals by weekday and hour (Eastern). Bar: top 10 categories with change vs prior period. Table: repeat callers (5 or more incidents in 30 days). Line: shift-left % by month |
+| 7. Data health | Peter | Can I trust today’s numbers? | RunLog table (last 30 runs, rows, status). Cards: tickets missing first response source, resolved tickets with a non-roster resolver, rows excluded by the BSI rule, tickets with no company. Hidden from other audiences by page visibility |
 
 ### Design conventions
 
@@ -319,7 +322,7 @@ Eight phases, each a self-contained prompt. Run them in order, one per Cursor Ag
 - [ ] In Power BI Desktop: Options, Preview features, enable "Power BI Project (.pbip) save option" and "Store semantic model using TMDL format" if they are still listed as preview
 - [ ] Store your ServiceNow username and password with Set-SnCredential.ps1 (Phase 2). Your login uses username and password, so Basic authentication over HTTPS works as designed
 - [ ] Export this document to Markdown and save it as `docs\BRIEF.md` in an empty project folder, then open that folder in Cursor
-- [ ] Fill in `config\roster.csv` and `config\holidays.csv` after Phase 1 creates them
+- [ ] Fill in `config\roster.csv`, `config\holidays.csv`, and `config\vip.csv` after Phase 1 creates them
 
 ### Phase 0: Project scaffold and Cursor rules
 
@@ -328,7 +331,7 @@ Read @docs/BRIEF.md in full. It is the design for a help desk metrics pipeline: 
 
 Create this project structure (empty files where content comes in later phases):
 
-config/            settings.json, targets.csv, holidays.csv, roster.csv, absences.csv, channels.csv, score_config.csv
+config/            settings.json, targets.csv, holidays.csv, roster.csv, absences.csv, channels.csv, vip.csv, score_config.csv
 src/SnMetrics/     SnMetrics.psd1, SnMetrics.psm1, Public/, Private/
 scripts/           Set-SnCredential.ps1, Invoke-SnExtract.ps1, Invoke-SnTransform.ps1, Invoke-DailyRun.ps1, Register-DailyTask.ps1, Test-Reconciliation.ps1
 tests/             (Pester 5 tests, one file per public function)
@@ -373,10 +376,11 @@ Using @docs/BRIEF.md, populate the config files and add a loader.
    Request,5,540,Business,2700,Business
 3. config/holidays.csv (Date,Name) with US federal holidays for the 12 months back and 12 months ahead as a starting point, marked in the README as "Peter must confirm".
 4. config/roster.csv (AgentName,UserSysId,UserName,StartDate,EndDate) with two example rows and a comment in the README on how to find a user sys_id.
+4a. config/vip.csv (VipName) with a header and no example names. Peter adds one VIP display name per row.
 5. config/absences.csv (UserSysId,Date) header only.
 6. config/channels.csv (ContactType,IsLive): phone,true; walk-in,true; chat,true; email,false; self-service,false; virtual_agent,false.
 7. config/score_config.csv (Component,Weight,Direction,FloorOrCeiling,Target,MinSample) with the eight components, weights and anchors from the composite score section of the brief. Productivity row: Direction "Relative", Target 75 (percentile), FloorOrCeiling blank.
-8. Public function Get-SnConfig that loads and validates all files: required keys present, weights sum to 100, targets cover priorities 1 to 5 for both types, roster dates valid, holiday dates unique. Throw a clear error naming the file and row on any failure.
+8. Public function Get-SnConfig that loads and validates all files: required keys present, weights sum to 100, targets cover priorities 1 to 5 for both types, roster dates valid, holiday dates unique, VIP names unique. Throw a clear error naming the file and row on any failure.
 9. Pester tests for Get-SnConfig, including one failing case per validation.
 ```
 

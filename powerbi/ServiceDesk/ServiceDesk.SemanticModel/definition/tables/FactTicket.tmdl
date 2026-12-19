@@ -255,6 +255,18 @@ table FactTicket
 		summarizeBy: none
 		sourceColumn: CallerKey
 
+	column CallerName
+		dataType: string
+		lineageTag: 3c8a1f47-9d62-5b10-8e4a-7c15d09b2a61
+		summarizeBy: none
+		sourceColumn: CallerName
+
+	column IsVip
+		dataType: int64
+		lineageTag: 8b4e2d91-6a70-51c3-9f28-4d07e6b1c5a2
+		summarizeBy: none
+		sourceColumn: IsVip
+
 	column OpenedBusinessDayIndex
 		dataType: int64
 		lineageTag: 285fbcfa-1f9e-5362-b361-67797c1725a5
@@ -308,6 +320,8 @@ table FactTicket
 				            IsOnHold = Int64.Type,
 				            BusinessDaysSinceUpdate = Int64.Type,
 				            CallerKey = text,
+				            CallerName = text,
+				            IsVip = Int64.Type,
 				            OpenedBusinessDayIndex = Int64.Type
 				        ],
 				        {}
@@ -365,6 +379,8 @@ table FactTicket
 				                    {"IsOnHold", Int64.Type},
 				                    {"BusinessDaysSinceUpdate", Int64.Type},
 				                    {"CallerKey", type text},
+				                    {"CallerName", type text},
+				                    {"IsVip", Int64.Type},
 				                    {"OpenedBusinessDayIndex", Int64.Type}},
 				                "en-US"
 				            )

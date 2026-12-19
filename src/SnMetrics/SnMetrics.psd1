@@ -28,6 +28,8 @@
         'New-SnBsiExclusionClause'
         'New-SnOpenedByExclusionClause'
         'Test-SnOpenedByExcluded'
+        'Get-SnCallerDisplayName'
+        'Test-SnVipName'
         'New-SnTicketQuery'
         'Get-SnExtractFieldList'
         'Merge-SnRawRecords'

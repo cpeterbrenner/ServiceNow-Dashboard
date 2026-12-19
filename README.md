@@ -26,8 +26,9 @@ Measure help desk effectiveness with twelve ITIL-aligned metrics (plus a CSAT pl
 4. **Roster** — replace the example rows in `config/roster.csv` (`AgentName`, `UserSysId`, `UserName`, `StartDate`, `EndDate`). Leave `EndDate` blank for current agents. To find a user `sys_id`, open the user record in ServiceNow — the id is in the URL (`sys_id=…`) or add the Sys ID column on a `sys_user` list view.
 5. **Holidays** — `config/holidays.csv` is seeded with US federal holidays (observed dates where the holiday falls on a weekend) for about 12 months back and 12 months ahead. **Peter must confirm** these against the AAES calendar before relying on business-hours metrics.
 6. **Optional absences** — add PTO days to `config/absences.csv` (`UserSysId`, `Date`) so productivity scoring is fair.
-7. **Access probe (Basic / REST only)** — `Test-SnAccess` still uses the Table API. With default `AuthMode=Browser` (list.do), skip it for the ticket extract path, or set `AuthMode=Basic` temporarily if you need `data/state/access.json` for first-response source selection.
-8. **Validate config**:
+7. **VIP users** — add display names to `config/vip.csv` (`VipName`), one name per row, matching ServiceNow caller / requested-for names. Re-run extract and transform after edits so the VIP Tickets page can list their open tickets.
+8. **Access probe (Basic / REST only)** — `Test-SnAccess` still uses the Table API. With default `AuthMode=Browser` (list.do), skip it for the ticket extract path, or set `AuthMode=Basic` temporarily if you need `data/state/access.json` for first-response source selection.
+9. **Validate config**:
    ```powershell
    Get-SnConfig
    Invoke-Pester ./tests
@@ -105,21 +106,22 @@ Schedule Power BI service refresh about an hour later if you use `-CopyTo` with 
 1. Ensure curated CSV files exist under `data/curated/` (and config under `config/`) after a successful transform.
 2. Open `powerbi/ServiceDesk/ServiceDesk.pbip` in Power BI Desktop (enable Project / TMDL preview features if still listed).
 3. Set the `DataFolder` parameter to the absolute path of `data/curated` and `ConfigFolder` to the absolute path of `config` (or the synced `-CopyTo` folders). See `powerbi/README.md`.
-4. Refresh the model. Build the six pages using [docs/REPORT_BUILD.md](docs/REPORT_BUILD.md). Measure DAX: [docs/MEASURES.md](docs/MEASURES.md).
+4. Refresh the model. Build the seven pages using [docs/REPORT_BUILD.md](docs/REPORT_BUILD.md). Measure DAX: [docs/MEASURES.md](docs/MEASURES.md).
 
-## Changing targets, weights, roster and holidays
+## Changing targets, weights, roster, holidays and VIPs
 
 | Change | File | Notes |
 | --- | --- | --- |
 | Response / resolve targets | `config/targets.csv` | Priorities 1–5 for Incident and Request; clocks are Business minutes |
 | Composite score weights / anchors | `config/score_config.csv` | Weights must sum to **100**; `Get-SnConfig` enforces this |
 | Agents on the leaderboard | `config/roster.csv` | Must use ServiceNow user `sys_id` values |
+| VIP users | `config/vip.csv` | `VipName` is the ServiceNow display name; unique, case-insensitive |
 | Business-day calendar | `config/holidays.csv` | Unique dates; confirm AAES list |
 | Live channels for FCR | `config/channels.csv` | `IsLive=true` for phone, walk-in, chat |
 | PTO / absences | `config/absences.csv` | Optional; affects productivity score |
 | Instance, offering, overlap, etc. | `config/settings.json` | No secrets |
 
-After edits, re-run transform (or the full daily run) so curated fact/dim tables pick up roster, holiday, and target-driven flags. `DimTarget` and `ConfigScore` in the Power BI model read directly from `ConfigFolder` (`targets.csv`, `score_config.csv`), so weight/anchor/target edits apply on the next model refresh without rewriting curated copies.
+After edits, re-run transform (or the full daily run) so curated fact/dim tables pick up roster, holiday, VIP, and target-driven flags. A full extract is needed after adding VIP names if raw files were captured before `caller_id.name` / `requested_for.name` were added to the extract fields. `DimTarget` and `ConfigScore` in the Power BI model read directly from `ConfigFolder` (`targets.csv`, `score_config.csv`), so weight/anchor/target edits apply on the next model refresh without rewriting curated copies.
 
 ## How each metric is calculated
 
