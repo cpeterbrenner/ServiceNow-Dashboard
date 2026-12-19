@@ -61,8 +61,9 @@ function measureProj(nameOrSpec) {
   return proj;
 }
 
-function columnProj(entity, property) {
-  return {
+function columnProj(entity, property, display) {
+  const label = display ?? property;
+  const proj = {
     field: {
       Column: {
         Expression: { SourceRef: { Entity: entity } },
@@ -70,8 +71,12 @@ function columnProj(entity, property) {
       },
     },
     queryRef: `${entity}.${property}`,
-    nativeQueryRef: property,
+    nativeQueryRef: label,
   };
+  if (label !== property) {
+    proj.displayName = label;
+  }
+  return proj;
 }
 
 function cardVisual(name, measureNames, position) {
@@ -284,7 +289,7 @@ function lineChart(name, categoryEntity, categoryProp, measures, position, title
   };
 }
 
-function clusteredColumn(name, categoryEntity, categoryProp, measures, position, title) {
+function clusteredColumn(name, categoryEntity, categoryProp, measures, position, title, categoryDisplay) {
   return {
     $schema: SCHEMA.visual,
     name,
@@ -294,7 +299,7 @@ function clusteredColumn(name, categoryEntity, categoryProp, measures, position,
       query: {
         queryState: {
           Category: {
-            projections: [columnProj(categoryEntity, categoryProp)],
+            projections: [columnProj(categoryEntity, categoryProp, categoryDisplay)],
           },
           Y: { projections: measures.map(measureProj) },
         },
@@ -635,6 +640,7 @@ function buildPages() {
         ['Tickets Created', 'Tickets Resolved', 'Net Flow'],
         { x: 648, y: 248, z: 7000, width: 616, height: 400, tabOrder: 7000 },
         'Volume',
+        'Month',
       ),
       textboxVisual(
         visualId(),

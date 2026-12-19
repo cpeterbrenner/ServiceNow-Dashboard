@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "DimDate.MonthStart",
-              "nativeQueryRef": "MonthStart"
+              "nativeQueryRef": "Month",
+              "displayName": "Month"
             }
           ]
         },
