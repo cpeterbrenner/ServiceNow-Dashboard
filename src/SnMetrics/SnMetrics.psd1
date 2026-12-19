@@ -30,6 +30,7 @@
         'New-SnOpenedByExclusionClause'
         'Test-SnOpenedByExcluded'
         'Get-SnCallerDisplayName'
+        'Get-SnAssigneeDisplayName'
         'Test-SnVipName'
         'New-SnTicketQuery'
         'Get-SnExtractFieldList'

@@ -57,8 +57,8 @@ Design conventions from the brief: green / amber / red only for target status (m
 | # | Visual | Type | Fields / measures | Sort / format | Notes |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Open by age | Matrix | Rows: `FactTicket[Priority]`; Columns: age band (see below); Values: count of open tickets | Conditional format aged columns (11–20, over 20) amber/red | Filter `State` not in Closed / Resolved / Closed Complete / Fulfilled / Closed Incomplete / Closed Skipped / Cancelled / Canceled (scaffold uses `[Open Backlog]` by priority until age bands exist) |
-| 2 | At risk (≥ 80% of resolve target) | Table | `TicketNumber`, `Priority`, `AssignedToKey` / agent name via lookup, `ResolveVsTargetPct`, `OpenedDate`, `State` | Sort `ResolveVsTargetPct` descending | Filter `State` not in Closed / Resolved / Closed Complete / Fulfilled / Closed Incomplete / Closed Skipped / Cancelled / Canceled; `ResolveVsTargetPct >= 80` |
-| 3 | Aged On Hold | Table | Same ticket fields + `BusinessDaysSinceUpdate`, `IsOnHold` | Sort `BusinessDaysSinceUpdate` descending | Filter `State` not in Closed / Resolved / Closed Complete / Fulfilled / Closed Incomplete / Closed Skipped / Cancelled / Canceled; `IsOnHold = 1`; flag rows > 5 business days since update |
+| 2 | At risk (≥ 80% of resolve target) | Table | `TicketNumber`, `Priority`, `AssignedToName` as Assigned To, `ResolveVsTargetPct`, `OpenedDate`, `State` | Sort `ResolveVsTargetPct` descending | Filter `State` not in Closed / Resolved / Closed Complete / Fulfilled / Closed Incomplete / Closed Skipped / Cancelled / Canceled; `ResolveVsTargetPct >= 80`. `AssignedToName` is the ServiceNow display name, including assignees who are not on the roster |
+| 3 | Aged On Hold | Table | Same ticket fields (`AssignedToName` as Assigned To) + `BusinessDaysSinceUpdate`, `IsOnHold` | Sort `BusinessDaysSinceUpdate` descending | Filter `State` not in Closed / Resolved / Closed Complete / Fulfilled / Closed Incomplete / Closed Skipped / Cancelled / Canceled; `IsOnHold = 1`; flag rows > 5 business days since update |
 | 4 | Unassigned open | Card | Count of open tickets with blank `AssignedToKey` | | Filter `State` not in Closed / Resolved / Closed Complete / Fulfilled / Closed Incomplete / Closed Skipped / Cancelled / Canceled; blank `AssignedToKey` |
 | 5 | Created today | Card | `[Tickets Created]` with DimDate filtered to today | | |
 | 6 | Resolved today | Card | `[Tickets Resolved]` with DimDate filtered to today | | |
@@ -78,7 +78,7 @@ Fill `config/vip.csv` with one `VipName` per row (ServiceNow display name). Re-r
 
 | # | Visual | Type | Fields / measures | Sort / format | Notes |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Open VIP tickets | Table | `TicketNumber`, `TicketType`, `Priority`, `State`, `CallerName` (VIP), `AssignedToKey` as Assigned To, `OpenedDate`, `BusinessDaysSinceUpdate`, `CompanyName` | Sort `OpenedDate` ascending | Filter `State` not in Closed / Resolved / Closed Complete / Fulfilled / Closed Incomplete / Closed Skipped / Cancelled / Canceled; `IsVip = 1`. Hide the Total row |
+| 1 | Open VIP tickets | Table | `TicketNumber`, `TicketType`, `Priority`, `State`, `CallerName` (VIP), `AssignedToName` as Assigned To, `OpenedDate`, `BusinessDaysSinceUpdate`, `CompanyName` | Sort `OpenedDate` ascending | Filter `State` not in Closed / Resolved / Closed Complete / Fulfilled / Closed Incomplete / Closed Skipped / Cancelled / Canceled; `IsVip = 1`. Hide the Total row |
 
 ---
 

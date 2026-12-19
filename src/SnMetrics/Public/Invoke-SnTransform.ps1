@@ -6,8 +6,8 @@ function Invoke-SnTransform {
 
     .DESCRIPTION
         Loads config and data/raw, applies defensive BSI/service_offering/opened_by scope drops,
-        computes status flags, first response, targets, FCR, request resolvers, and VIP
-        caller flags, then writes FactTicket, DimDate, DimAgent, DimAgentDay, DimTarget, and
+        computes status flags, first response, targets, FCR, request resolvers, VIP
+        caller flags, and AssignedToName, then writes FactTicket, DimDate, DimAgent, DimAgentDay, DimTarget, and
         ConfigScore to data/curated (UTF-8 no BOM). Also writes docs/validation-sample.csv
         (up to 25 resolved tickets). Logs FirstResponseSource distribution.
 
@@ -160,6 +160,22 @@ function Invoke-SnTransform {
             }
         }
     }
+    $sysIdToName = [hashtable]::new([System.StringComparer]::OrdinalIgnoreCase)
+    foreach ($agent in @($config.Roster)) {
+        $sysId = [string]$agent.UserSysId
+        $agentName = [string]$agent.AgentName
+        if (-not [string]::IsNullOrWhiteSpace($sysId) -and -not [string]::IsNullOrWhiteSpace($agentName)) {
+            $sysIdToName[$sysId] = $agentName
+        }
+    }
+    foreach ($u in @($sysUsers)) {
+        $id = Get-SnRowProperty -Row $u -Name 'sys_id'
+        $displayName = Get-SnRowProperty -Row $u -Name 'name'
+        if (-not [string]::IsNullOrWhiteSpace($id) -and -not [string]::IsNullOrWhiteSpace($displayName) -and
+            -not $sysIdToName.ContainsKey($id)) {
+            $sysIdToName[$id] = $displayName
+        }
+    }
 
     $sourceOrder = @($Settings.FirstResponseSourceOrder | ForEach-Object { [string]$_ })
     $tzId = [string]$Settings.TimeZoneId
@@ -262,6 +278,7 @@ function Invoke-SnTransform {
             -PersonToSysId $personToSysId
         $assignedToKey = Resolve-SnPersonKey -Value (Get-SnRowProperty -Row $Row -Name 'assigned_to') `
             -PersonToSysId $personToSysId
+        $assignedToName = Get-SnAssigneeDisplayName -Row $Row -SysIdToName $sysIdToName
         $reassignCount = 0
         $reassignText = Get-SnRowProperty -Row $Row -Name 'reassignment_count'
         if (-not [string]::IsNullOrWhiteSpace($reassignText)) {
@@ -321,6 +338,7 @@ function Invoke-SnTransform {
                 EndDate                 = $endDate
                 OpenedByKey             = $openedByKey
                 AssignedToKey           = $assignedToKey
+                AssignedToName          = $assignedToName
                 ResolvedByKey           = $resolvedByKey
                 FirstResponderKey       = $first.FirstResponderKey
                 FirstResponseAtET       = $frEtText
@@ -383,7 +401,7 @@ function Invoke-SnTransform {
         'IsOpen', 'IsResolved', 'IsCancelled', 'ContactType', 'IsLiveChannel',
         'Category', 'Subcategory', 'CatalogItem', 'CompanyName',
         'OpenedAtET', 'OpenedDate', 'EndAtET', 'EndDate',
-        'OpenedByKey', 'AssignedToKey', 'ResolvedByKey', 'FirstResponderKey',
+        'OpenedByKey', 'AssignedToKey', 'AssignedToName', 'ResolvedByKey', 'FirstResponderKey',
         'FirstResponseAtET', 'FirstResponseSource', 'ResponseMin', 'ResolveMin',
         'ResponseTargetMin', 'ResolveTargetMin', 'ClockType',
         'MetResponse', 'MetResolve', 'ResolveVsTargetPct',

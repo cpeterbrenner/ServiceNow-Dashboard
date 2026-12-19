@@ -202,7 +202,11 @@ Describe 'Invoke-SnTransform' {
 
         $facts[0].PSObject.Properties.Name | Should -Contain 'CallerName'
         $facts[0].PSObject.Properties.Name | Should -Contain 'IsVip'
+        $facts[0].PSObject.Properties.Name | Should -Contain 'AssignedToName'
         @($facts | Where-Object { $_.IsVip -eq '1' }).Count | Should -Be 0
+        @($facts | Where-Object { $_.AssignedToName -match '^[0-9a-fA-F]{32}$' }).Count | Should -Be 0
+        ($facts | Where-Object { $_.TicketType -eq 'Incident' } | Select-Object -First 1).AssignedToName |
+            Should -Be 'Example Agent One'
     }
 
     It 'flags tickets whose caller display name is on the VIP list' {
@@ -256,6 +260,7 @@ Describe 'Invoke-SnTransform' {
             $vip = @($facts | Where-Object { $_.TicketNumber -eq 'INC8880001' })
             $vip.Count | Should -Be 1
             $vip[0].CallerName | Should -Be 'Jane VIP'
+            $vip[0].AssignedToName | Should -Be 'Example Agent One'
             $vip[0].IsVip | Should -Be '1'
             $vip[0].IsOpen | Should -Be '1'
             @($facts | Where-Object { $_.TicketNumber -ne 'INC8880001' -and $_.IsVip -eq '1' }).Count |
@@ -264,6 +269,52 @@ Describe 'Invoke-SnTransform' {
         finally {
             Remove-Item -LiteralPath $configRoot -Recurse -Force
         }
+    }
+
+    It 'writes AssignedToName for assignees who are not on the roster' {
+        $incPath = Join-Path $script:Fx.Raw 'incident.csv'
+        $incidents = @(Import-Csv -LiteralPath $incPath)
+        $incidents += [pscustomobject]@{
+            sys_id                  = 'outinc1'
+            number                  = 'INC7770001'
+            opened_at               = '2026-06-11 13:00:00'
+            opened_by               = '00000000000000000000000000000001'
+            'opened_by.name'        = 'Example Agent One'
+            caller_id               = 'caller1'
+            'caller_id.name'        = 'Pat Caller'
+            'caller_id.user_name'   = 'jcaller'
+            company                 = 'co1'
+            'company.name'          = 'Acme Corp'
+            'service_offering.name' = 'AAES North America User IT Workplace'
+            priority                = '3'
+            state                   = '2'
+            contact_type            = 'phone'
+            category                = 'Network'
+            subcategory             = 'VPN'
+            assigned_to             = 'Pat Outside'
+            'assigned_to.name'      = 'Pat Outside'
+            'assignment_group.name' = 'HD'
+            resolved_at             = ''
+            resolved_by             = ''
+            'resolved_by.name'      = ''
+            closed_at               = ''
+            reopen_count            = '0'
+            reassignment_count      = '0'
+            hold_reason             = ''
+            active                  = 'true'
+            sys_updated_on          = '2026-06-11 13:00:00'
+        }
+        Export-SnCsv -InputObject $incidents -Path $incPath
+
+        $asOf = [datetime]::Parse('2026-06-20T17:00:00Z').ToUniversalTime()
+        $result = Invoke-SnTransform -DataRoot $script:Fx.Root -DocsPath $script:Fx.Docs -AsOfUtc $asOf
+        $result.Status | Should -Be 'Success'
+
+        $facts = @(Import-Csv -LiteralPath (Join-Path $script:Fx.Curated 'FactTicket.csv'))
+        $outside = @($facts | Where-Object { $_.TicketNumber -eq 'INC7770001' })
+        $outside.Count | Should -Be 1
+        $outside[0].AssignedToName | Should -Be 'Pat Outside'
+        $outside[0].AssignedToKey | Should -Be 'Pat Outside'
     }
 }
 

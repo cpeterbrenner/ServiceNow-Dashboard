@@ -125,6 +125,12 @@ table FactTicket
 		summarizeBy: none
 		sourceColumn: AssignedToKey
 
+	column AssignedToName
+		dataType: string
+		lineageTag: 4e91c0a7-2b58-5d34-9f16-8c03e7a1b5d2
+		summarizeBy: none
+		sourceColumn: AssignedToName
+
 	column ResolvedByKey
 		dataType: string
 		lineageTag: 4d24e834-4bbb-5954-98c5-a4001d191913
@@ -299,6 +305,7 @@ table FactTicket
 				            EndDate = date,
 				            OpenedByKey = text,
 				            AssignedToKey = text,
+				            AssignedToName = text,
 				            ResolvedByKey = text,
 				            FirstResponderKey = text,
 				            FirstResponseAtET = datetime,
@@ -358,6 +365,7 @@ table FactTicket
 				                    {"EndDate", type date},
 				                    {"OpenedByKey", type text},
 				                    {"AssignedToKey", type text},
+				                    {"AssignedToName", type text},
 				                    {"ResolvedByKey", type text},
 				                    {"FirstResponderKey", type text},
 				                    {"FirstResponseAtET", type datetime},

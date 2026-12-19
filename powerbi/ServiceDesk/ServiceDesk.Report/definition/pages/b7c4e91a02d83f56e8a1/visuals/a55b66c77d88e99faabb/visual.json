@@ -94,10 +94,10 @@
                       "Entity": "FactTicket"
                     }
                   },
-                  "Property": "AssignedToKey"
+                  "Property": "AssignedToName"
                 }
               },
-              "queryRef": "FactTicket.AssignedToKey",
+              "queryRef": "FactTicket.AssignedToName",
               "nativeQueryRef": "Assigned To",
               "displayName": "Assigned To"
             },
