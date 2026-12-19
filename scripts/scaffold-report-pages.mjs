@@ -469,6 +469,13 @@ function centerColumnTotals(visual) {
     },
     selector: { metadata: projection.queryRef },
   }));
+  visual.visual.objects.total = [
+    {
+      properties: {
+        totals: { expr: { Literal: { Value: 'false' } } },
+      },
+    },
+  ];
   return visual;
 }
 
