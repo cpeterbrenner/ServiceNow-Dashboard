@@ -35,6 +35,22 @@ Describe 'Request-SnChromeLogin' {
         $login.ProfileDirectory | Should -Be $script:TempProfile
         $login.InstanceUrl | Should -Be 'https://example.service-now.com'
         $login.PortalUrl | Should -Be 'https://example.service-now.com/sp'
+        $login.DebugPort | Should -BeGreaterThan 1023
+    }
+
+    It 'starts Chrome with a remote debugging port' {
+        $script:StartedArgs = $null
+        $login = Request-SnChromeLogin `
+            -InstanceUrl 'https://example.service-now.com' `
+            -ProfileDirectory $script:TempProfile `
+            -StartProcessCommand {
+                param($FilePath, $ArgumentList)
+                $script:StartedArgs = @($ArgumentList)
+            } `
+            -ReadHostCommand { param($Prompt) 'user-pressed-enter' }
+
+        ($script:StartedArgs -join ' ') | Should -Match '--remote-debugging-port=\d+'
+        $script:StartedArgs | Should -Contain "--remote-debugging-port=$($login.DebugPort)"
     }
 
     It 'Get-SnChromeLoginProfileDirectory tolerates array pollution under StrictMode' {

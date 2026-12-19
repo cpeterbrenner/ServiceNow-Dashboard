@@ -189,6 +189,31 @@ Describe 'Connect-SnBrowserSession wait/timeout (mocked)' {
             (Test-Path -LiteralPath $profile) | Should -BeFalse
         }
     }
+
+    It 'Disconnect-SnBrowserSession leaves a persistent profile when OwnsChrome is false' {
+        InModuleScope SnMetrics {
+            Mock Write-SnLog { }
+            Mock Stop-SnChromeProcess { }
+            $profile = Join-Path ([System.IO.Path]::GetTempPath()) ('SnMetrics-Persist-' + [guid]::NewGuid().ToString('N'))
+            New-Item -ItemType Directory -Path $profile -Force | Out-Null
+            try {
+                $session = [pscustomobject]@{
+                    CookieHeader     = 'JSESSIONID=x'
+                    ChromeProcessId  = $null
+                    ProfileDirectory = $profile
+                    OwnsChrome       = $false
+                }
+                Disconnect-SnBrowserSession -Session $session
+                $session.CookieHeader | Should -BeNullOrEmpty
+                (Test-Path -LiteralPath $profile) | Should -BeTrue
+            }
+            finally {
+                if (Test-Path -LiteralPath $profile) {
+                    Remove-Item -LiteralPath $profile -Recurse -Force
+                }
+            }
+        }
+    }
 }
 
 Describe 'Invoke-SnRequest browser Cookie auth' {

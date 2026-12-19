@@ -235,7 +235,7 @@ function Disconnect-SnBrowserSession {
         }
     }
 
-    if ($null -ne $Session.PSObject.Properties['ProfileDirectory'] -and
+    if ($ownsChrome -and $null -ne $Session.PSObject.Properties['ProfileDirectory'] -and
         -not [string]::IsNullOrWhiteSpace([string]$Session.ProfileDirectory)) {
         Remove-SnChromeProfileDirectory -ProfileDirectory ([string]$Session.ProfileDirectory)
     }

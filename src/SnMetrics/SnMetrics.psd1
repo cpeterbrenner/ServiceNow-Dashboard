@@ -14,6 +14,7 @@
         'Connect-SnBrowserSession'
         'Disconnect-SnBrowserSession'
         'Request-SnChromeLogin'
+        'Get-SnChromeCookieSession'
         'New-SnListDoExportUrl'
         'Wait-SnChromeCsvDownload'
         'ConvertFrom-SnListDoCsv'

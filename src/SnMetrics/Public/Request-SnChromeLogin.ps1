@@ -5,11 +5,13 @@ function Request-SnChromeLogin {
         Opens ServiceNow in Chrome so the user can sign in (KPI export pattern).
 
     .DESCRIPTION
-        Starts Chrome with a dedicated --user-data-dir and navigates to {InstanceUrl}/sp.
-        Prompts the user to press Enter once the portal has loaded and they are signed in
-        (same as Export-ServiceNowIncidents.ps1 / Export-ServiceNowRequestedItems.ps1).
-        Does not capture passwords or cookies. Subsequent list.do CSV exports reuse the
-        same profile directory so the session is available to Chrome.
+        Starts Chrome with a dedicated --user-data-dir, remote debugging, and navigates to
+        {InstanceUrl}/sp. Prompts the user to press Enter once the portal has loaded and they
+        are signed in (same as Export-ServiceNowIncidents.ps1 / Export-ServiceNowRequestedItems.ps1).
+        Does not capture passwords. Subsequent list.do CSV exports reuse the same profile.
+        Get-SnChromeCookieSession reads the signed-in cookies for Table API related-row pulls.
+        Close leftover Chrome windows that use this profile before extract so the debug port
+        can bind.
 
     .PARAMETER InstanceUrl
         ServiceNow instance base URL.
@@ -70,7 +72,9 @@ function Request-SnChromeLogin {
     }
 
     $portalUrl = "$instance/sp"
+    $debugPort = Get-SnFreeTcpPort
     $chromeArgs = @(
+        "--remote-debugging-port=$debugPort"
         "--user-data-dir=$ProfileDirectory"
         '--no-first-run'
         '--no-default-browser-check'
@@ -84,14 +88,24 @@ function Request-SnChromeLogin {
     if ($null -eq $StartProcessCommand) {
         $StartProcessCommand = {
             param($FilePath, $ArgumentList)
-            Start-Process -FilePath $FilePath -ArgumentList $ArgumentList | Out-Null
+            Start-Process -FilePath $FilePath -ArgumentList $ArgumentList -PassThru
         }
     }
 
     # Discard pipeline output so callers receive only the ChromeLogin object
     # (Read-Host returns the typed line; under Set-StrictMode that would otherwise
     # make $login.ProfileDirectory fail with "property cannot be found").
-    $null = & $StartProcessCommand $chromeExe $chromeArgs
+    $started = & $StartProcessCommand $chromeExe $chromeArgs
+    $chromeProcessId = $null
+    if ($null -ne $started) {
+        $startedItems = @($started)
+        foreach ($item in $startedItems) {
+            if ($null -ne $item -and $null -ne $item.PSObject.Properties['Id']) {
+                $chromeProcessId = [int]$item.Id
+                break
+            }
+        }
+    }
 
     if (-not $SkipPrompt) {
         if ($null -eq $ReadHostCommand) {
@@ -109,6 +123,8 @@ function Request-SnChromeLogin {
         ChromePath       = $chromeExe
         ProfileDirectory = $ProfileDirectory
         PortalUrl        = $portalUrl
+        DebugPort        = $debugPort
+        ChromeProcessId  = $chromeProcessId
         ConfirmedAtUtc   = [datetime]::UtcNow.ToString('o')
     }
 }
