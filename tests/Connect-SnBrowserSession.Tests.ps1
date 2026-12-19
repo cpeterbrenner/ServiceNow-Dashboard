@@ -190,6 +190,57 @@ Describe 'Connect-SnBrowserSession wait/timeout (mocked)' {
         }
     }
 
+    It 'Get-SnChromeCookies reads cookies with Storage.getCookies' {
+        InModuleScope SnMetrics {
+            Mock Invoke-RestMethod {
+                [pscustomobject]@{ webSocketDebuggerUrl = 'ws://127.0.0.1:9222/devtools/browser/test' }
+            }
+            Mock Invoke-SnCdpCommand {
+                param($Method)
+                $script:LastCdpMethod = $Method
+                if ($Method -ne 'Storage.getCookies') {
+                    throw "Chrome DevTools Protocol error for ${Method}: '$Method' wasn't found"
+                }
+                return [pscustomobject]@{
+                    cookies = @(
+                        [pscustomobject]@{ name = 'JSESSIONID'; value = 'mock-session'; domain = 'example.service-now.com' }
+                    )
+                }
+            }
+
+            $cookies = @(Get-SnChromeCookies -DebugPort 9222)
+            $script:LastCdpMethod | Should -Be 'Storage.getCookies'
+            $cookies.Count | Should -Be 1
+            $cookies[0].name | Should -Be 'JSESSIONID'
+        }
+    }
+
+    It 'Get-SnChromeCookies falls back to Network.getAllCookies when Storage.getCookies is missing' {
+        InModuleScope SnMetrics {
+            Mock Invoke-RestMethod {
+                [pscustomobject]@{ webSocketDebuggerUrl = 'ws://127.0.0.1:9222/devtools/browser/test' }
+            }
+            Mock Invoke-SnCdpCommand {
+                param($Method)
+                if ($Method -eq 'Storage.getCookies') {
+                    throw "Chrome DevTools Protocol error for Storage.getCookies: 'Storage.getCookies' wasn't found"
+                }
+                if ($Method -eq 'Network.getAllCookies') {
+                    return [pscustomobject]@{
+                        cookies = @(
+                            [pscustomobject]@{ name = 'glide_user'; value = 'mock-user'; domain = 'example.service-now.com' }
+                        )
+                    }
+                }
+                throw "unexpected CDP method $Method"
+            }
+
+            $cookies = @(Get-SnChromeCookies -DebugPort 9222)
+            $cookies.Count | Should -Be 1
+            $cookies[0].name | Should -Be 'glide_user'
+        }
+    }
+
     It 'Disconnect-SnBrowserSession leaves a persistent profile when OwnsChrome is false' {
         InModuleScope SnMetrics {
             Mock Write-SnLog { }

@@ -30,7 +30,7 @@ function Invoke-SnCdpCommand {
     $cts = [System.Threading.CancellationTokenSource]::new([TimeSpan]::FromSeconds($TimeoutSec))
     try {
         $connectTask = $ws.ConnectAsync([Uri]$WebSocketUrl, $cts.Token)
-        $connectTask.GetAwaiter().GetResult()
+        $null = $connectTask.GetAwaiter().GetResult()
 
         $script:SnCdpCommandId++
         $commandId = [int]$script:SnCdpCommandId
@@ -47,7 +47,7 @@ function Invoke-SnCdpCommand {
 
         $sendBytes = [System.Text.Encoding]::UTF8.GetBytes($payload)
         $sendSegment = [ArraySegment[byte]]::new($sendBytes)
-        $ws.SendAsync(
+        $null = $ws.SendAsync(
             $sendSegment,
             [System.Net.WebSockets.WebSocketMessageType]::Text,
             $true,

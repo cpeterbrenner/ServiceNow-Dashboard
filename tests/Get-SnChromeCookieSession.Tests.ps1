@@ -9,6 +9,7 @@ BeforeAll {
 Describe 'Get-SnChromeCookieSession' {
     BeforeEach {
         Mock Write-SnLog { } -ModuleName SnMetrics
+        Mock Write-Host { } -ModuleName SnMetrics
         Mock Start-Sleep { } -ModuleName SnMetrics
         Mock Get-SnChromeDebugTargets {
             @([pscustomobject]@{

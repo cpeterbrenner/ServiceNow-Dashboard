@@ -56,6 +56,9 @@ function Get-SnChromeCookieSession {
         throw 'InstanceUrl is not set. Replace the placeholder in config/settings.json.'
     }
 
+    Write-SnLog -Level INFO -Message "Capturing Chrome SSO cookies for related-row extract (timeout ${TimeoutSec}s)."
+    Write-Host 'Sign-in confirmed. Capturing the Chrome session, then starting the extract...' -ForegroundColor Cyan
+
     $deadline = [datetime]::UtcNow.AddSeconds($TimeoutSec)
     $debugWaitSec = [Math]::Min(20, $TimeoutSec)
     $debugDeadline = [datetime]::UtcNow.AddSeconds($debugWaitSec)
@@ -104,6 +107,9 @@ function Get-SnChromeCookieSession {
         catch {
             $lastError = $_.Exception.Message
             Write-SnLog -Level DEBUG -Message "Chrome cookie session poll: $lastError"
+            if ($lastError -match "wasn't found|Method not found") {
+                throw
+            }
         }
 
         if (-not $sawDebugger -and [datetime]::UtcNow -ge $debugDeadline) {

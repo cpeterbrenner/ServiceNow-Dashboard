@@ -308,12 +308,30 @@ function Get-SnChromeCookies {
         throw 'Chrome DevTools browser WebSocket URL was empty.'
     }
 
-    $result = Invoke-SnCdpCommand -WebSocketUrl $wsUrl -Method 'Network.getAllCookies' -TimeoutSec 15
-    if ($null -eq $result -or $null -eq $result.cookies) {
+    # Chrome 111+ browser-target websockets no longer expose Network.getAllCookies.
+    # Storage.getCookies is the current browser-level cookie command.
+    $result = $null
+    try {
+        $result = Invoke-SnCdpCommand -WebSocketUrl $wsUrl -Method 'Storage.getCookies' -TimeoutSec 15
+    }
+    catch {
+        $message = [string]$_.Exception.Message
+        if ($message -notmatch "wasn't found|Method not found|-32601") {
+            throw
+        }
+        $result = Invoke-SnCdpCommand -WebSocketUrl $wsUrl -Method 'Network.getAllCookies' -TimeoutSec 15
+    }
+
+    if ($null -eq $result) {
         return @()
     }
 
-    return @($result.cookies)
+    $cookieProp = $result.PSObject.Properties['cookies']
+    if ($null -eq $cookieProp -or $null -eq $cookieProp.Value) {
+        return @()
+    }
+
+    return @($cookieProp.Value)
 }
 
 function Stop-SnChromeProcess {
