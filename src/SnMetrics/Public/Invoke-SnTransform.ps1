@@ -5,7 +5,7 @@ function Invoke-SnTransform {
         Transforms raw ServiceNow CSVs into curated fact and dimension tables.
 
     .DESCRIPTION
-        Loads config and data/raw, applies defensive BSI/service_offering scope drops,
+        Loads config and data/raw, applies defensive BSI/service_offering/opened_by scope drops,
         computes status flags, first response, targets, FCR, and request resolvers, then
         writes FactTicket, DimDate, DimAgent, DimAgentDay, DimTarget, and ConfigScore to
         data/curated (UTF-8 no BOM). Also writes docs/validation-sample.csv (up to 25
@@ -80,9 +80,9 @@ function Invoke-SnTransform {
 
     $incScope = Select-SnInScopeTickets -Tickets $incidentsRaw -Settings $Settings
     $reqScope = Select-SnInScopeTickets -Tickets $reqItemsRaw -Settings $Settings
-    Write-SnLog -Level INFO -Message ("Scope drops incidents BSI={0} offering={1}; ritm BSI={2} offering={3}" -f `
-            $incScope.DroppedBsiCount, $incScope.DroppedOfferingCount,
-        $reqScope.DroppedBsiCount, $reqScope.DroppedOfferingCount)
+    Write-SnLog -Level INFO -Message ("Scope drops incidents BSI={0} offering={1} openedBy={2}; ritm BSI={3} offering={4} openedBy={5}" -f `
+            $incScope.DroppedBsiCount, $incScope.DroppedOfferingCount, $incScope.DroppedOpenedByCount,
+        $reqScope.DroppedBsiCount, $reqScope.DroppedOfferingCount, $reqScope.DroppedOpenedByCount)
 
     $dimDate = @(New-SnDimDate -Holidays $config.Holidays -Settings $Settings -AsOfUtc $AsOfUtc)
     $dateIndex = @{}

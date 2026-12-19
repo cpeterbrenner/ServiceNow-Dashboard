@@ -46,4 +46,24 @@ Describe 'Get-SnListDoCount' {
 
         $n | Should -Be 3
     }
+
+    It 'excludes opener rows matching OpenedByExcludeName' {
+        Mock Invoke-SnListDoCsvExport -ModuleName SnMetrics -MockWith {
+            param($Fields)
+            $Fields | Should -Be 'sys_id,opened_by,opened_by.name'
+            @(
+                [pscustomobject]@{ sys_id = 'a'; opened_by = 'Agent One'; 'opened_by.name' = 'Agent One' }
+                [pscustomobject]@{ sys_id = 'b'; opened_by = 'Guest Guest'; 'opened_by.name' = 'Guest Guest' }
+                [pscustomobject]@{ sys_id = 'c'; opened_by = 'Agent Two'; 'opened_by.name' = 'Agent Two' }
+            )
+        }
+
+        $n = Get-SnListDoCount -InstanceUrl 'https://example.service-now.com' `
+            -Table incident -Query 'active=true' `
+            -DestinationPath (Join-Path ([System.IO.Path]::GetTempPath()) 'sn-count-guest.csv') `
+            -ProfileDirectory 'C:\fake\profile' `
+            -OpenedByExcludeName 'Guest Guest'
+
+        $n | Should -Be 2
+    }
 }

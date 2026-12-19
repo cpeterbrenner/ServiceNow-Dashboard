@@ -31,6 +31,7 @@ Describe 'Get-SnConfig' {
         $config = Get-SnConfig -ConfigRoot (Join-Path $repoRoot 'config')
 
         $config.Settings.ServiceOfferingName | Should -Be 'AAES North America User IT Workplace'
+        $config.Settings.OpenedByExcludeName | Should -Be 'Guest Guest'
         $config.Settings.FirstResponseSourceOrder.Count | Should -Be 3
         $config.Targets.Count | Should -Be 10
         $config.Holidays.Count | Should -BeGreaterThan 0

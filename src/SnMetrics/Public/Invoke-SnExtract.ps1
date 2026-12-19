@@ -5,7 +5,8 @@ function Invoke-SnExtract {
         Extracts in-scope ServiceNow tickets and related rows into data/raw CSVs.
 
     .DESCRIPTION
-        Resolves Auto/Full/Incremental mode, applies BSI company exclusion, pulls
+        Resolves Auto/Full/Incremental mode, applies BSI company exclusion and
+        opened_by exclusion for Guest Guest, pulls
         incident and sc_req_item plus related sc_task / journal / state-change rows,
         merges by sys_id into data/raw, applies HistoryMonths retention, advances
         watermarks only after successful writes, and appends a RunLog.csv row.
@@ -179,6 +180,8 @@ function Invoke-SnExtract {
         }
         $exclude = Get-SnExcludedCompanies @excludeParams
         $bsiClause = [string]$exclude.Clause
+        $openedByExcludeName = Get-SnOpenedByExcludeName -Settings $Settings
+        $openedByClause = New-SnOpenedByExclusionClause -OpenedByExcludeName $openedByExcludeName
 
         $clientParams = @{
             Settings = $Settings
@@ -220,6 +223,7 @@ function Invoke-SnExtract {
                 -WatermarkUtc $wm `
                 -OverlapMinutes ([int]$Settings.IncrementalOverlapMinutes) `
                 -BsiClause $bsiClause `
+                -OpenedByClause $openedByClause `
                 -AsOfUtc $startedAt
 
             $fields = Get-SnExtractFieldList -Table $table
@@ -329,12 +333,23 @@ function Invoke-SnExtract {
         Write-SnLog -Level INFO -Message ("Retention dropped incidents={0} ritm={1}" -f `
                 $retained.DroppedIncidentCount, $retained.DroppedReqItemCount)
 
+        $openedByFiltered = Select-SnOpenedByExcludedRawData `
+            -Incidents $retained.Incidents `
+            -ReqItems $retained.ReqItems `
+            -Tasks $retained.Tasks `
+            -Journals $retained.Journals `
+            -StateChanges $retained.StateChanges `
+            -OpenedByExcludeName $openedByExcludeName
+
+        Write-SnLog -Level INFO -Message ("Opened-by exclusion dropped incidents={0} ritm={1}" -f `
+                $openedByFiltered.DroppedIncidentCount, $openedByFiltered.DroppedReqItemCount)
+
         # Write all raw files before advancing watermarks.
-        Export-SnCsv -InputObject $retained.Incidents -Path $paths.incident
-        Export-SnCsv -InputObject $retained.ReqItems -Path $paths.sc_req_item
-        Export-SnCsv -InputObject $retained.Tasks -Path $paths.sc_task
-        Export-SnCsv -InputObject $retained.Journals -Path $paths.journal_comments
-        Export-SnCsv -InputObject $retained.StateChanges -Path $paths.state_changes
+        Export-SnCsv -InputObject $openedByFiltered.Incidents -Path $paths.incident
+        Export-SnCsv -InputObject $openedByFiltered.ReqItems -Path $paths.sc_req_item
+        Export-SnCsv -InputObject $openedByFiltered.Tasks -Path $paths.sc_task
+        Export-SnCsv -InputObject $openedByFiltered.Journals -Path $paths.journal_comments
+        Export-SnCsv -InputObject $openedByFiltered.StateChanges -Path $paths.state_changes
 
         $newIncidentWm = Get-SnMaxSysUpdatedOn -InputObject $fetched['incident'] `
             -Current ([string]$existingWatermarks.incident)
@@ -342,18 +357,18 @@ function Invoke-SnExtract {
             -Current ([string]$existingWatermarks.sc_req_item)
 
         # Prefer max against retained merged sets so watermarks never go backwards.
-        $newIncidentWm = Get-SnMaxSysUpdatedOn -InputObject $retained.Incidents -Current $newIncidentWm
-        $newReqItemWm = Get-SnMaxSysUpdatedOn -InputObject $retained.ReqItems -Current $newReqItemWm
+        $newIncidentWm = Get-SnMaxSysUpdatedOn -InputObject $openedByFiltered.Incidents -Current $newIncidentWm
+        $newReqItemWm = Get-SnMaxSysUpdatedOn -InputObject $openedByFiltered.ReqItems -Current $newReqItemWm
 
         Save-SnWatermarks -Path $watermarksPath -Incident $newIncidentWm -ReqItem $newReqItemWm
         $watermarkSummary = "incident=$newIncidentWm;sc_req_item=$newReqItemWm"
 
         $rowCounts = [ordered]@{
-            incident         = @($retained.Incidents).Count
-            sc_req_item      = @($retained.ReqItems).Count
-            sc_task          = @($retained.Tasks).Count
-            journal_comments = @($retained.Journals).Count
-            state_changes    = @($retained.StateChanges).Count
+            incident         = @($openedByFiltered.Incidents).Count
+            sc_req_item      = @($openedByFiltered.ReqItems).Count
+            sc_task          = @($openedByFiltered.Tasks).Count
+            journal_comments = @($openedByFiltered.Journals).Count
+            state_changes    = @($openedByFiltered.StateChanges).Count
         }
         $rowsByTable = (
             $rowCounts.GetEnumerator() |

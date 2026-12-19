@@ -196,6 +196,13 @@ function Invoke-SnReconciliation {
         # ListDo: omit broken company.name NOT LIKE from the query; count path filters BSI locally.
         $bsiClause = if ($useListDo) { '' } else { [string]$excluded.Clause }
         $companyExcludePrefix = [string]$Settings.CompanyExcludePrefix
+        $openedByExcludeName = Get-SnOpenedByExcludeName -Settings $Settings
+        $openedByClause = if ($useListDo) {
+            ''
+        }
+        else {
+            New-SnOpenedByExclusionClause -OpenedByExcludeName $openedByExcludeName
+        }
 
         $months = @(Get-SnReconciliationMonths -MonthCount $MonthCount -AsOfUtc $AsOfUtc)
         $tableMap = @(
@@ -256,6 +263,7 @@ function Invoke-SnReconciliation {
                         MonthStartTime        = $startTime
                         MonthEndExclusiveTime = $endTime
                         BsiClause             = $bsiClause
+                        OpenedByClause        = $openedByClause
                         StateStyle            = $stateStyle
                     }
                     if ($metric -eq 'Resolved') {
@@ -278,6 +286,7 @@ function Invoke-SnReconciliation {
                             ProfileDirectory     = $profileDir
                             TimeoutSec           = $csvTimeoutSec
                             CompanyExcludePrefix = $companyExcludePrefix
+                            OpenedByExcludeName  = $openedByExcludeName
                         }
                         $apiCount = Get-SnListDoCount @listDoParams
                     }

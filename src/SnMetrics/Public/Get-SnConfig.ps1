@@ -62,7 +62,7 @@ function Get-SnConfig {
 
     $settings = Get-Content -LiteralPath $settingsPath -Raw -Encoding utf8 | ConvertFrom-Json
     $requiredKeys = @(
-        'InstanceUrl', 'ServiceOfferingName', 'CompanyExcludePrefix', 'HistoryMonths',
+        'InstanceUrl', 'ServiceOfferingName', 'CompanyExcludePrefix', 'OpenedByExcludeName', 'HistoryMonths',
         'PageSize', 'IncrementalOverlapMinutes', 'MaxRetries', 'RequestTimeoutSec',
         'CredentialTarget', 'DataRoot', 'FcrWindowBusinessMinutes', 'AgedBacklogBusinessDays',
         'OnHoldStaleBusinessDays', 'BusinessDayStart', 'BusinessDayEnd', 'TimeZoneId',
@@ -92,6 +92,9 @@ function Get-SnConfig {
     }
     if ([int]$settings.CsvDownloadTimeoutSec -lt 1) {
         throw 'settings.json CsvDownloadTimeoutSec must be at least 1.'
+    }
+    if ([string]::IsNullOrWhiteSpace([string]$settings.OpenedByExcludeName)) {
+        throw 'settings.json OpenedByExcludeName must be a non-empty display name.'
     }
 
     $targets = @(Import-Csv -LiteralPath $targetsPath -Encoding utf8)

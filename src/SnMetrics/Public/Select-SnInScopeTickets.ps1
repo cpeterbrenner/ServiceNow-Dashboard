@@ -2,18 +2,19 @@
 function Select-SnInScopeTickets {
     <#
     .SYNOPSIS
-        Defensive transform scope filter: drop BSI companies and wrong service offering.
+        Defensive transform scope filter: drop BSI companies, wrong offering, and excluded openers.
 
     .DESCRIPTION
-        Drops rows whose company.name starts with CompanyExcludePrefix (case-insensitive)
-        or whose service_offering.name differs from ServiceOfferingName. Empty company
-        is kept. Returns kept rows plus drop counts for logging.
+        Drops rows whose company.name starts with CompanyExcludePrefix (case-insensitive),
+        whose service_offering.name differs from ServiceOfferingName, or whose opener
+        matches OpenedByExcludeName (default Guest Guest). Empty company is kept.
+        Returns kept rows plus drop counts for logging.
 
     .PARAMETER Tickets
         Raw incident or sc_req_item rows.
 
     .PARAMETER Settings
-        Settings with CompanyExcludePrefix and ServiceOfferingName.
+        Settings with CompanyExcludePrefix, ServiceOfferingName, and optional OpenedByExcludeName.
 
     .EXAMPLE
         Select-SnInScopeTickets -Tickets $incidents -Settings $settings
@@ -35,10 +36,12 @@ function Select-SnInScopeTickets {
         $prefix = 'BSI'
     }
     $offering = [string]$Settings.ServiceOfferingName
+    $openedByExcludeName = Get-SnOpenedByExcludeName -Settings $Settings
 
     $kept = [System.Collections.Generic.List[object]]::new()
     $droppedBsi = 0
     $droppedOffering = 0
+    $droppedOpenedBy = 0
 
     foreach ($row in @($Tickets)) {
         if ($null -eq $row) { continue }
@@ -58,6 +61,11 @@ function Select-SnInScopeTickets {
             continue
         }
 
+        if (Test-SnOpenedByExcluded -Row $row -OpenedByExcludeName $openedByExcludeName) {
+            $droppedOpenedBy++
+            continue
+        }
+
         $kept.Add($row)
     }
 
@@ -65,6 +73,7 @@ function Select-SnInScopeTickets {
         Tickets                 = @($kept)
         DroppedBsiCount         = $droppedBsi
         DroppedOfferingCount    = $droppedOffering
-        DroppedTotal            = $droppedBsi + $droppedOffering
+        DroppedOpenedByCount    = $droppedOpenedBy
+        DroppedTotal            = $droppedBsi + $droppedOffering + $droppedOpenedBy
     }
 }

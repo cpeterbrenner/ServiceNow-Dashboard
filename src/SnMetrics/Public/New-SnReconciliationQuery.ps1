@@ -5,7 +5,7 @@ function New-SnReconciliationQuery {
         Builds a reconciliation query for opened or resolved tickets in one month.
 
     .DESCRIPTION
-        Uses the same service_offering and optional BSI clause as extract.
+        Uses the same service_offering and optional BSI / opened_by clauses as extract.
         Opened: opened_at in [Start, End).
         Resolved: incidents use resolved_at + resolved/closed states; requests use
         closed_at + closed-complete states. When -OpenedSinceDate is set (extract
@@ -41,6 +41,9 @@ function New-SnReconciliationQuery {
 
     .PARAMETER BsiClause
         Optional clause from New-SnBsiExclusionClause.
+
+    .PARAMETER OpenedByClause
+        Optional clause from New-SnOpenedByExclusionClause.
 
     .PARAMETER StateStyle
         Retained for callers; both Value and Display use numeric state codes.
@@ -87,6 +90,9 @@ function New-SnReconciliationQuery {
         [string]$BsiClause = '',
 
         [Parameter()]
+        [string]$OpenedByClause = '',
+
+        [Parameter()]
         [ValidateSet('Value', 'Display')]
         [string]$StateStyle = 'Value'
     )
@@ -114,6 +120,14 @@ function New-SnReconciliationQuery {
 
     if (-not [string]::IsNullOrWhiteSpace($BsiClause)) {
         $clause = $BsiClause.Trim()
+        if (-not $clause.StartsWith('^')) {
+            $clause = "^$clause"
+        }
+        $query = "$query$clause"
+    }
+
+    if (-not [string]::IsNullOrWhiteSpace($OpenedByClause)) {
+        $clause = $OpenedByClause.Trim()
         if (-not $clause.StartsWith('^')) {
             $clause = "^$clause"
         }

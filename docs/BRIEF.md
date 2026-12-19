@@ -12,7 +12,7 @@ This brief defines how the AAES North American IT help desk will measure effecti
 | --- | --- |
 | Source system | ServiceNow: Incidents (`incident`) and Requested Items (`sc_req_item`), with Catalog Tasks (`sc_task`) for agent work attribution |
 | Scope filter | Service offering = “AAES North America User IT Workplace” |
-| Exclusion | Any ticket whose Company name starts with “BSI” is excluded everywhere |
+| Exclusion | Any ticket whose Company name starts with “BSI” is excluded everywhere. Any ticket opened by **Guest Guest** is excluded everywhere |
 | Team definition | A roster CSV maintained by Peter (name, ServiceNow user sys\_id, start and end dates). One group, no tiers, same targets for all |
 | Targets | Defined by Peter in a config table, computed from timestamps (no ServiceNow SLA records) |
 | Business hours | Monday to Friday, 8:00 AM to 5:00 PM Eastern, with a holiday table |
@@ -62,7 +62,7 @@ The starting targets for FCR (70%) and reopen rate (under 5%) reflect commonly c
 ### Precise definitions used by every metric
 
 - **Ticket.** One Incident or one Requested Item in scope. Catalog Tasks are used only to attribute request work to agents and are not counted as tickets.
-- **In scope.** service\_offering is “AAES North America User IT Workplace”, company name does not start with “BSI” (empty company is kept), and the ticket was opened within the 12-month window or is still open.
+- **In scope.** service\_offering is “AAES North America User IT Workplace”, company name does not start with “BSI” (empty company is kept), opener is not Guest Guest, and the ticket was opened within the 12-month window or is still open.
 - **Team ticket.** A ticket where the attributed agent appears in the roster and was active on the relevant date. Team-level totals use all in-scope tickets; agent views use only roster agents.
 - **Resolved.** Incident state Resolved or Closed with resolved\_at populated. Requested Item state Closed Complete (closed\_at populated). Closed Incomplete and Cancelled requests are excluded from compliance and time metrics but counted in volume.
 - **First response.** The earliest of: the first customer-visible comment by anyone other than the caller; the first change of state away from New; or the resolution time. Work notes do not count. The build uses the best available source (see the data model).
@@ -157,8 +157,9 @@ ServiceNow has no “does not start with” operator, so the BSI exclusion is a 
 1. Query `core_company` with `nameSTARTSWITHBSI` and collect the sys\_ids.
 2. Add `^companyNOT IN<id1>,<id2>,...^ORcompanyISEMPTY` to the ticket query, so tickets with no company are kept.
 3. In the transform, drop any row whose company.name starts with “BSI” (case-insensitive). This catches companies created after step 1.
+4. Exclude tickets opened by Guest Guest: add `^opened_by.name!=Guest Guest` to the extract and reconciliation queries, then drop remaining matches in extract retention and in the transform (list.do may ignore the name filter).
 
-Base ticket query (incident shown; sc\_req\_item is the same): `service_offering.name=AAES North America User IT Workplace^opened_at>=<12 months ago>^ORactive=true^<BSI clause>^ORDERBYsys_updated_on`. Incremental runs replace the date clause with `sys_updated_on>=<last watermark minus overlap>`.
+Base ticket query (incident shown; sc\_req\_item is the same): `service_offering.name=AAES North America User IT Workplace^opened_at>=<12 months ago>^ORactive=true^<BSI clause>^opened_by.name!=Guest Guest^ORDERBYsys_updated_on`. Incremental runs replace the date clause with `sys_updated_on>=<last watermark minus overlap>`.
 
 ### Curated tables
 
@@ -358,7 +359,7 @@ Initialise a Git repository and make a first commit.
 ```text
 Using @docs/BRIEF.md, populate the config files and add a loader.
 
-1. config/settings.json with keys: InstanceUrl (placeholder https://<instance>.service-now.com), ServiceOfferingName "AAES North America User IT Workplace", CompanyExcludePrefix "BSI", HistoryMonths 12, PageSize 1000, IncrementalOverlapMinutes 1440, MaxRetries 5, RequestTimeoutSec 120, CredentialTarget "ServiceNow-HelpDeskMetrics", DataRoot "./data", FcrWindowBusinessMinutes 30, AgedBacklogBusinessDays 10, OnHoldStaleBusinessDays 5, BusinessDayStart "08:00", BusinessDayEnd "17:00", TimeZoneId "Eastern Standard Time", FirstResponseSourceOrder ["comment","state_change","resolution"].
+1. config/settings.json with keys: InstanceUrl (placeholder https://<instance>.service-now.com), ServiceOfferingName "AAES North America User IT Workplace", CompanyExcludePrefix "BSI", OpenedByExcludeName "Guest Guest", HistoryMonths 12, PageSize 1000, IncrementalOverlapMinutes 1440, MaxRetries 5, RequestTimeoutSec 120, CredentialTarget "ServiceNow-HelpDeskMetrics", DataRoot "./data", FcrWindowBusinessMinutes 30, AgedBacklogBusinessDays 10, OnHoldStaleBusinessDays 5, BusinessDayStart "08:00", BusinessDayEnd "17:00", TimeZoneId "Eastern Standard Time", FirstResponseSourceOrder ["comment","state_change","resolution"].
 2. config/targets.csv with columns TicketType,Priority,ResponseTargetMin,ResponseClock,ResolveTargetMin,ResolveClock and rows:
    Incident,1,15,Business,240,Business
    Incident,2,30,Business,480,Business
@@ -417,8 +418,8 @@ Using @docs/BRIEF.md and the client from Phase 2, write scripts/Invoke-SnExtract
 1. Mode Auto = Full when data/state/watermarks.json is missing, else Incremental.
 2. BSI exclusion: query core_company with nameSTARTSWITH<CompanyExcludePrefix>, collect sys_ids, build the clause ^companyNOT IN<ids>^ORcompanyISEMPTY. If no companies match, omit the clause. Save the list to data/state/excluded_companies.csv.
 3. Ticket queries for incident and sc_req_item:
-   Full: service_offering.name=<ServiceOfferingName>^opened_at>=javascript:gs.dateGenerate('<date 12 months ago>','00:00:00')^ORactive=true<BSI clause>
-   Incremental: service_offering.name=<ServiceOfferingName>^sys_updated_on>=javascript:gs.dateGenerate('<watermark minus overlap date>','<time>')<BSI clause>
+   Full: service_offering.name=<ServiceOfferingName>^opened_at>=javascript:gs.dateGenerate('<date 12 months ago>','00:00:00')^ORactive=true<BSI clause>^opened_by.name!=Guest Guest
+   Incremental: service_offering.name=<ServiceOfferingName>^sys_updated_on>=javascript:gs.dateGenerate('<watermark minus overlap date>','<time>')<BSI clause>^opened_by.name!=Guest Guest
    Fields exactly as listed for each table in the brief's ServiceNow sources table, plus the .name dot-walk for opened_by, assigned_to, resolved_by and closed_by.
 4. For tickets returned in this run, fetch related rows with Get-SnRecordsByIdBatch:
    - sc_task where request_item IN the sc_req_item sys_ids.
@@ -449,7 +450,7 @@ Using @docs/BRIEF.md (Metric catalog, Precise definitions, Data model), write sc
 4. Get-FcrFlags: FCREligible = Incident and IsLiveChannel (channels.csv) and IsResolved. IsFCR = FCREligible and ReassignmentCount = 0 and ReopenCount = 0 and ResolvedByKey = OpenedByKey and business minutes from opened to resolved <= FcrWindowBusinessMinutes.
 5. Request resolver: closed_by if on roster, else closed_by of the last closed sc_task for that request item.
 6. Status flags: IsOpen, IsResolved (incident state 6 or 7 with resolved_at; request state 3), IsCancelled (incident state 8; request states 4 and 7), IsOnHold (incident state 3; request state -5), BusinessDaysSinceUpdate.
-7. Defensive scope check: drop rows whose company.name starts with CompanyExcludePrefix (case-insensitive) or whose service_offering.name differs; count drops in the log.
+7. Defensive scope check: drop rows whose company.name starts with CompanyExcludePrefix (case-insensitive), whose service_offering.name differs, or whose opener is Guest Guest; count drops in the log.
 8. Outputs to data/curated: FactTicket.csv, DimDate.csv (13 months back to 1 month ahead, IsBusinessDay, IsHoliday, BusinessDayIndex), DimAgent.csv (from roster plus sys_user names), DimAgentDay.csv (roster agents x business days between start and end, IsAbsent from absences.csv), DimTarget.csv, ConfigScore.csv. Add OpenedBusinessDayIndex to FactTicket to make backlog aging cheap in DAX.
 9. Write docs/validation-sample.csv: 25 random resolved tickets (at least 3 per priority) with number, opened, first response, resolved, computed minutes and met flags, for manual checking in ServiceNow.
 ```
