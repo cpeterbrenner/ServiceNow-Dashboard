@@ -179,7 +179,10 @@ function Test-SnBrowserApiWithCookies {
         [string]$InstanceUrl,
 
         [Parameter(Mandatory)]
-        [string]$CookieHeader
+        [string]$CookieHeader,
+
+        [Parameter()]
+        [string]$UserToken
     )
 
     if ([string]::IsNullOrWhiteSpace($CookieHeader)) {
@@ -188,11 +191,15 @@ function Test-SnBrowserApiWithCookies {
 
     $uri = "$($InstanceUrl.TrimEnd('/'))/api/now/table/sys_user?sysparm_limit=1&sysparm_fields=sys_id&sysparm_display_value=false"
     try {
-        $statusCode = 0
-        $null = Invoke-RestMethod -Uri $uri -Method GET -Headers @{
+        $headers = @{
             Accept = 'application/json'
             Cookie = $CookieHeader
-        } -TimeoutSec 20 -StatusCodeVariable statusCode -SkipHttpErrorCheck
+        }
+        if (-not [string]::IsNullOrWhiteSpace($UserToken)) {
+            $headers['X-UserToken'] = $UserToken
+        }
+        $statusCode = 0
+        $null = Invoke-RestMethod -Uri $uri -Method GET -Headers $headers -TimeoutSec 20 -StatusCodeVariable statusCode -SkipHttpErrorCheck
         return ([int]$statusCode -eq 200)
     }
     catch {

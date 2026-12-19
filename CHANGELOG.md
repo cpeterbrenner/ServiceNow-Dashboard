@@ -22,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Browser extract no longer stalls after Chrome SSO Enter: cookie capture now uses `Storage.getCookies` on current Chrome, which removed `Network.getAllCookies` from the browser DevTools target. CDP connect/send results are no longer mixed into the cookie payload.
+- Browser Table API calls now send the ServiceNow `X-UserToken` (`window.g_ck`) with the Chrome SSO cookies. Cookie-only REST calls were returning HTTP 401.
+- Chrome DevTools target listing now parses `/json/list` as separate page objects so the ServiceNow tab WebSocket can be used for the user token.
 - `Score Productivity`: drop `VAR`/`RETURN` inside `FILTER`; precompute `EligibleAgents` then `PERCENTILEX.INC` (Desktop flagged the measure; Composite Score cascaded).
 - Windowed agent measures: materialize `[Score Window Start]` / `[Latest Data Date]` into VARs before `CALCULATE` boolean filters (Desktop PLACEHOLDER-in-table-filter error on `Agent Resolved (Window)` and dependents).
 - Score measures: drop unused `VAR Weight` (Desktop reported “syntax for 'Weight' is incorrect”); nest `OR` in `Score Productivity` (DAX `OR` accepts only 2 args). Sync `docs/MEASURES.md`.

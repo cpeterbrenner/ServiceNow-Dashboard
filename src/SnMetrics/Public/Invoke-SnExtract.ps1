@@ -485,8 +485,13 @@ function Invoke-SnExtract {
         if ($null -ne $auth -and $auth.OwnsSession -and $null -ne $auth.Session) {
             Disconnect-SnBrowserSession -Session $auth.Session
         }
-        elseif ($null -ne $Session -and $null -ne $Session.PSObject.Properties['CookieHeader']) {
-            $Session.CookieHeader = $null
+        elseif ($null -ne $Session) {
+            if ($null -ne $Session.PSObject.Properties['CookieHeader']) {
+                $Session.CookieHeader = $null
+            }
+            if ($null -ne $Session.PSObject.Properties['UserToken']) {
+                $Session.UserToken = $null
+            }
         }
     }
 }

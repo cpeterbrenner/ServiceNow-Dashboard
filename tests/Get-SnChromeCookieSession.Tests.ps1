@@ -25,6 +25,7 @@ Describe 'Get-SnChromeCookieSession' {
             )
         } -ModuleName SnMetrics
         Mock Test-SnBrowserSessionReady { $true } -ModuleName SnMetrics
+        Mock Get-SnChromeUserToken { 'unit-test-token' } -ModuleName SnMetrics
     }
 
     It 'returns a cookie session without owning Chrome' {
@@ -36,6 +37,7 @@ Describe 'Get-SnChromeCookieSession' {
         $session.DebugPort | Should -Be 9222
         $session.CookieNames | Should -Contain 'JSESSIONID'
         $session.CookieHeader | Should -Match 'JSESSIONID='
+        $session.UserToken | Should -Be 'unit-test-token'
     }
 
     It 'throws a close-Chrome message when remote debugging never answers' {

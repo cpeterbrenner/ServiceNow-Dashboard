@@ -84,9 +84,14 @@ function Get-SnChromeCookieSession {
                     throw 'Authenticated session was detected but the Cookie header was empty.'
                 }
 
+                $userToken = Get-SnChromeUserToken -DebugPort $DebugPort -InstanceUrl $InstanceUrl
+                if ([string]::IsNullOrWhiteSpace($userToken)) {
+                    throw 'Authenticated cookies were found but the ServiceNow user token was not available yet.'
+                }
+
                 $nameSource = if ($instanceCookies.Count -gt 0) { $instanceCookies } else { $cookies }
                 Write-SnLog -Level INFO -Message (
-                    'Chrome cookie session ready for Table API related-row extract (cookieNames={0}).' -f
+                    'Chrome cookie session ready for Table API related-row extract (cookieNames={0}; userToken=present).' -f
                     ((@($nameSource | ForEach-Object { [string]$_.name } | Where-Object { $_ } | Sort-Object -Unique) -join ','))
                 )
 
@@ -95,6 +100,7 @@ function Get-SnChromeCookieSession {
                     InstanceUrl      = $InstanceUrl
                     CookieHeader     = $cookieHeader
                     CookieNames      = @($nameSource | ForEach-Object { [string]$_.name } | Where-Object { $_ } | Sort-Object -Unique)
+                    UserToken        = $userToken
                     ChromeProcessId  = $null
                     ProfileDirectory = $ProfileDirectory
                     DebugPort        = $DebugPort

@@ -119,6 +119,7 @@ Describe 'Connect-SnBrowserSession wait/timeout (mocked)' {
                     [pscustomobject]@{ name = 'glide_session_store'; value = 'store'; domain = 'example.service-now.com' }
                 )
             }
+            Mock Get-SnChromeUserToken { 'unit-test-token' }
 
             $settings = [pscustomobject]@{
                 InstanceUrl             = 'https://example.service-now.com'
@@ -131,6 +132,7 @@ Describe 'Connect-SnBrowserSession wait/timeout (mocked)' {
 
             $session.CookieHeader | Should -Match 'JSESSIONID='
             $session.CookieNames | Should -Contain 'JSESSIONID'
+            $session.UserToken | Should -Be 'unit-test-token'
             $session.OwnsChrome | Should -BeTrue
             $session.ChromeProcessId | Should -Be 4242
         }
@@ -187,6 +189,57 @@ Describe 'Connect-SnBrowserSession wait/timeout (mocked)' {
             Disconnect-SnBrowserSession -Session $session
             $session.CookieHeader | Should -BeNullOrEmpty
             (Test-Path -LiteralPath $profile) | Should -BeFalse
+        }
+    }
+
+    It 'Get-SnChromeDebugTargets returns one object per Chrome target' {
+        InModuleScope SnMetrics {
+            Mock Invoke-WebRequest {
+                [pscustomobject]@{
+                    Content = @'
+[
+  {"type":"page","url":"https://example.service-now.com/sp","webSocketDebuggerUrl":"ws://127.0.0.1:9222/devtools/page/1"},
+  {"type":"page","url":"https://www.google.com/search","webSocketDebuggerUrl":"ws://127.0.0.1:9222/devtools/page/2"}
+]
+'@
+                }
+            }
+
+            $targets = @(Get-SnChromeDebugTargets -DebugPort 9222)
+            $targets.Count | Should -Be 2
+            $targets[0].type | Should -Be 'page'
+            $targets[0].url | Should -Be 'https://example.service-now.com/sp'
+            $page = Select-SnChromePageTarget -Targets $targets -InstanceUrl 'https://example.service-now.com'
+            $page.url | Should -Be 'https://example.service-now.com/sp'
+        }
+    }
+
+    It 'Get-SnChromeUserToken reads g_ck from the instance page' {
+        InModuleScope SnMetrics {
+            Mock Get-SnChromeDebugTargets {
+                @(
+                    [pscustomobject]@{
+                        type                 = 'page'
+                        url                  = 'https://example.service-now.com/sp'
+                        webSocketDebuggerUrl = 'ws://127.0.0.1:9222/devtools/page/1'
+                    }
+                )
+            }
+            Mock Invoke-SnCdpCommand {
+                param($Method)
+                if ($Method -ne 'Runtime.evaluate') {
+                    throw "unexpected CDP method $Method"
+                }
+                return [pscustomobject]@{
+                    result = [pscustomobject]@{
+                        type  = 'string'
+                        value = 'unit-test-token'
+                    }
+                }
+            }
+
+            Get-SnChromeUserToken -DebugPort 9222 -InstanceUrl 'https://example.service-now.com' |
+                Should -Be 'unit-test-token'
         }
     }
 

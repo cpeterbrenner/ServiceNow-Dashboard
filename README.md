@@ -157,7 +157,7 @@ Curated flags such as `MetResolve`, `IsFCR`, and `ResolveMin` are computed in Po
 
 - **Deleted ServiceNow records** are not detected by incremental extract. Run `./scripts/Invoke-SnExtract.ps1 -Mode Full` periodically (for example monthly) to drop them.
 - **Personal login dependency** — default extract uses Peter’s interactive Chrome/SSO session on this machine (list.do CSV). `Set-SnCredential` / Credential Manager remain available only for `AuthMode=Basic`.
-- **Browser related rows** — ticket tables still download via list.do. Related `sc_task`, journal, and state-change rows use the Table API with cookies from the same Chrome SSO session. If the Table API is not readable for those tables, extract logs a warning and first-response / request-agent attribution stay partial.
+- **Browser related rows** — ticket tables still download via list.do. Related `sc_task`, journal, and state-change rows use the Table API with Chrome SSO cookies and the ServiceNow `X-UserToken`. If the Table API is not readable for those tables, extract logs a warning and first-response / request-agent attribution stay partial.
 - **Reconciliation** (`Test-Reconciliation.ps1`) still uses the Aggregate API and needs `AuthMode=Basic` (or another REST path).
 - Reopen rate applies to **incidents only**; requested items have no reopen count.
 - FCR requires the opener and resolver to be the same agent; hand-offs in the same contact are not counted as FCR.

@@ -151,12 +151,18 @@ function Connect-SnBrowserSession {
                             throw 'Authenticated session was detected but the Cookie header was empty.'
                         }
 
+                        $userToken = Get-SnChromeUserToken -DebugPort $DebugPort -InstanceUrl $InstanceUrl
+                        if ([string]::IsNullOrWhiteSpace($userToken)) {
+                            throw 'Authenticated cookies were found but the ServiceNow user token was not available yet.'
+                        }
+
                         $nameSource = if ($instanceCookies.Count -gt 0) { $instanceCookies } else { $cookies }
                         $session = [pscustomobject]@{
                             PSTypeName       = 'SnMetrics.BrowserSession'
                             InstanceUrl      = $InstanceUrl
                             CookieHeader     = $cookieHeader
                             CookieNames      = @($nameSource | ForEach-Object { [string]$_.name } | Where-Object { $_ } | Sort-Object -Unique)
+                            UserToken        = $userToken
                             ChromeProcessId  = $proc.Id
                             ProfileDirectory = $profileDir
                             DebugPort        = $DebugPort
@@ -244,6 +250,10 @@ function Disconnect-SnBrowserSession {
         $Session.CookieHeader = $null
     }
 
+    if ($null -ne $Session.PSObject.Properties['UserToken']) {
+        $Session.UserToken = $null
+    }
+
     Write-SnLog -Level INFO -Message 'Disconnected ServiceNow browser session.'
 }
 
@@ -256,7 +266,23 @@ function Get-SnChromeDebugTargets {
     )
 
     $uri = "http://127.0.0.1:$DebugPort/json/list"
-    return @(Invoke-RestMethod -Uri $uri -Method GET -TimeoutSec 5)
+    # Invoke-RestMethod can emit a JSON array as one nested Object[]. Parse the raw
+    # body so each Chrome target stays a separate object.
+    $response = Invoke-WebRequest -Uri $uri -Method GET -TimeoutSec 5
+    $parsed = $response.Content | ConvertFrom-Json
+    $targets = [System.Collections.Generic.List[object]]::new()
+    foreach ($item in @($parsed)) {
+        if ($item -is [System.Array]) {
+            foreach ($inner in @($item)) {
+                $targets.Add($inner)
+            }
+        }
+        else {
+            $targets.Add($item)
+        }
+    }
+
+    return @($targets)
 }
 
 function Select-SnChromePageTarget {
@@ -332,6 +358,58 @@ function Get-SnChromeCookies {
     }
 
     return @($cookieProp.Value)
+}
+
+function Get-SnChromeUserToken {
+    <#
+    .SYNOPSIS
+        Reads the ServiceNow CSRF user token from a signed-in Chrome page.
+    .DESCRIPTION
+        Evaluates window.g_ck on the instance page. Never logs the token value.
+    #>
+    [CmdletBinding()]
+    [OutputType([string])]
+    param(
+        [Parameter(Mandatory)]
+        [int]$DebugPort,
+
+        [Parameter(Mandatory)]
+        [ValidateNotNullOrEmpty()]
+        [string]$InstanceUrl
+    )
+
+    $targets = @(Get-SnChromeDebugTargets -DebugPort $DebugPort)
+    $page = Select-SnChromePageTarget -Targets $targets -InstanceUrl $InstanceUrl
+    if ($null -eq $page -or [string]::IsNullOrWhiteSpace([string]$page.webSocketDebuggerUrl)) {
+        return $null
+    }
+
+    $instanceHost = ([Uri]$InstanceUrl).Host
+    try {
+        if (([Uri][string]$page.url).Host -ne $instanceHost) {
+            return $null
+        }
+    }
+    catch {
+        return $null
+    }
+
+    $eval = Invoke-SnCdpCommand -WebSocketUrl ([string]$page.webSocketDebuggerUrl) -Method 'Runtime.evaluate' -Params @{
+        expression    = 'window.g_ck || (window.NOW && (NOW.g_ck || NOW.user_token)) || ""'
+        returnByValue = $true
+    } -TimeoutSec 10
+
+    $token = $null
+    if ($null -ne $eval -and $null -ne $eval.PSObject.Properties['result'] -and
+        $null -ne $eval.result.PSObject.Properties['value']) {
+        $token = [string]$eval.result.value
+    }
+
+    if ([string]::IsNullOrWhiteSpace($token)) {
+        return $null
+    }
+
+    return $token
 }
 
 function Stop-SnChromeProcess {
