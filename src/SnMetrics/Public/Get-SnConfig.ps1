@@ -5,11 +5,11 @@ function Get-SnConfig {
         Loads and validates all SnMetrics configuration files.
 
     .DESCRIPTION
-        Reads settings.json plus targets, holidays, roster, absences, channels, and
-        score_config CSV files from a config folder. Validates required settings keys,
-        score weights summing to 100, targets covering priorities 1–5 for Incident and
-        Request, roster date ranges, and unique holiday dates. Throws errors that name
-        the file and row when validation fails.
+        Reads settings.json plus targets, holidays, roster, absences, channels,
+        vip, and score_config CSV files from a config folder. Validates required settings
+        keys, score weights summing to 100, targets covering priorities 1–5 for Incident
+        and Request, roster date ranges, unique holiday dates, and unique VIP names.
+        Throws errors that name the file and row when validation fails.
 
     .PARAMETER ConfigRoot
         Path to the folder containing settings.json and the config CSV files.
@@ -27,7 +27,7 @@ function Get-SnConfig {
 
     .OUTPUTS
         PSCustomObject with Settings, Targets, Holidays, Roster, Absences, Channels,
-        and ScoreConfig properties.
+        VipUsers, and ScoreConfig properties.
     #>
     [CmdletBinding()]
     [OutputType([pscustomobject])]
@@ -49,11 +49,12 @@ function Get-SnConfig {
     $rosterPath       = Join-Path $ConfigRoot 'roster.csv'
     $absencesPath     = Join-Path $ConfigRoot 'absences.csv'
     $channelsPath     = Join-Path $ConfigRoot 'channels.csv'
+    $vipPath          = Join-Path $ConfigRoot 'vip.csv'
     $scoreConfigPath  = Join-Path $ConfigRoot 'score_config.csv'
 
     foreach ($requiredPath in @(
             $settingsPath, $targetsPath, $holidaysPath, $rosterPath,
-            $absencesPath, $channelsPath, $scoreConfigPath
+            $absencesPath, $channelsPath, $vipPath, $scoreConfigPath
         )) {
         if (-not (Test-Path -LiteralPath $requiredPath)) {
             throw "Config file not found: $requiredPath"
@@ -108,6 +109,8 @@ function Get-SnConfig {
 
     $absences = @(Import-Csv -LiteralPath $absencesPath -Encoding utf8)
     $channels = @(Import-Csv -LiteralPath $channelsPath -Encoding utf8)
+    $vipUsers = @(Import-Csv -LiteralPath $vipPath -Encoding utf8)
+    Test-SnVipConfig -VipUsers $vipUsers -FileName 'vip.csv'
 
     $scoreConfig = @(Import-Csv -LiteralPath $scoreConfigPath -Encoding utf8)
     Test-SnScoreConfig -ScoreConfig $scoreConfig -FileName 'score_config.csv'
@@ -120,6 +123,7 @@ function Get-SnConfig {
         Roster      = $roster
         Absences    = $absences
         Channels    = $channels
+        VipUsers    = $vipUsers
         ScoreConfig = $scoreConfig
     }
 }

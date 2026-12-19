@@ -6,9 +6,9 @@ function Get-SnExtractFieldList {
 
     .DESCRIPTION
         Field lists follow docs/BRIEF.md ServiceNow sources, plus .name dot-walks for
-        opened_by / assigned_to / resolved_by / closed_by on tickets. Ticket tables also
-        include active (required for retention). Journal and state-change sources include
-        sys_id so raw CSV merge can key by row sys_id.
+        opened_by / assigned_to / resolved_by / closed_by / caller_id / requested_for
+        on tickets. Ticket tables also include active (required for retention). Journal
+        and state-change sources include sys_id so raw CSV merge can key by row sys_id.
 
     .PARAMETER Table
         Logical extract table: incident, sc_req_item, sc_task, sys_journal_field,
@@ -36,7 +36,7 @@ function Get-SnExtractFieldList {
         'incident' {
             return @(
                 'sys_id', 'number', 'opened_at', 'opened_by', 'opened_by.name',
-                'caller_id', 'caller_id.user_name', 'company', 'company.name',
+                'caller_id', 'caller_id.name', 'caller_id.user_name', 'company', 'company.name',
                 'service_offering.name', 'priority', 'state', 'contact_type',
                 'category', 'subcategory', 'assigned_to', 'assigned_to.name',
                 'assignment_group.name', 'resolved_at', 'resolved_by', 'resolved_by.name',
@@ -47,7 +47,7 @@ function Get-SnExtractFieldList {
         'sc_req_item' {
             return @(
                 'sys_id', 'number', 'opened_at', 'opened_by', 'opened_by.name',
-                'requested_for', 'requested_for.user_name', 'company', 'company.name',
+                'requested_for', 'requested_for.name', 'requested_for.user_name', 'company', 'company.name',
                 'service_offering.name', 'priority', 'state', 'contact_type',
                 'cat_item.name', 'assigned_to', 'assigned_to.name', 'closed_at',
                 'closed_by', 'closed_by.name', 'reassignment_count',

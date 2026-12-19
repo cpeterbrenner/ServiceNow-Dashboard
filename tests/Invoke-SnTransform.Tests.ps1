@@ -2,7 +2,8 @@
 #Requires -Modules @{ ModuleName = 'Pester'; ModuleVersion = '5.0.0' }
 
 BeforeAll {
-    $repoRoot = Split-Path -Parent $PSScriptRoot
+    $script:repoRoot = Split-Path -Parent $PSScriptRoot
+    $repoRoot = $script:repoRoot
     Import-Module (Join-Path $repoRoot 'src' 'SnMetrics' 'SnMetrics.psd1') -Force
 
     function New-TransformFixture {
@@ -198,6 +199,71 @@ Describe 'Invoke-SnTransform' {
         @(Import-Csv -LiteralPath $dimTargetPath).Count | Should -Be 10
         @(Import-Csv -LiteralPath $scorePath).Count | Should -Be 8
         @(Import-Csv -LiteralPath $dimAgentPath).Count | Should -BeGreaterOrEqual 2
+
+        $facts[0].PSObject.Properties.Name | Should -Contain 'CallerName'
+        $facts[0].PSObject.Properties.Name | Should -Contain 'IsVip'
+        @($facts | Where-Object { $_.IsVip -eq '1' }).Count | Should -Be 0
+    }
+
+    It 'flags tickets whose caller display name is on the VIP list' {
+        $configRoot = Join-Path ([IO.Path]::GetTempPath()) ("SnVipCfg-" + [guid]::NewGuid().ToString('N'))
+        New-Item -ItemType Directory -Path $configRoot | Out-Null
+        Copy-Item -Path (Join-Path $repoRoot 'config' '*') -Destination $configRoot -Recurse
+        $utf8NoBom = New-Object System.Text.UTF8Encoding $false
+        [System.IO.File]::WriteAllText((Join-Path $configRoot 'vip.csv'), "VipName`nJane VIP`n", $utf8NoBom)
+
+        $incPath = Join-Path $script:Fx.Raw 'incident.csv'
+        $incidents = @(Import-Csv -LiteralPath $incPath)
+        $incidents += [pscustomobject]@{
+            sys_id                  = 'vipinc1'
+            number                  = 'INC8880001'
+            opened_at               = '2026-06-10 13:00:00'
+            opened_by               = '00000000000000000000000000000001'
+            'opened_by.name'        = 'Example Agent One'
+            caller_id               = 'Jane VIP'
+            'caller_id.name'        = 'Jane VIP'
+            'caller_id.user_name'   = 'jvip'
+            company                 = 'co1'
+            'company.name'          = 'Acme Corp'
+            'service_offering.name' = 'AAES North America User IT Workplace'
+            priority                = '3'
+            state                   = '2'
+            contact_type            = 'phone'
+            category                = 'Network'
+            subcategory             = 'VPN'
+            assigned_to             = '00000000000000000000000000000001'
+            'assigned_to.name'      = 'Example Agent One'
+            'assignment_group.name' = 'HD'
+            resolved_at             = ''
+            resolved_by             = ''
+            'resolved_by.name'      = ''
+            closed_at               = ''
+            reopen_count            = '0'
+            reassignment_count      = '0'
+            hold_reason             = ''
+            active                  = 'true'
+            sys_updated_on          = '2026-06-10 13:00:00'
+        }
+        Export-SnCsv -InputObject $incidents -Path $incPath
+
+        try {
+            $asOf = [datetime]::Parse('2026-06-20T17:00:00Z').ToUniversalTime()
+            $result = Invoke-SnTransform -ConfigRoot $configRoot -DataRoot $script:Fx.Root `
+                -DocsPath $script:Fx.Docs -AsOfUtc $asOf
+            $result.Status | Should -Be 'Success'
+
+            $facts = @(Import-Csv -LiteralPath (Join-Path $script:Fx.Curated 'FactTicket.csv'))
+            $vip = @($facts | Where-Object { $_.TicketNumber -eq 'INC8880001' })
+            $vip.Count | Should -Be 1
+            $vip[0].CallerName | Should -Be 'Jane VIP'
+            $vip[0].IsVip | Should -Be '1'
+            $vip[0].IsOpen | Should -Be '1'
+            @($facts | Where-Object { $_.TicketNumber -ne 'INC8880001' -and $_.IsVip -eq '1' }).Count |
+                Should -Be 0
+        }
+        finally {
+            Remove-Item -LiteralPath $configRoot -Recurse -Force
+        }
     }
 }
 

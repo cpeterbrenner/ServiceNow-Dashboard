@@ -129,6 +129,35 @@ function Test-SnRosterConfig {
     }
 }
 
+function Test-SnVipConfig {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)]
+        [AllowEmptyCollection()]
+        [object[]]$VipUsers,
+
+        [Parameter(Mandatory)]
+        [string]$FileName
+    )
+
+    $seen = @{}
+    for ($i = 0; $i -lt $VipUsers.Count; $i++) {
+        $row = $VipUsers[$i]
+        $rowNumber = $i + 2
+        $name = if ($null -eq $row) { '' } else { [string]$row.VipName }
+        if ([string]::IsNullOrWhiteSpace($name)) {
+            throw "$FileName row ${rowNumber}: VipName is required."
+        }
+
+        $key = $name.Trim().ToLowerInvariant()
+        if ($seen.ContainsKey($key)) {
+            $firstRow = $seen[$key]
+            throw "$FileName row ${rowNumber}: duplicate VipName '$($name.Trim())' (also on row $firstRow). VIP names must be unique."
+        }
+        $seen[$key] = $rowNumber
+    }
+}
+
 function Test-SnScoreConfig {
     [CmdletBinding()]
     param(

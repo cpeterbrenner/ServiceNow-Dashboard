@@ -1,6 +1,6 @@
 # Report build checklist
 
-The six BRIEF pages are **scaffolded in PBIR** under `powerbi/ServiceDesk/ServiceDesk.Report/definition/pages/` (shared slicers + primary visuals wired to `_Measures`). Regenerate with `node scripts/scaffold-report-pages.mjs` after a `powerbi-report-author scaffold` into `%TEMP%\SnPbipScaffold` if needed. This checklist is for finishing polish in Desktop (sparklines, age bands, conditional formatting, filters). Measure definitions: [MEASURES.md](MEASURES.md).
+The seven BRIEF pages are **scaffolded in PBIR** under `powerbi/ServiceDesk/ServiceDesk.Report/definition/pages/` (shared slicers + primary visuals wired to `_Measures`). Regenerate with `node scripts/scaffold-report-pages.mjs` after a `powerbi-report-author scaffold` into `%TEMP%\SnPbipScaffold` if needed. This checklist is for finishing polish in Desktop (sparklines, age bands, conditional formatting, filters). Measure definitions: [MEASURES.md](MEASURES.md).
 
 ## Before you start
 
@@ -10,7 +10,7 @@ The six BRIEF pages are **scaffolded in PBIR** under `powerbi/ServiceDesk/Servic
 4. Refresh the semantic model. Confirm tables: `FactTicket`, `DimDate` (date table), `DimAgent`, `DimAgentDay`, `DimTarget`, `ConfigScore`, `RunLog`, `Reconciliation`, `ScoreWindow`, `_Measures`.
 5. Confirm there is **no** relationship between `DimAgent` and `FactTicket`.
 6. Mark `DimDate[Date]` as the date table if Desktop did not auto-detect it.
-7. Confirm six pages open: Executive summary, Operations queue, Agent leaderboard, Agent detail, Trends and demand, Data health (hidden in view mode).
+7. Confirm seven pages open: Executive summary, Operations queue, VIP Tickets, Agent leaderboard, Agent detail, Trends and demand, Data health (hidden in view mode).
 
 ### Shared chrome (every page)
 
@@ -67,7 +67,22 @@ Design conventions from the brief: green / amber / red only for target status (m
 
 ---
 
-## 3. Agent leaderboard
+## 3. VIP Tickets
+
+**Audience:** Peter, team leads  
+**Question:** Which VIP users currently have open tickets?
+
+Fill `config/vip.csv` with one `VipName` per row (ServiceNow display name). Re-run extract and transform after adding names so `FactTicket[CallerName]` and `FactTicket[IsVip]` populate. REST extracts need `caller_id.name` / `requested_for.name`; list.do can fall back to the display name already stored in `caller_id` / `requested_for`.
+
+**Open-ticket definition:** same `FactTicket[State]` exclusion as Operations queue.
+
+| # | Visual | Type | Fields / measures | Sort / format | Notes |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Open VIP tickets | Table | `TicketNumber`, `TicketType`, `Priority`, `State`, `CallerName` (VIP), `AssignedToKey` as Assigned To, `OpenedDate`, `BusinessDaysSinceUpdate`, `CompanyName` | Sort `OpenedDate` ascending | Filter `State` not in Closed / Resolved / Closed Complete / Fulfilled / Closed Incomplete / Closed Skipped / Cancelled / Canceled; `IsVip = 1`. Hide the Total row |
+
+---
+
+## 4. Agent leaderboard
 
 **Audience:** Everyone  
 **Question:** How does each agent perform on a balanced view?
@@ -83,7 +98,7 @@ Design conventions from the brief: green / amber / red only for target status (m
 
 ---
 
-## 4. Agent detail
+## 5. Agent detail
 
 **Audience:** Agents, team leads in one-to-ones  
 **Question:** Where does this agent stand against the team, and what should they work on?
@@ -98,7 +113,7 @@ Design conventions from the brief: green / amber / red only for target status (m
 
 ---
 
-## 5. Trends and demand
+## 6. Trends and demand
 
 **Audience:** Peter, leadership  
 **Question:** What is driving the workload, and where would problem management or self-service help?
@@ -113,7 +128,7 @@ Design conventions from the brief: green / amber / red only for target status (m
 
 ---
 
-## 6. Data health
+## 7. Data health
 
 **Audience:** Peter  
 **Question:** Can I trust today’s numbers?  

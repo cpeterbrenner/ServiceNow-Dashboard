@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Migrates ServiceDesk.Report to PBIR and scaffolds the six BRIEF report pages
+ * Migrates ServiceDesk.Report to PBIR and scaffolds the seven BRIEF report pages
  * with shared chrome + primary visuals (wired to _Measures / model tables).
  */
 import crypto from 'node:crypto';
@@ -630,7 +630,7 @@ function copyScaffoldShell() {
     config: { version: '2.0', logicalId },
   });
 
-  // Drop scaffold default page; we recreate all six
+  // Drop scaffold default page; we recreate all seven
   const pagesRoot = path.join(reportDir, 'definition', 'pages');
   for (const entry of fs.readdirSync(pagesRoot, { withFileTypes: true })) {
     if (entry.isDirectory()) {
@@ -756,7 +756,32 @@ function buildPages() {
     pages.push(writePage(id, 'Operations queue', visuals));
   }
 
-  // 3. Agent leaderboard
+  // 3. VIP Tickets
+  {
+    const id = pageId();
+    const visuals = [
+      ...sharedChrome(),
+      tableEx(
+        visualId(),
+        [
+          columnProj('FactTicket', 'TicketNumber'),
+          columnProj('FactTicket', 'TicketType'),
+          columnProj('FactTicket', 'Priority'),
+          columnProj('FactTicket', 'State'),
+          columnProj('FactTicket', 'CallerName', 'VIP'),
+          columnProj('FactTicket', 'AssignedToKey', 'Assigned To'),
+          columnProj('FactTicket', 'OpenedDate'),
+          columnProj('FactTicket', 'BusinessDaysSinceUpdate'),
+          columnProj('FactTicket', 'CompanyName'),
+        ],
+        { x: 16, y: 120, z: 5000, width: 1248, height: 584, tabOrder: 5000 },
+        'Open VIP tickets',
+      ),
+    ];
+    pages.push(writePage(id, 'VIP Tickets', visuals));
+  }
+
+  // 4. Agent leaderboard
   {
     const id = pageId();
     const visuals = [
@@ -799,7 +824,7 @@ function buildPages() {
     pages.push(writePage(id, 'Agent leaderboard', visuals));
   }
 
-  // 4. Agent detail
+  // 5. Agent detail
   {
     const id = pageId();
     const visuals = [
@@ -856,7 +881,7 @@ function buildPages() {
     pages.push(writePage(id, 'Agent detail', visuals));
   }
 
-  // 5. Trends and demand
+  // 6. Trends and demand
   {
     const id = pageId();
     const visuals = [
@@ -902,7 +927,7 @@ function buildPages() {
     pages.push(writePage(id, 'Trends and demand', visuals));
   }
 
-  // 6. Data health (hidden from consumers via page visibility when publishing)
+  // 7. Data health (hidden from consumers via page visibility when publishing)
   {
     const id = pageId();
     const visuals = [

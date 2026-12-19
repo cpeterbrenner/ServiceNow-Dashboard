@@ -61,6 +61,13 @@ function Invoke-SnRequest {
             throw 'Browser session has no CookieHeader. Re-run Connect-SnBrowserSession and complete login.'
         }
         $headers['Cookie'] = $cookieHeader
+        $userToken = $null
+        if ($null -ne $Session.PSObject.Properties['UserToken']) {
+            $userToken = [string]$Session.UserToken
+        }
+        if (-not [string]::IsNullOrWhiteSpace($userToken)) {
+            $headers['X-UserToken'] = $userToken
+        }
     }
 
     $attempt = 0

@@ -119,6 +119,7 @@ Describe 'Connect-SnBrowserSession wait/timeout (mocked)' {
                     [pscustomobject]@{ name = 'glide_session_store'; value = 'store'; domain = 'example.service-now.com' }
                 )
             }
+            Mock Get-SnChromeUserToken { 'unit-test-token' }
 
             $settings = [pscustomobject]@{
                 InstanceUrl             = 'https://example.service-now.com'
@@ -131,6 +132,7 @@ Describe 'Connect-SnBrowserSession wait/timeout (mocked)' {
 
             $session.CookieHeader | Should -Match 'JSESSIONID='
             $session.CookieNames | Should -Contain 'JSESSIONID'
+            $session.UserToken | Should -Be 'unit-test-token'
             $session.OwnsChrome | Should -BeTrue
             $session.ChromeProcessId | Should -Be 4242
         }
@@ -187,6 +189,133 @@ Describe 'Connect-SnBrowserSession wait/timeout (mocked)' {
             Disconnect-SnBrowserSession -Session $session
             $session.CookieHeader | Should -BeNullOrEmpty
             (Test-Path -LiteralPath $profile) | Should -BeFalse
+        }
+    }
+
+    It 'Get-SnChromeDebugTargets returns one object per Chrome target' {
+        InModuleScope SnMetrics {
+            Mock Invoke-WebRequest {
+                [pscustomobject]@{
+                    Content = @'
+[
+  {"type":"page","url":"https://example.service-now.com/sp","webSocketDebuggerUrl":"ws://127.0.0.1:9222/devtools/page/1"},
+  {"type":"page","url":"https://www.google.com/search","webSocketDebuggerUrl":"ws://127.0.0.1:9222/devtools/page/2"}
+]
+'@
+                }
+            }
+
+            $targets = @(Get-SnChromeDebugTargets -DebugPort 9222)
+            $targets.Count | Should -Be 2
+            $targets[0].type | Should -Be 'page'
+            $targets[0].url | Should -Be 'https://example.service-now.com/sp'
+            $page = Select-SnChromePageTarget -Targets $targets -InstanceUrl 'https://example.service-now.com'
+            $page.url | Should -Be 'https://example.service-now.com/sp'
+        }
+    }
+
+    It 'Get-SnChromeUserToken reads g_ck from the instance page' {
+        InModuleScope SnMetrics {
+            Mock Get-SnChromeDebugTargets {
+                @(
+                    [pscustomobject]@{
+                        type                 = 'page'
+                        url                  = 'https://example.service-now.com/sp'
+                        webSocketDebuggerUrl = 'ws://127.0.0.1:9222/devtools/page/1'
+                    }
+                )
+            }
+            Mock Invoke-SnCdpCommand {
+                param($Method)
+                if ($Method -ne 'Runtime.evaluate') {
+                    throw "unexpected CDP method $Method"
+                }
+                return [pscustomobject]@{
+                    result = [pscustomobject]@{
+                        type  = 'string'
+                        value = 'unit-test-token'
+                    }
+                }
+            }
+
+            Get-SnChromeUserToken -DebugPort 9222 -InstanceUrl 'https://example.service-now.com' |
+                Should -Be 'unit-test-token'
+        }
+    }
+
+    It 'Get-SnChromeCookies reads cookies with Storage.getCookies' {
+        InModuleScope SnMetrics {
+            Mock Invoke-RestMethod {
+                [pscustomobject]@{ webSocketDebuggerUrl = 'ws://127.0.0.1:9222/devtools/browser/test' }
+            }
+            Mock Invoke-SnCdpCommand {
+                param($Method)
+                $script:LastCdpMethod = $Method
+                if ($Method -ne 'Storage.getCookies') {
+                    throw "Chrome DevTools Protocol error for ${Method}: '$Method' wasn't found"
+                }
+                return [pscustomobject]@{
+                    cookies = @(
+                        [pscustomobject]@{ name = 'JSESSIONID'; value = 'mock-session'; domain = 'example.service-now.com' }
+                    )
+                }
+            }
+
+            $cookies = @(Get-SnChromeCookies -DebugPort 9222)
+            $script:LastCdpMethod | Should -Be 'Storage.getCookies'
+            $cookies.Count | Should -Be 1
+            $cookies[0].name | Should -Be 'JSESSIONID'
+        }
+    }
+
+    It 'Get-SnChromeCookies falls back to Network.getAllCookies when Storage.getCookies is missing' {
+        InModuleScope SnMetrics {
+            Mock Invoke-RestMethod {
+                [pscustomobject]@{ webSocketDebuggerUrl = 'ws://127.0.0.1:9222/devtools/browser/test' }
+            }
+            Mock Invoke-SnCdpCommand {
+                param($Method)
+                if ($Method -eq 'Storage.getCookies') {
+                    throw "Chrome DevTools Protocol error for Storage.getCookies: 'Storage.getCookies' wasn't found"
+                }
+                if ($Method -eq 'Network.getAllCookies') {
+                    return [pscustomobject]@{
+                        cookies = @(
+                            [pscustomobject]@{ name = 'glide_user'; value = 'mock-user'; domain = 'example.service-now.com' }
+                        )
+                    }
+                }
+                throw "unexpected CDP method $Method"
+            }
+
+            $cookies = @(Get-SnChromeCookies -DebugPort 9222)
+            $cookies.Count | Should -Be 1
+            $cookies[0].name | Should -Be 'glide_user'
+        }
+    }
+
+    It 'Disconnect-SnBrowserSession leaves a persistent profile when OwnsChrome is false' {
+        InModuleScope SnMetrics {
+            Mock Write-SnLog { }
+            Mock Stop-SnChromeProcess { }
+            $profile = Join-Path ([System.IO.Path]::GetTempPath()) ('SnMetrics-Persist-' + [guid]::NewGuid().ToString('N'))
+            New-Item -ItemType Directory -Path $profile -Force | Out-Null
+            try {
+                $session = [pscustomobject]@{
+                    CookieHeader     = 'JSESSIONID=x'
+                    ChromeProcessId  = $null
+                    ProfileDirectory = $profile
+                    OwnsChrome       = $false
+                }
+                Disconnect-SnBrowserSession -Session $session
+                $session.CookieHeader | Should -BeNullOrEmpty
+                (Test-Path -LiteralPath $profile) | Should -BeTrue
+            }
+            finally {
+                if (Test-Path -LiteralPath $profile) {
+                    Remove-Item -LiteralPath $profile -Recurse -Force
+                }
+            }
         }
     }
 }

@@ -121,4 +121,27 @@ Describe 'Invoke-SnRequest retry behavior' {
             $global:SnTestIrmHeaders.ContainsKey('Authorization') | Should -BeFalse
         }
     }
+
+    It 'sends X-UserToken with the browser cookie session' {
+        InModuleScope SnMetrics {
+            $global:SnTestIrmHeaders = $null
+            Mock Invoke-RestMethod {
+                $global:SnTestIrmHeaders = $Headers
+                $script:SnIrmTestStatusCode = 200
+                $script:SnIrmTestHeaders = @{}
+                return [pscustomobject]@{ result = @([pscustomobject]@{ sys_id = 'ok' }) }
+            }
+
+            $session = [pscustomobject]@{
+                CookieHeader = 'JSESSIONID=unit-test'
+                UserToken    = 'unit-test-token'
+            }
+            $result = Invoke-SnRequest -Uri 'https://example.service-now.com/api/now/table/incident' `
+                -Session $session -TimeoutSec 30 -MaxRetries 0
+
+            $result.StatusCode | Should -Be 200
+            $global:SnTestIrmHeaders['Cookie'] | Should -Be 'JSESSIONID=unit-test'
+            $global:SnTestIrmHeaders['X-UserToken'] | Should -Be 'unit-test-token'
+        }
+    }
 }

@@ -6,10 +6,10 @@ function Invoke-SnTransform {
 
     .DESCRIPTION
         Loads config and data/raw, applies defensive BSI/service_offering/opened_by scope drops,
-        computes status flags, first response, targets, FCR, and request resolvers, then
-        writes FactTicket, DimDate, DimAgent, DimAgentDay, DimTarget, and ConfigScore to
-        data/curated (UTF-8 no BOM). Also writes docs/validation-sample.csv (up to 25
-        resolved tickets). Logs FirstResponseSource distribution.
+        computes status flags, first response, targets, FCR, request resolvers, and VIP
+        caller flags, then writes FactTicket, DimDate, DimAgent, DimAgentDay, DimTarget, and
+        ConfigScore to data/curated (UTF-8 no BOM). Also writes docs/validation-sample.csv
+        (up to 25 resolved tickets). Logs FirstResponseSource distribution.
 
     .PARAMETER ConfigRoot
         Optional config folder.
@@ -274,6 +274,9 @@ function Invoke-SnTransform {
             -OpenedAtUtc $openedAt -ResolvedAtUtc $endAt -Holidays $config.Holidays `
             -Settings $Settings
 
+        $callerName = Get-SnCallerDisplayName -Row $Row -TicketType $TicketType
+        $isVip = if (Test-SnVipName -CallerName $callerName -VipUsers $config.VipUsers) { 1 } else { 0 }
+
         $openedEt = $null
         $openedDate = $null
         $openedBdIndex = $null
@@ -339,6 +342,8 @@ function Invoke-SnTransform {
                 IsOnHold                = $status.IsOnHold
                 BusinessDaysSinceUpdate = $status.BusinessDaysSinceUpdate
                 CallerKey               = $callerKey
+                CallerName              = $callerName
+                IsVip                   = $isVip
                 OpenedBusinessDayIndex  = $openedBdIndex
             })
     }
@@ -384,7 +389,7 @@ function Invoke-SnTransform {
         'MetResponse', 'MetResolve', 'ResolveVsTargetPct',
         'ReassignmentCount', 'ReopenCount', 'IsReassigned', 'IsReopened',
         'FCREligible', 'IsFCR', 'IsOnHold', 'BusinessDaysSinceUpdate',
-        'CallerKey', 'OpenedBusinessDayIndex'
+        'CallerKey', 'CallerName', 'IsVip', 'OpenedBusinessDayIndex'
     )
 
     Export-SnCsv -InputObject $factRows -Path (Join-Path $curatedDir 'FactTicket.csv') -ColumnNames $factTicketColumns

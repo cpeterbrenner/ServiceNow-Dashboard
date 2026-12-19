@@ -14,12 +14,13 @@ function Invoke-SnExtract {
         AuthMode=Browser (default) uses Chrome list.do?CSV download (same pattern as
         the working KPI Export-ServiceNow*.ps1 scripts): interactive login at /sp,
         then {table}_list.do?CSV with BRIEF scope filters (service_offering + BSI).
-        AuthMode=Basic keeps the Table API path (Credential Manager).
+        After SSO, cookies from that Chrome session call the Table API for related
+        rows (sc_task, journal comments, sys_audit/metric_instance). AuthMode=Basic
+        keeps the Table API path (Credential Manager) for tickets and related rows.
 
-        Related-row extracts (sc_task, journal, audit/metric) require batched IN
-        queries that do not map cleanly to list.do URL limits; on Browser/ListDo
-        they are skipped and logged as gaps (first-response / request attribution
-        will be partial until a follow-up transport exists).
+        If the cookie session or related Table API calls fail, ticket extract still
+        completes and a warning is logged; first-response and request-agent
+        attribution are then partial.
 
     .PARAMETER Mode
         Auto (default), Full, or Incremental.
@@ -34,8 +35,8 @@ function Invoke-SnExtract {
         Optional Basic-auth credential (tests / AuthMode=Basic).
 
     .PARAMETER Session
-        Optional cookie session (Basic/Rest related helpers only). Ignored for
-        AuthMode=Browser list.do ticket extract.
+        Optional cookie session. On AuthMode=Browser, tickets still use list.do;
+        a captured or supplied session is used for related Table API pulls.
 
     .PARAMETER Settings
         Optional settings object (skips Get-SnConfig settings load when provided
@@ -157,6 +158,39 @@ function Invoke-SnExtract {
             }
             $chromeLogin = Request-SnChromeLogin @loginParams
             $profileDir = Get-SnChromeLoginProfileDirectory -Login $chromeLogin
+            if ($null -eq $Session) {
+                $debugPort = $null
+                foreach ($item in @($chromeLogin)) {
+                    if ($null -ne $item -and $null -ne $item.PSObject.Properties['DebugPort'] -and
+                        $null -ne $item.DebugPort) {
+                        $debugPort = [int]$item.DebugPort
+                        break
+                    }
+                }
+                if ($null -ne $debugPort -and $debugPort -gt 0) {
+                    try {
+                        $cookieTimeout = 300
+                        if ($null -ne $Settings.PSObject.Properties['BrowserLoginTimeoutSec'] -and
+                            [int]$Settings.BrowserLoginTimeoutSec -gt 0) {
+                            $cookieTimeout = [int]$Settings.BrowserLoginTimeoutSec
+                        }
+                        $cookiePoll = 2
+                        if ($null -ne $Settings.PSObject.Properties['BrowserLoginPollSeconds'] -and
+                            [int]$Settings.BrowserLoginPollSeconds -gt 0) {
+                            $cookiePoll = [int]$Settings.BrowserLoginPollSeconds
+                        }
+                        $Session = Get-SnChromeCookieSession -InstanceUrl ([string]$Settings.InstanceUrl) `
+                            -DebugPort $debugPort -ProfileDirectory $profileDir `
+                            -TimeoutSec $cookieTimeout -PollSeconds $cookiePoll
+                    }
+                    catch {
+                        Write-SnLog -Level WARN -Message (
+                            'Could not capture a Chrome cookie session for related-row Table API pulls: ' +
+                            $_.Exception.Message
+                        )
+                    }
+                }
+            }
         }
 
         $excludeParams = @{
@@ -194,6 +228,26 @@ function Invoke-SnExtract {
         }
         if (-not [string]::IsNullOrWhiteSpace($ConfigRoot)) {
             $clientParams['ConfigRoot'] = $ConfigRoot
+        }
+
+        if ($useListDo -and $null -ne $Session) {
+            try {
+                $accessParams = @{
+                    Session  = $Session
+                    Settings = $Settings
+                    DataRoot = $dataRootResolved
+                }
+                if (-not [string]::IsNullOrWhiteSpace($ConfigRoot)) {
+                    $accessParams['ConfigRoot'] = $ConfigRoot
+                }
+                $null = Test-SnAccess @accessParams
+            }
+            catch {
+                Write-SnLog -Level WARN -Message (
+                    'Test-SnAccess with the Chrome cookie session failed; state-change source may be skipped: ' +
+                    $_.Exception.Message
+                )
+            }
         }
 
         $ticketTables = @('incident', 'sc_req_item')
@@ -265,40 +319,55 @@ function Invoke-SnExtract {
         $journals = @()
         $stateChanges = @()
 
-        if ($useListDo) {
+        $canFetchRelated = (-not $useListDo) -or ($null -ne $Session)
+        if (-not $canFetchRelated) {
             Write-SnLog -Level WARN -Message (
-                'ListDo transport gap: sc_task, sys_journal_field, and sys_audit/metric_instance ' +
-                'related extracts need batched IN queries that exceed practical list.do URL limits. ' +
-                'Skipping related-row fetch; first-response and request-agent attribution will be ' +
-                'partial until a follow-up path exists. Ticket scope filters still follow BRIEF ' +
-                '(service_offering + BSI).'
+                'Skipping related-row fetch (sc_task, sys_journal_field, sys_audit/metric_instance): ' +
+                'no Chrome cookie session for Table API. First-response and request-agent attribution will be partial. ' +
+                'Ticket scope filters still follow BRIEF (service_offering + BSI).'
             )
         }
         else {
-            if ($ritmIds.Count -gt 0) {
-                $tasks = @(Get-SnRecordsByIdBatch @clientParams -Table sc_task -IdField request_item `
-                        -Ids $ritmIds -Fields (Get-SnExtractFieldList -Table sc_task))
-            }
+            try {
+                if ($ritmIds.Count -gt 0) {
+                    $tasks = @(Get-SnRecordsByIdBatch @clientParams -Table sc_task -IdField request_item `
+                            -Ids $ritmIds -Fields (Get-SnExtractFieldList -Table sc_task))
+                }
 
-            if ($allTicketIds.Count -gt 0) {
-                $journals = @(Get-SnRecordsByIdBatch @clientParams -Table sys_journal_field `
-                        -IdField element_id -Ids $allTicketIds -ExtraQuery 'element=comments' `
-                        -Fields (Get-SnExtractFieldList -Table sys_journal_field))
-            }
+                if ($allTicketIds.Count -gt 0) {
+                    $journals = @(Get-SnRecordsByIdBatch @clientParams -Table sys_journal_field `
+                            -IdField element_id -Ids $allTicketIds -ExtraQuery 'element=comments' `
+                            -Fields (Get-SnExtractFieldList -Table sys_journal_field))
+                }
 
-            $stateSource = Get-SnStateChangeSource -AccessPath $accessPath
-            if ($null -ne $stateSource -and $allTicketIds.Count -gt 0) {
-                if ($stateSource -eq 'sys_audit') {
-                    $stateChanges = @(Get-SnRecordsByIdBatch @clientParams -Table sys_audit `
-                            -IdField documentkey -Ids $allTicketIds -ExtraQuery 'fieldname=state' `
-                            -Fields (Get-SnExtractFieldList -Table sys_audit))
+                $stateSource = Get-SnStateChangeSource -AccessPath $accessPath
+                if ($null -ne $stateSource -and $allTicketIds.Count -gt 0) {
+                    if ($stateSource -eq 'sys_audit') {
+                        $stateChanges = @(Get-SnRecordsByIdBatch @clientParams -Table sys_audit `
+                                -IdField documentkey -Ids $allTicketIds -ExtraQuery 'fieldname=state' `
+                                -Fields (Get-SnExtractFieldList -Table sys_audit))
+                    }
+                    else {
+                        $stateChanges = @(Get-SnRecordsByIdBatch @clientParams -Table metric_instance `
+                                -IdField id -Ids $allTicketIds `
+                                -Fields (Get-SnExtractFieldList -Table metric_instance))
+                    }
+                    Write-SnLog -Level INFO -Message "Fetched $($stateChanges.Count) state-change rows from $stateSource"
+                }
+            }
+            catch {
+                if ($useListDo) {
+                    Write-SnLog -Level WARN -Message (
+                        'Related-row Table API fetch failed; keeping ticket extract. First-response and request-agent attribution will be partial: ' +
+                        $_.Exception.Message
+                    )
+                    $tasks = @()
+                    $journals = @()
+                    $stateChanges = @()
                 }
                 else {
-                    $stateChanges = @(Get-SnRecordsByIdBatch @clientParams -Table metric_instance `
-                            -IdField id -Ids $allTicketIds `
-                            -Fields (Get-SnExtractFieldList -Table metric_instance))
+                    throw
                 }
-                Write-SnLog -Level INFO -Message "Fetched $($stateChanges.Count) state-change rows from $stateSource"
             }
         }
 
@@ -415,6 +484,14 @@ function Invoke-SnExtract {
     finally {
         if ($null -ne $auth -and $auth.OwnsSession -and $null -ne $auth.Session) {
             Disconnect-SnBrowserSession -Session $auth.Session
+        }
+        elseif ($null -ne $Session) {
+            if ($null -ne $Session.PSObject.Properties['CookieHeader']) {
+                $Session.CookieHeader = $null
+            }
+            if ($null -ne $Session.PSObject.Properties['UserToken']) {
+                $Session.UserToken = $null
+            }
         }
     }
 }

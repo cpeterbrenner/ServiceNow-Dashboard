@@ -170,4 +170,134 @@ Describe 'Invoke-SnExtract watermark behavior' {
         Test-Path -LiteralPath (Join-Path $script:TempRoot 'state' 'excluded_companies.csv') | Should -BeTrue
         @(Import-SnCsv -Path (Join-Path $script:TempRoot 'raw' 'incident.csv')).Count | Should -Be 1
     }
+
+    It 'fetches related rows on Browser list.do extract using the Chrome cookie session' {
+        $browserSettings = $script:TestSettings.PSObject.Copy()
+        $browserSettings | Add-Member -NotePropertyName AuthMode -NotePropertyValue 'Browser' -Force
+        $browserSettings | Add-Member -NotePropertyName OpenedByExcludeName -NotePropertyValue 'Guest Guest' -Force
+        $browserSettings | Add-Member -NotePropertyName BrowserLoginTimeoutSec -NotePropertyValue 5 -Force
+
+        Mock Request-SnChromeLogin {
+            [pscustomobject]@{
+                ProfileDirectory = (Join-Path $script:TempRoot 'chrome-profile')
+                DebugPort        = 9333
+            }
+        } -ModuleName SnMetrics
+        Mock Get-SnChromeCookieSession {
+            [pscustomobject]@{
+                InstanceUrl  = 'https://example.service-now.com'
+                CookieHeader = 'JSESSIONID=test'
+                OwnsChrome   = $false
+            }
+        } -ModuleName SnMetrics
+        Mock Test-SnAccess {
+            $access = @(
+                [pscustomobject]@{ Table = 'sys_audit'; Readable = $true; StatusCode = 200 }
+            ) | ConvertTo-Json
+            Set-Content -LiteralPath (Join-Path $script:TempRoot 'state' 'access.json') -Value $access -Encoding utf8
+            return @()
+        } -ModuleName SnMetrics
+        Mock Get-SnExcludedCompanies {
+            [pscustomobject]@{ Companies = @(); Clause = '' }
+        } -ModuleName SnMetrics
+        Mock Invoke-SnListDoCsvExport {
+            param($Table)
+            switch ($Table) {
+                'incident' {
+                    return @(
+                        [pscustomobject]@{
+                            sys_id         = 'inc1'
+                            number         = 'INC001'
+                            opened_at      = '2026-12-01 00:00:00'
+                            active         = 'true'
+                            sys_updated_on = '2026-12-16 09:00:00'
+                        }
+                    )
+                }
+                'sc_req_item' {
+                    return @(
+                        [pscustomobject]@{
+                            sys_id         = 'ritm1'
+                            number         = 'RITM001'
+                            opened_at      = '2026-12-01 00:00:00'
+                            active         = 'true'
+                            sys_updated_on = '2026-12-16 10:00:00'
+                        }
+                    )
+                }
+                default { return @() }
+            }
+        } -ModuleName SnMetrics
+        Mock Get-SnRecordsByIdBatch {
+            param($Table)
+            if ($Table -eq 'sc_task') {
+                return @([pscustomobject]@{ sys_id = 'task1'; request_item = 'ritm1'; sys_updated_on = '2026-12-16 10:00:00' })
+            }
+            if ($Table -eq 'sys_journal_field') {
+                return @([pscustomobject]@{ sys_id = 'j1'; element_id = 'inc1'; sys_created_on = '2026-12-01 00:10:00' })
+            }
+            if ($Table -eq 'sys_audit') {
+                return @([pscustomobject]@{ sys_id = 'a1'; documentkey = 'inc1'; sys_created_on = '2026-12-01 00:05:00' })
+            }
+            return @()
+        } -ModuleName SnMetrics
+
+        $result = Invoke-SnExtract -Mode Full -Settings $browserSettings -DataRoot $script:TempRoot `
+            -SkipChromeLoginPrompt
+
+        $result.Status | Should -Be 'Success'
+        $result.Transport | Should -Be 'ListDo'
+        Should -Invoke Get-SnChromeCookieSession -ModuleName SnMetrics -Times 1
+        Should -Invoke Test-SnAccess -ModuleName SnMetrics -Times 1
+        Should -Invoke Get-SnRecordsByIdBatch -ModuleName SnMetrics -Times 3
+        @(Import-SnCsv -Path (Join-Path $script:TempRoot 'raw' 'sc_task.csv')).Count | Should -Be 1
+        @(Import-SnCsv -Path (Join-Path $script:TempRoot 'raw' 'journal_comments.csv')).Count | Should -Be 1
+        @(Import-SnCsv -Path (Join-Path $script:TempRoot 'raw' 'state_changes.csv')).Count | Should -Be 1
+    }
+
+    It 'keeps Browser ticket extract when the Chrome cookie session cannot be captured' {
+        $browserSettings = $script:TestSettings.PSObject.Copy()
+        $browserSettings | Add-Member -NotePropertyName AuthMode -NotePropertyValue 'Browser' -Force
+        $browserSettings | Add-Member -NotePropertyName OpenedByExcludeName -NotePropertyValue 'Guest Guest' -Force
+
+        Mock Request-SnChromeLogin {
+            [pscustomobject]@{
+                ProfileDirectory = (Join-Path $script:TempRoot 'chrome-profile')
+                DebugPort        = 9333
+            }
+        } -ModuleName SnMetrics
+        Mock Get-SnChromeCookieSession {
+            throw 'Chrome remote debugging was not reachable on port 9333.'
+        } -ModuleName SnMetrics
+        Mock Get-SnExcludedCompanies {
+            [pscustomobject]@{ Companies = @(); Clause = '' }
+        } -ModuleName SnMetrics
+        Mock Invoke-SnListDoCsvExport {
+            param($Table)
+            if ($Table -eq 'incident') {
+                return @(
+                    [pscustomobject]@{
+                        sys_id         = 'inc1'
+                        number         = 'INC001'
+                        opened_at      = '2026-12-01 00:00:00'
+                        active         = 'true'
+                        sys_updated_on = '2026-12-16 09:00:00'
+                    }
+                )
+            }
+            return @()
+        } -ModuleName SnMetrics
+        Mock Test-SnAccess { throw 'Test-SnAccess should not run without a cookie session' } -ModuleName SnMetrics
+        Mock Get-SnRecordsByIdBatch { throw 'Get-SnRecordsByIdBatch should not run without a cookie session' } -ModuleName SnMetrics
+
+        $result = Invoke-SnExtract -Mode Full -Settings $browserSettings -DataRoot $script:TempRoot `
+            -SkipChromeLoginPrompt
+
+        $result.Status | Should -Be 'Success'
+        $result.Transport | Should -Be 'ListDo'
+        Should -Invoke Test-SnAccess -ModuleName SnMetrics -Times 0
+        Should -Invoke Get-SnRecordsByIdBatch -ModuleName SnMetrics -Times 0
+        @(Import-SnCsv -Path (Join-Path $script:TempRoot 'raw' 'incident.csv')).Count | Should -Be 1
+        @(Import-SnCsv -Path (Join-Path $script:TempRoot 'raw' 'sc_task.csv')).Count | Should -Be 0
+    }
 }

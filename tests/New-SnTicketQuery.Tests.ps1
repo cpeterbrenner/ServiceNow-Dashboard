@@ -109,6 +109,7 @@ Describe 'Get-SnExtractFieldList' {
     It 'includes .name dot-walks and active on incident' {
         $fields = Get-SnExtractFieldList -Table incident
         $fields | Should -Match 'opened_by\.name'
+        $fields | Should -Match 'caller_id\.name'
         $fields | Should -Match 'assigned_to\.name'
         $fields | Should -Match 'resolved_by\.name'
         $fields | Should -Match '(^|,)active(,|$)'
@@ -119,6 +120,7 @@ Describe 'Get-SnExtractFieldList' {
         $fields = Get-SnExtractFieldList -Table sc_req_item
         $fields | Should -Match 'closed_by\.name'
         $fields | Should -Match 'opened_by\.name'
+        $fields | Should -Match 'requested_for\.name'
         $fields | Should -Match '(^|,)active(,|$)'
     }
 

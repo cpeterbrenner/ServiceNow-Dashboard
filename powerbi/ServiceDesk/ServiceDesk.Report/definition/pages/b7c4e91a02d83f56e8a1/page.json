@@ -1,0 +1,8 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "b7c4e91a02d83f56e8a1",
+  "displayName": "VIP Tickets",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280
+}
