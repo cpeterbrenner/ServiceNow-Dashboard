@@ -472,6 +472,19 @@ function centerColumnTotals(visual) {
   return visual;
 }
 
+function sortByMeasure(visual, measureName, direction = 'Ascending') {
+  visual.visual.query.sortDefinition = {
+    sort: [
+      {
+        field: measureProj(measureName).field,
+        direction,
+      },
+    ],
+    isDefaultSort: true,
+  };
+  return visual;
+}
+
 function pivotTable(name, rowProj, valueMeasure, position, title) {
   return {
     $schema: SCHEMA.visual,
@@ -750,25 +763,28 @@ function buildPages() {
         tabOrder: 4500,
       }),
       centerColumnTotals(
-        tableEx(
-          visualId(),
-          [
-            columnProj('DimAgent', 'AgentName'),
-            measureProj('Agent Rank'),
-            measureProj('Composite Score'),
-            measureProj('Score Resolution Compliance'),
-            measureProj('Score FCR'),
-            measureProj('Score Productivity'),
-            measureProj('Score Response Compliance'),
-            measureProj('Score Median Resolve Vs Target'),
-            measureProj('Score Reopen Rate'),
-            measureProj('Score Aged Backlog Share'),
-            measureProj('Score Reassignment Rate'),
-            measureProj('Agent Resolved (Window)'),
-            measureProj('Rank Status'),
-          ],
-          { x: 16, y: 120, z: 5000, width: 800, height: 576, tabOrder: 5000 },
-          'Leaderboard',
+        sortByMeasure(
+          tableEx(
+            visualId(),
+            [
+              columnProj('DimAgent', 'AgentName'),
+              measureProj('Agent Rank'),
+              measureProj('Composite Score'),
+              measureProj('Score Resolution Compliance'),
+              measureProj('Score FCR'),
+              measureProj('Score Productivity'),
+              measureProj('Score Response Compliance'),
+              measureProj('Score Median Resolve Vs Target'),
+              measureProj('Score Reopen Rate'),
+              measureProj('Score Aged Backlog Share'),
+              measureProj('Score Reassignment Rate'),
+              measureProj('Agent Resolved (Window)'),
+              measureProj('Rank Status'),
+            ],
+            { x: 16, y: 120, z: 5000, width: 800, height: 576, tabOrder: 5000 },
+            'Leaderboard',
+          ),
+          'Agent Rank',
         ),
       ),
       scatterChart(visualId(), { x: 832, y: 120, z: 6000, width: 432, height: 576, tabOrder: 6000 }, 'Resolve vs reopen'),
