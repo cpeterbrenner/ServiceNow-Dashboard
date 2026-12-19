@@ -44,7 +44,7 @@ function measureProj(nameOrSpec) {
   const name = typeof nameOrSpec === 'string' ? nameOrSpec : nameOrSpec.measure;
   const display =
     typeof nameOrSpec === 'string' ? nameOrSpec : (nameOrSpec.display ?? nameOrSpec.measure);
-  return {
+  const proj = {
     field: {
       Measure: {
         Expression: { SourceRef: { Entity: MEASURES } },
@@ -54,10 +54,16 @@ function measureProj(nameOrSpec) {
     queryRef: `${MEASURES}.${name}`,
     nativeQueryRef: display,
   };
+  // Card/visual captions use displayName; nativeQueryRef alone does not relabel in Desktop.
+  if (display !== name) {
+    proj.displayName = display;
+  }
+  return proj;
 }
 
-function columnProj(entity, property) {
-  return {
+function columnProj(entity, property, display) {
+  const label = display ?? property;
+  const proj = {
     field: {
       Column: {
         Expression: { SourceRef: { Entity: entity } },
@@ -65,8 +71,12 @@ function columnProj(entity, property) {
       },
     },
     queryRef: `${entity}.${property}`,
-    nativeQueryRef: property,
+    nativeQueryRef: label,
   };
+  if (label !== property) {
+    proj.displayName = label;
+  }
+  return proj;
 }
 
 function cardVisual(name, measureNames, position) {
@@ -109,6 +119,41 @@ function cardVisual(name, measureNames, position) {
             },
           },
         ],
+        padding: [
+          {
+            properties: {
+              top: { expr: { Literal: { Value: '4D' } } },
+              bottom: { expr: { Literal: { Value: '4D' } } },
+              left: { expr: { Literal: { Value: '4D' } } },
+              right: { expr: { Literal: { Value: '4D' } } },
+            },
+          },
+        ],
+      },
+    },
+  };
+}
+
+function textboxVisual(name, paragraphs, position) {
+  return {
+    $schema: SCHEMA.visual,
+    name,
+    position,
+    visual: {
+      visualType: 'textbox',
+      objects: {
+        general: [
+          {
+            properties: {
+              paragraphs,
+            },
+          },
+        ],
+      },
+      visualContainerObjects: {
+        title: [{ properties: { show: { expr: { Literal: { Value: 'false' } } } } }],
+        background: [{ properties: { show: { expr: { Literal: { Value: 'false' } } } } }],
+        border: [{ properties: { show: { expr: { Literal: { Value: 'false' } } } } }],
         padding: [
           {
             properties: {
@@ -244,7 +289,7 @@ function lineChart(name, categoryEntity, categoryProp, measures, position, title
   };
 }
 
-function clusteredColumn(name, categoryEntity, categoryProp, measures, position, title) {
+function clusteredColumn(name, categoryEntity, categoryProp, measures, position, title, categoryDisplay) {
   return {
     $schema: SCHEMA.visual,
     name,
@@ -254,7 +299,7 @@ function clusteredColumn(name, categoryEntity, categoryProp, measures, position,
       query: {
         queryState: {
           Category: {
-            projections: [columnProj(categoryEntity, categoryProp)],
+            projections: [columnProj(categoryEntity, categoryProp, categoryDisplay)],
           },
           Y: { projections: measures.map(measureProj) },
         },
@@ -411,6 +456,20 @@ function tableEx(name, projections, position, title) {
       },
     },
   };
+}
+
+// Specific-column alignment applies to values by default; styleTotal carries it to the totals row.
+function centerColumnTotals(visual) {
+  const projections = visual.visual.query.queryState.Values.projections;
+  visual.visual.objects.columnFormatting = projections.map((projection) => ({
+    properties: {
+      alignment: { expr: { Literal: { Value: "'Center'" } } },
+      styleValues: { expr: { Literal: { Value: 'true' } } },
+      styleTotal: { expr: { Literal: { Value: 'true' } } },
+    },
+    selector: { metadata: projection.queryRef },
+  }));
+  return visual;
 }
 
 function pivotTable(name, rowProj, valueMeasure, position, title) {
@@ -571,11 +630,11 @@ function buildPages() {
       cardVisual(
         visualId(),
         [
-          { measure: 'FCR %', display: 'First Contact Resolution (FCR) %' },
+          'FCR %',
           'Resolve Target Met %',
           'Response Target Met %',
           'Open Backlog',
-          'Aged Backlog (over 10 bd)',
+          { measure: 'Aged Backlog (over 10 bd)', display: 'Aged Backlog (over 10 BD)' },
           'Reopen Rate %',
         ],
         { x: 16, y: 120, z: 5000, width: 1248, height: 112, tabOrder: 5000 },
@@ -585,7 +644,7 @@ function buildPages() {
         'DimDate',
         'MonthStart',
         ['Resolve Target Met %', 'FCR %'],
-        { x: 16, y: 248, z: 6000, width: 616, height: 448, tabOrder: 6000 },
+        { x: 16, y: 248, z: 6000, width: 616, height: 400, tabOrder: 6000 },
         'Compliance & FCR trend',
       ),
       clusteredColumn(
@@ -593,8 +652,35 @@ function buildPages() {
         'DimDate',
         'MonthStart',
         ['Tickets Created', 'Tickets Resolved', 'Net Flow'],
-        { x: 648, y: 248, z: 7000, width: 616, height: 448, tabOrder: 7000 },
+        { x: 648, y: 248, z: 7000, width: 616, height: 400, tabOrder: 7000 },
         'Volume',
+        'Month',
+      ),
+      textboxVisual(
+        visualId(),
+        [
+          {
+            textRuns: [
+              {
+                value:
+                  'FCR — First Contact Resolution: share of live-channel incidents resolved by the opening agent with no reassignment or reopen, within the FCR window.',
+                textStyle: { fontFamily: 'Segoe UI', fontSize: '9pt', color: '#605E5C' },
+              },
+            ],
+            horizontalTextAlignment: 'left',
+          },
+          {
+            textRuns: [
+              {
+                value:
+                  "Met — Response/Resolve Target Met: the ticket's first response or resolution finished within the target for its type and priority.",
+                textStyle: { fontFamily: 'Segoe UI', fontSize: '9pt', color: '#605E5C' },
+              },
+            ],
+            horizontalTextAlignment: 'left',
+          },
+        ],
+        { x: 16, y: 656, z: 8000, width: 1248, height: 56, tabOrder: 8000 },
       ),
     ];
     pages.push(writePage(id, 'Executive summary', visuals));
@@ -617,7 +703,7 @@ function buildPages() {
         [
           columnProj('FactTicket', 'TicketNumber'),
           columnProj('FactTicket', 'Priority'),
-          columnProj('FactTicket', 'AssignedToKey'),
+          columnProj('FactTicket', 'AssignedToKey', 'Assigned To'),
           columnProj('FactTicket', 'ResolveVsTargetPct'),
           columnProj('FactTicket', 'OpenedDate'),
           columnProj('FactTicket', 'State'),
@@ -633,7 +719,7 @@ function buildPages() {
           columnProj('FactTicket', 'State'),
           columnProj('FactTicket', 'IsOnHold'),
           columnProj('FactTicket', 'BusinessDaysSinceUpdate'),
-          columnProj('FactTicket', 'AssignedToKey'),
+          columnProj('FactTicket', 'AssignedToKey', 'Assigned To'),
         ],
         { x: 16, y: 416, z: 7000, width: 900, height: 288, tabOrder: 7000 },
         'Aged On Hold',
@@ -663,25 +749,27 @@ function buildPages() {
         height: 80,
         tabOrder: 4500,
       }),
-      tableEx(
-        visualId(),
-        [
-          columnProj('DimAgent', 'AgentName'),
-          measureProj('Agent Rank'),
-          measureProj('Composite Score'),
-          measureProj('Score Resolution Compliance'),
-          measureProj('Score FCR'),
-          measureProj('Score Productivity'),
-          measureProj('Score Response Compliance'),
-          measureProj('Score Median Resolve Vs Target'),
-          measureProj('Score Reopen Rate'),
-          measureProj('Score Aged Backlog Share'),
-          measureProj('Score Reassignment Rate'),
-          measureProj('Agent Resolved (Window)'),
-          measureProj('Rank Status'),
-        ],
-        { x: 16, y: 120, z: 5000, width: 800, height: 576, tabOrder: 5000 },
-        'Leaderboard',
+      centerColumnTotals(
+        tableEx(
+          visualId(),
+          [
+            columnProj('DimAgent', 'AgentName'),
+            measureProj('Agent Rank'),
+            measureProj('Composite Score'),
+            measureProj('Score Resolution Compliance'),
+            measureProj('Score FCR'),
+            measureProj('Score Productivity'),
+            measureProj('Score Response Compliance'),
+            measureProj('Score Median Resolve Vs Target'),
+            measureProj('Score Reopen Rate'),
+            measureProj('Score Aged Backlog Share'),
+            measureProj('Score Reassignment Rate'),
+            measureProj('Agent Resolved (Window)'),
+            measureProj('Rank Status'),
+          ],
+          { x: 16, y: 120, z: 5000, width: 800, height: 576, tabOrder: 5000 },
+          'Leaderboard',
+        ),
       ),
       scatterChart(visualId(), { x: 832, y: 120, z: 6000, width: 432, height: 576, tabOrder: 6000 }, 'Resolve vs reopen'),
     ];

@@ -97,7 +97,8 @@
                 }
               },
               "queryRef": "FactTicket.AssignedToKey",
-              "nativeQueryRef": "AssignedToKey"
+              "nativeQueryRef": "Assigned To",
+              "displayName": "Assigned To"
             }
           ]
         }
