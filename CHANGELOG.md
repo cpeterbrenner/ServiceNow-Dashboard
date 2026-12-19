@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Transform writes `AssignedToName` from ServiceNow `assigned_to.name` (or the list.do display name). Report tables show that name in Assigned To, including assignees who are not on the roster.
 - Browser extract keeps list.do for tickets and, after Chrome SSO, captures session cookies to pull related `sc_task`, journal comments, and state-change rows through the Table API.
 - VIP Tickets report page listing currently open tickets whose caller (incidents) or requested_for (requests) matches a name in `config/vip.csv`. Transform writes `CallerName` and `IsVip`. Extract adds `caller_id.name` and `requested_for.name`.
 - Power BI report pages scaffolded in PBIR (`ServiceDesk.Report/definition/pages/`): Executive summary, Operations queue, Agent leaderboard, Agent detail, Trends and demand, Data health (hidden). Shared period / ticket type / priority slicers and Data As Of stamp. `Reconciliation` table + data-health measures. Generator: `scripts/scaffold-report-pages.mjs`.
