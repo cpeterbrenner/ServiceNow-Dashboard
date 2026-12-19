@@ -458,6 +458,20 @@ function tableEx(name, projections, position, title) {
   };
 }
 
+// Specific-column alignment applies to values by default; styleTotal carries it to the totals row.
+function centerColumnTotals(visual) {
+  const projections = visual.visual.query.queryState.Values.projections;
+  visual.visual.objects.columnFormatting = projections.map((projection) => ({
+    properties: {
+      alignment: { expr: { Literal: { Value: "'Center'" } } },
+      styleValues: { expr: { Literal: { Value: 'true' } } },
+      styleTotal: { expr: { Literal: { Value: 'true' } } },
+    },
+    selector: { metadata: projection.queryRef },
+  }));
+  return visual;
+}
+
 function pivotTable(name, rowProj, valueMeasure, position, title) {
   return {
     $schema: SCHEMA.visual,
@@ -735,25 +749,27 @@ function buildPages() {
         height: 80,
         tabOrder: 4500,
       }),
-      tableEx(
-        visualId(),
-        [
-          columnProj('DimAgent', 'AgentName'),
-          measureProj('Agent Rank'),
-          measureProj('Composite Score'),
-          measureProj('Score Resolution Compliance'),
-          measureProj('Score FCR'),
-          measureProj('Score Productivity'),
-          measureProj('Score Response Compliance'),
-          measureProj('Score Median Resolve Vs Target'),
-          measureProj('Score Reopen Rate'),
-          measureProj('Score Aged Backlog Share'),
-          measureProj('Score Reassignment Rate'),
-          measureProj('Agent Resolved (Window)'),
-          measureProj('Rank Status'),
-        ],
-        { x: 16, y: 120, z: 5000, width: 800, height: 576, tabOrder: 5000 },
-        'Leaderboard',
+      centerColumnTotals(
+        tableEx(
+          visualId(),
+          [
+            columnProj('DimAgent', 'AgentName'),
+            measureProj('Agent Rank'),
+            measureProj('Composite Score'),
+            measureProj('Score Resolution Compliance'),
+            measureProj('Score FCR'),
+            measureProj('Score Productivity'),
+            measureProj('Score Response Compliance'),
+            measureProj('Score Median Resolve Vs Target'),
+            measureProj('Score Reopen Rate'),
+            measureProj('Score Aged Backlog Share'),
+            measureProj('Score Reassignment Rate'),
+            measureProj('Agent Resolved (Window)'),
+            measureProj('Rank Status'),
+          ],
+          { x: 16, y: 120, z: 5000, width: 800, height: 576, tabOrder: 5000 },
+          'Leaderboard',
+        ),
       ),
       scatterChart(visualId(), { x: 832, y: 120, z: 6000, width: 432, height: 576, tabOrder: 6000 }, 'Resolve vs reopen'),
     ];
