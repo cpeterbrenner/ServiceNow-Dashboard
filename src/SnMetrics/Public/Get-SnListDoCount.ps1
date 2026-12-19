@@ -9,8 +9,9 @@ function Get-SnListDoCount {
         Used by reconciliation when AuthMode=Browser instead of the Aggregate API.
         When -CompanyExcludePrefix is set, exports company.name as well and drops
         rows whose company name starts with that prefix (case-insensitive). Empty
-        company is kept. list.do encoded queries do not reliably apply
-        company.name NOT LIKE, so exclusion is enforced client-side to match
+        company is kept. When -OpenedByExcludeName is set, also exports opener
+        fields and drops matching rows. list.do encoded queries do not reliably
+        apply name filters, so exclusion is enforced client-side to match
         transform scope.
 
     .PARAMETER InstanceUrl
@@ -39,6 +40,9 @@ function Get-SnListDoCount {
 
     .PARAMETER CompanyExcludePrefix
         When set (for example BSI), exclude matching company.name rows after download.
+
+    .PARAMETER OpenedByExcludeName
+        When set (for example Guest Guest), exclude matching opener rows after download.
 
     .EXAMPLE
         Get-SnListDoCount -InstanceUrl $url -Table incident -Query $q -DestinationPath $path -ProfileDirectory $profile -CompanyExcludePrefix 'BSI'
@@ -76,19 +80,34 @@ function Get-SnListDoCount {
         [string]$DownloadsFolder,
 
         [Parameter()]
-        [string]$CompanyExcludePrefix
+        [string]$CompanyExcludePrefix,
+
+        [Parameter()]
+        [string]$OpenedByExcludeName
     )
 
-    $fields = 'sys_id'
+    $fieldList = [System.Collections.Generic.List[string]]::new()
+    $fieldList.Add('sys_id')
     $excludePrefix = if ([string]::IsNullOrWhiteSpace($CompanyExcludePrefix)) {
         ''
     }
     else {
         $CompanyExcludePrefix.Trim()
     }
-    if (-not [string]::IsNullOrWhiteSpace($excludePrefix)) {
-        $fields = 'sys_id,company.name'
+    $openedByExcludeName = if ([string]::IsNullOrWhiteSpace($OpenedByExcludeName)) {
+        ''
     }
+    else {
+        $OpenedByExcludeName.Trim()
+    }
+    if (-not [string]::IsNullOrWhiteSpace($excludePrefix)) {
+        $fieldList.Add('company.name')
+    }
+    if (-not [string]::IsNullOrWhiteSpace($openedByExcludeName)) {
+        $fieldList.Add('opened_by')
+        $fieldList.Add('opened_by.name')
+    }
+    $fields = $fieldList -join ','
 
     $exportParams = @{
         InstanceUrl     = $InstanceUrl
@@ -109,22 +128,29 @@ function Get-SnListDoCount {
     }
 
     $rows = @(Invoke-SnListDoCsvExport @exportParams)
-    if ([string]::IsNullOrWhiteSpace($excludePrefix) -or $rows.Count -eq 0) {
+    $needsFilter = -not [string]::IsNullOrWhiteSpace($excludePrefix) -or
+        -not [string]::IsNullOrWhiteSpace($openedByExcludeName)
+    if (-not $needsFilter -or $rows.Count -eq 0) {
         return $rows.Count
     }
 
     $kept = @(
         $rows | Where-Object {
-            $companyName = Get-SnRowProperty -Row $_ -Name 'company.name'
-            if ([string]::IsNullOrWhiteSpace($companyName)) {
-                $companyName = Get-SnRowProperty -Row $_ -Name 'company'
+            if (-not [string]::IsNullOrWhiteSpace($excludePrefix)) {
+                $companyName = Get-SnRowProperty -Row $_ -Name 'company.name'
+                if ([string]::IsNullOrWhiteSpace($companyName)) {
+                    $companyName = Get-SnRowProperty -Row $_ -Name 'company'
+                }
+                if (-not [string]::IsNullOrWhiteSpace($companyName) -and
+                    $companyName.StartsWith($excludePrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
+                    return $false
+                }
             }
-            if ([string]::IsNullOrWhiteSpace($companyName)) {
-                $true
+            if (-not [string]::IsNullOrWhiteSpace($openedByExcludeName) -and
+                (Test-SnOpenedByExcluded -Row $_ -OpenedByExcludeName $openedByExcludeName)) {
+                return $false
             }
-            else {
-                -not $companyName.StartsWith($excludePrefix, [System.StringComparison]::OrdinalIgnoreCase)
-            }
+            return $true
         }
     )
     return $kept.Count

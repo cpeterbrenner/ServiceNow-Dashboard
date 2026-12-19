@@ -83,6 +83,15 @@ Describe 'New-SnReconciliationQuery' {
         $req | Should -Not -Match 'Closed Complete'
     }
 
+    It 'appends opened_by exclusion clause' {
+        $q = New-SnReconciliationQuery -Table incident -Metric Opened `
+            -ServiceOfferingName $script:Offering `
+            -MonthStartDate '2026-06-01' -MonthEndExclusiveDate '2026-07-01' `
+            -OpenedByClause '^opened_by.name!=Guest Guest'
+
+        $q | Should -Match '\^opened_by\.name!=Guest Guest$'
+    }
+
     It 'omits BSI clause when empty' {
         $q = New-SnReconciliationQuery -Table incident -Metric Opened `
             -ServiceOfferingName $script:Offering `

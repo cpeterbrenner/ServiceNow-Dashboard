@@ -7,8 +7,8 @@ function New-SnTicketQuery {
     .DESCRIPTION
         Full mode uses opened_at within HistoryMonths OR active=true.
         Incremental mode uses sys_updated_on >= watermark minus IncrementalOverlapMinutes.
-        Optionally appends a BSI exclusion clause. Does not append ORDERBY
-        (Get-SnTableRecords adds ORDERBYsys_id).
+        Optionally appends a BSI exclusion clause and an opened_by exclusion clause.
+        Does not append ORDERBY (Get-SnTableRecords adds ORDERBYsys_id).
 
     .PARAMETER Mode
         Full or Incremental (resolved; not Auto).
@@ -27,6 +27,9 @@ function New-SnTicketQuery {
 
     .PARAMETER BsiClause
         Optional clause from New-SnBsiExclusionClause (may be empty).
+
+    .PARAMETER OpenedByClause
+        Optional clause from New-SnOpenedByExclusionClause (may be empty).
 
     .PARAMETER AsOfUtc
         Reference "now" for HistoryMonths (defaults to current UTC).
@@ -58,6 +61,9 @@ function New-SnTicketQuery {
 
         [Parameter()]
         [string]$BsiClause = '',
+
+        [Parameter()]
+        [string]$OpenedByClause = '',
 
         [Parameter()]
         [datetime]$AsOfUtc = [datetime]::UtcNow
@@ -94,6 +100,14 @@ function New-SnTicketQuery {
 
     if (-not [string]::IsNullOrWhiteSpace($BsiClause)) {
         $clause = $BsiClause.Trim()
+        if (-not $clause.StartsWith('^')) {
+            $clause = "^$clause"
+        }
+        $query = "$query$clause"
+    }
+
+    if (-not [string]::IsNullOrWhiteSpace($OpenedByClause)) {
+        $clause = $OpenedByClause.Trim()
         if (-not $clause.StartsWith('^')) {
             $clause = "^$clause"
         }

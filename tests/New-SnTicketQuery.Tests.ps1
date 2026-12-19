@@ -91,6 +91,14 @@ Describe 'New-SnTicketQuery' {
         $q | Should -Be "service_offering.name=$script:Offering^sys_updated_on>=javascript:gs.dateGenerate('2026-12-15','00:00:00')^companyNOT INx^ORcompanyISEMPTY"
     }
 
+    It 'appends opened_by exclusion clause' {
+        $clause = New-SnOpenedByExclusionClause -OpenedByExcludeName 'Guest Guest'
+        $q = New-SnTicketQuery -Mode Full -ServiceOfferingName $script:Offering `
+            -HistoryMonths 12 -OpenedByClause $clause -AsOfUtc $script:AsOf
+
+        $q | Should -Match '\^opened_by\.name!=Guest Guest$'
+    }
+
     It 'throws when Incremental has no watermark' {
         { New-SnTicketQuery -Mode Incremental -ServiceOfferingName $script:Offering } |
             Should -Throw -ExpectedMessage '*WatermarkUtc*'
