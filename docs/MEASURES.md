@@ -1062,7 +1062,7 @@ RETURN
 
 ### Is Ranked
 
-1 when the agent has ≥20 resolved and ≥20 active business days in the window.
+1 when the agent has ≥10 resolved and ≥20 active business days in the window.
 
 - Display folder: `Score`
 - Format: `0`
@@ -1071,7 +1071,7 @@ RETURN
 VAR Resolved = [Agent Resolved (Window)]
 VAR Days = [Active Business Days]
 RETURN
-    IF ( AND ( Resolved >= 20, Days >= 20 ), 1, 0 )
+    IF ( AND ( Resolved >= 10, Days >= 20 ), 1, 0 )
 ```
 
 ### Rank Status

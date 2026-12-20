@@ -90,7 +90,7 @@ Fill `config/vip.csv` with one `VipName` per row (ServiceNow display name). Re-r
 | # | Visual | Type | Fields / measures | Sort / format | Notes |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Window toggle | Slicer | `ScoreWindow[Days]` (30 / 90) | Single select; default 90 | Disconnected table |
-| 2 | Leaderboard | Table | `DimAgent[AgentName]`, `[Agent Rank]`, `[Composite Score]`, eight score measures, `[Agent Resolved (Window)]`, `[Rank Status]` | Sort `[Agent Rank]` ascending; data bars on score columns; hide Total row | Show “Not ranked” via `[Rank Status]` when `[Is Ranked] = 0` |
+| 2 | Leaderboard | Table | `DimAgent[AgentName]`, `[Agent Rank]`, `[Composite Score]`, eight score measures, `[Agent Resolved (Window)]`, `[Rank Status]` | Sort `[Agent Rank]` ascending; data bars on score columns; hide Total row | Show “Not ranked” via `[Rank Status]` when `[Is Ranked] = 0`. An agent is ranked with at least 10 resolved tickets and 20 active business days in the window |
 | 3 | Component scores | Same table columns | `[Score Resolution Compliance]`, `[Score FCR]`, `[Score Productivity]`, `[Score Response Compliance]`, `[Score Median Resolve Vs Target]`, `[Score Reopen Rate]`, `[Score Aged Backlog Share]`, `[Score Reassignment Rate]` | Format `0`; data bars 0–100 | |
 | 4 | Scatter | Scatter chart | X: `[Agent Median Resolve Min]`; Y: `[Agent Reopen Rate %]`; size: `[Agent Resolved (Window)]`; legend: agent | | Window slicer applies |
 

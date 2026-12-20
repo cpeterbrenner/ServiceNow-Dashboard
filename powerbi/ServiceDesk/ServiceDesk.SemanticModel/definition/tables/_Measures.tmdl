@@ -776,7 +776,7 @@ table _Measures
 			VAR Resolved = [Agent Resolved (Window)]
 			VAR Days = [Active Business Days]
 			RETURN
-			    IF ( AND ( Resolved >= 20, Days >= 20 ), 1, 0 )
+			    IF ( AND ( Resolved >= 10, Days >= 20 ), 1, 0 )
 		formatString: 0
 		displayFolder: Score
 		lineageTag: ea1de7c4-3ba4-54ed-831a-866200e63f81
