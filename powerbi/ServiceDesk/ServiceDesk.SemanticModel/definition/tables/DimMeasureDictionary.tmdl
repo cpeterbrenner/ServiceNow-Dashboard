@@ -1,0 +1,44 @@
+table DimMeasureDictionary
+	lineageTag: 7c4e9a21-5b80-4d16-9e3f-2a8c71d04b55
+
+	column SortOrder
+		dataType: int64
+		isHidden
+		lineageTag: 1a8d3c70-4e92-5b16-8f04-6c29a7d1e350
+		summarizeBy: none
+		sourceColumn: [SortOrder]
+
+	column Measure
+		dataType: string
+		lineageTag: 2b9e4d81-5f03-4c27-9a15-7d30b8e2f461
+		summarizeBy: none
+		sourceColumn: [Measure]
+
+	column Definition
+		dataType: string
+		lineageTag: 3c0f5e92-6014-4d38-8b26-8e41c9f30572
+		summarizeBy: none
+		sourceColumn: [Definition]
+
+	partition DimMeasureDictionary = calculated
+		mode: import
+		source =
+				DATATABLE (
+					"SortOrder", INTEGER,
+					"Measure", STRING,
+					"Definition", STRING,
+					{
+						{ 1, "Agent Rank", "Dense rank of Composite Score among agents who are Ranked in the current selection. Blank when the agent is Not ranked." },
+						{ 2, "Composite Score", "Weighted average, on a 0 to 100 scale, of the component scores the agent is eligible for in the score window." },
+						{ 3, "Score Resolution Compliance", "0 to 100 score for the share of the agent's resolved tickets in the score window that met the resolution target. Higher is better. Blank when the resolved-ticket sample is below the component minimum." },
+						{ 4, "Score FCR", "0 to 100 score for first contact resolution on live-channel incidents the agent opened in the score window. Higher is better. Blank when the live-channel sample is below the component minimum." },
+						{ 5, "Score Productivity", "0 to 100 score comparing the agent's tickets resolved per active business day with the 75th percentile of eligible agents. Higher is better, and the score is capped at 100. Blank when resolved tickets or active days are below the component minimum." },
+						{ 6, "Score Response Compliance", "0 to 100 score for the share of the agent's tickets in the score window whose first response met the response target. Higher is better. Blank when the response sample is below the component minimum." },
+						{ 7, "Score Median Resolve Vs Target", "0 to 100 score for the agent's median resolve time as a percent of the priority target. Lower resolve time scores higher. Blank when the resolved-ticket sample is below the component minimum." },
+						{ 8, "Score Reopen Rate", "0 to 100 score for the agent's reopen rate in the score window. Lower reopen rate scores higher. Blank when the resolved-ticket sample is below the component minimum." },
+						{ 9, "Score Aged Backlog Share", "0 to 100 score for the share of the agent's open backlog that is older than 10 business days. Lower share scores higher. Blank when the sample is below the component minimum." },
+						{ 10, "Score Reassignment Rate", "0 to 100 score for the agent's reassignment rate in the score window. Lower reassignment rate scores higher. Blank when the resolved-ticket sample is below the component minimum." },
+						{ 11, "Agent Resolved (Window)", "Count of tickets the agent resolved in the selected score window, 30 or 90 days ending on the latest data date." },
+						{ 12, "Rank Status", "Ranked when the agent has at least 10 resolved tickets and 20 active business days in the score window; otherwise Not ranked." }
+					}
+				)

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Migrates ServiceDesk.Report to PBIR and scaffolds the seven BRIEF report pages
- * with shared chrome + primary visuals (wired to _Measures / model tables).
+ * Migrates ServiceDesk.Report to PBIR and scaffolds the BRIEF report pages
+ * plus the Dictionary page, with shared chrome + primary visuals.
  */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -956,6 +956,29 @@ function buildPages() {
       ),
     ];
     pages.push(writePage(id, 'Trends and demand', visuals));
+  }
+
+  // 8. Dictionary
+  {
+    const id = pageId();
+    const visuals = [
+      ...sharedChrome(),
+      sortByColumn(
+        tableEx(
+          visualId(),
+          [
+            columnProj('DimMeasureDictionary', 'Measure'),
+            columnProj('DimMeasureDictionary', 'Definition'),
+          ],
+          { x: 16, y: 120, z: 5000, width: 1248, height: 584, tabOrder: 5000 },
+          'Leaderboard measures',
+        ),
+        'DimMeasureDictionary',
+        'SortOrder',
+        'Ascending',
+      ),
+    ];
+    pages.push(writePage(id, 'Dictionary', visuals));
   }
 
   // 7. Data health (hidden from consumers via page visibility when publishing)

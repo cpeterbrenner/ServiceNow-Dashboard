@@ -1,16 +1,16 @@
 # Report build checklist
 
-The seven BRIEF pages are **scaffolded in PBIR** under `powerbi/ServiceDesk/ServiceDesk.Report/definition/pages/` (shared slicers + primary visuals wired to `_Measures`). Regenerate with `node scripts/scaffold-report-pages.mjs` after a `powerbi-report-author scaffold` into `%TEMP%\SnPbipScaffold` if needed. This checklist is for finishing polish in Desktop (sparklines, age bands, conditional formatting, filters). Measure definitions: [MEASURES.md](MEASURES.md).
+The BRIEF pages and the Dictionary page are **scaffolded in PBIR** under `powerbi/ServiceDesk/ServiceDesk.Report/definition/pages/` (shared slicers + primary visuals wired to `_Measures`). Regenerate with `node scripts/scaffold-report-pages.mjs` after a `powerbi-report-author scaffold` into `%TEMP%\SnPbipScaffold` if needed. This checklist is for finishing polish in Desktop (sparklines, age bands, conditional formatting, filters). Measure definitions: [MEASURES.md](MEASURES.md). The Dictionary page reads plain-language definitions from `DimMeasureDictionary`.
 
 ## Before you start
 
 1. Run extract + transform so `data/curated/` has CSV files (and `config/` is populated). Run `Test-Reconciliation.ps1` so `Reconciliation.csv` exists.
 2. Open `powerbi/ServiceDesk/ServiceDesk.pbip` in Power BI Desktop (Project + TMDL; enable **PBIR / enhanced report format** if Desktop prompts).
 3. Set parameters **DataFolder** (absolute path to `data/curated`) and **ConfigFolder** (absolute path to `config`).
-4. Refresh the semantic model. Confirm tables: `FactTicket`, `DimDate` (date table), `DimAgent`, `DimAgentDay`, `DimTarget`, `ConfigScore`, `RunLog`, `Reconciliation`, `ScoreWindow`, `_Measures`.
+4. Refresh the semantic model. Confirm tables: `FactTicket`, `DimDate` (date table), `DimAgent`, `DimAgentDay`, `DimTarget`, `ConfigScore`, `RunLog`, `Reconciliation`, `ScoreWindow`, `DimMeasureDictionary`, `_Measures`.
 5. Confirm there is **no** relationship between `DimAgent` and `FactTicket`.
 6. Mark `DimDate[Date]` as the date table if Desktop did not auto-detect it.
-7. Confirm seven pages open: Executive summary, Operations queue, VIP Tickets, Agent leaderboard, Agent detail, Trends and demand, Data health (hidden in view mode).
+7. Confirm eight pages open: Executive summary, Operations queue, VIP Tickets, Agent leaderboard, Agent detail, Trends and demand, Dictionary, Data health (hidden in view mode).
 
 ### Shared chrome (every page)
 
@@ -180,3 +180,14 @@ Aggregate rules (must match the script):
 - Opened / resolved compared per table; **FAIL** when `|API − Fact| / max(API, Fact) > 1%`
 - DQ **FAIL**: duplicate `TicketKey`; resolved with blank `ResolveMin`; negative `ResolveMin`; `Priority` outside 1–5; `CompanyName` starts with exclude prefix
 - DQ **INFO** (does not fail the run): resolved tickets with non-roster `ResolvedByKey`
+
+---
+
+## 8. Dictionary
+
+**Audience:** Everyone  
+**Question:** How is each Leaderboard measure defined?
+
+| # | Visual | Type | Fields / measures | Sort / format | Notes |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Leaderboard measures | Table | `DimMeasureDictionary[Measure]`, `DimMeasureDictionary[Definition]` | Sort `SortOrder` ascending; hide totals; wrap definition text | Starts with the Leaderboard card measures except `AgentName`. Definitions are plain language. Shared slicers do not filter this table |
