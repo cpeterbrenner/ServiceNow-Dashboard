@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "a55b66c77d88e99faabb",
   "position": {
     "x": 16,
     "y": 120,
     "z": 5000,
-    "width": 1248,
     "height": 584,
+    "width": 1248,
     "tabOrder": 5000
   },
   "visual": {
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "FactTicket.TicketNumber",
-              "nativeQueryRef": "TicketNumber"
+              "nativeQueryRef": "Ticket Number",
+              "displayName": "Ticket Number"
             },
             {
               "field": {
@@ -41,7 +42,8 @@
                 }
               },
               "queryRef": "FactTicket.TicketType",
-              "nativeQueryRef": "TicketType"
+              "nativeQueryRef": "Ticket Type",
+              "displayName": "Ticket Type"
             },
             {
               "field": {
@@ -113,7 +115,8 @@
                 }
               },
               "queryRef": "FactTicket.OpenedDate",
-              "nativeQueryRef": "OpenedDate"
+              "nativeQueryRef": "Opened Date",
+              "displayName": "Opened Date"
             },
             {
               "field": {
@@ -127,21 +130,8 @@
                 }
               },
               "queryRef": "FactTicket.BusinessDaysSinceUpdate",
-              "nativeQueryRef": "BusinessDaysSinceUpdate"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "FactTicket"
-                    }
-                  },
-                  "Property": "CompanyName"
-                }
-              },
-              "queryRef": "FactTicket.CompanyName",
-              "nativeQueryRef": "CompanyName"
+              "nativeQueryRef": "Business Days Since Update",
+              "displayName": "Business Days Since Update"
             }
           ]
         }
@@ -249,34 +239,6 @@
           }
         }
       ],
-      "rowHeaders": [
-        {
-          "properties": {
-            "fontColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#0B1D47'"
-                    }
-                  }
-                }
-              }
-            },
-            "backColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#FFFFFF'"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      ],
       "grid": [
         {
           "properties": {
@@ -291,6 +253,36 @@
                 }
               }
             }
+          }
+        }
+      ],
+      "columnFormatting": [
+        {
+          "properties": {
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Center'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "FactTicket.Priority"
+          }
+        },
+        {
+          "properties": {
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Center'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "FactTicket.BusinessDaysSinceUpdate"
           }
         }
       ]
@@ -533,7 +525,106 @@
               }
             }
           ]
-        }
+        },
+        "howCreated": "User"
+      },
+      {
+        "name": "0a9de20b21a30516e940",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "FactTicket"
+              }
+            },
+            "Property": "TicketNumber"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "2ed8ef45dc1ba2aa29bb",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "FactTicket"
+              }
+            },
+            "Property": "TicketType"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "20690b02018384130db3",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "FactTicket"
+              }
+            },
+            "Property": "Priority"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "677e20a0338b3709e64d",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "FactTicket"
+              }
+            },
+            "Property": "CallerName"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "d57b0de13242bd900560",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "FactTicket"
+              }
+            },
+            "Property": "AssignedToName"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "eb8d2c242861de4e3678",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "FactTicket"
+              }
+            },
+            "Property": "OpenedDate"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "76bb1c9f4b7132360950",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "FactTicket"
+              }
+            },
+            "Property": "BusinessDaysSinceUpdate"
+          }
+        },
+        "type": "Advanced"
       }
     ]
   }

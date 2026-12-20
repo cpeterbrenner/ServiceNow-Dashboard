@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "12af0e85fef778941cf1",
   "position": {
     "x": 16,
     "y": 416,
     "z": 7000,
-    "width": 900,
     "height": 288,
+    "width": 900,
     "tabOrder": 7000
   },
   "visual": {
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "FactTicket.TicketNumber",
-              "nativeQueryRef": "TicketNumber"
+              "nativeQueryRef": "Ticket Number",
+              "displayName": "Ticket Number"
             },
             {
               "field": {
@@ -69,7 +70,8 @@
                 }
               },
               "queryRef": "FactTicket.BusinessDaysSinceUpdate",
-              "nativeQueryRef": "BusinessDaysSinceUpdate"
+              "nativeQueryRef": "Business Days Since Update",
+              "displayName": "Business Days Since Update"
             },
             {
               "field": {
@@ -161,34 +163,6 @@
           }
         }
       ],
-      "rowHeaders": [
-        {
-          "properties": {
-            "fontColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#0B1D47'"
-                    }
-                  }
-                }
-              }
-            },
-            "backColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#FFFFFF'"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      ],
       "grid": [
         {
           "properties": {
@@ -203,6 +177,36 @@
                 }
               }
             }
+          }
+        }
+      ],
+      "columnFormatting": [
+        {
+          "properties": {
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Center'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "FactTicket.Priority"
+          }
+        },
+        {
+          "properties": {
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Center'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "FactTicket.BusinessDaysSinceUpdate"
           }
         }
       ]
@@ -445,7 +449,64 @@
               }
             }
           ]
-        }
+        },
+        "howCreated": "User"
+      },
+      {
+        "name": "749fff5cacbc305ee100",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "FactTicket"
+              }
+            },
+            "Property": "TicketNumber"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "dc71cb5ee3a207055409",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "FactTicket"
+              }
+            },
+            "Property": "Priority"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "adccd44d803497c3aa0b",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "FactTicket"
+              }
+            },
+            "Property": "BusinessDaysSinceUpdate"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "59ec86ca05bd9dd40e02",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "FactTicket"
+              }
+            },
+            "Property": "AssignedToName"
+          }
+        },
+        "type": "Categorical"
       }
     ]
   }

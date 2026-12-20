@@ -56,9 +56,9 @@ Design conventions from the brief: green / amber / red only for target status (m
 
 | # | Visual | Type | Fields / measures | Sort / format | Notes |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Open by age | Matrix | Rows: `FactTicket[Priority]`; Columns: age band (see below); Values: count of open tickets | Conditional format aged columns (11–20, over 20) amber/red | Filter `State` not in Closed / Resolved / Closed Complete / Fulfilled / Closed Incomplete / Closed Skipped / Cancelled / Canceled (scaffold uses `[Open Backlog]` by priority until age bands exist) |
-| 2 | At risk (≥ 80% of resolve target) | Table | `TicketNumber`, `Priority`, `AssignedToName` as Assigned To, `ResolveVsTargetPct`, `OpenedDate`, `State` | Sort `ResolveVsTargetPct` descending | Filter `State` not in Closed / Resolved / Closed Complete / Fulfilled / Closed Incomplete / Closed Skipped / Cancelled / Canceled; `ResolveVsTargetPct >= 80`. `AssignedToName` is the ServiceNow display name, including assignees who are not on the roster |
-| 3 | Aged On Hold | Table | `TicketNumber`, `Priority`, `State`, `BusinessDaysSinceUpdate`, `AssignedToName` as Assigned To | Sort `BusinessDaysSinceUpdate` descending | Filter `State` not in Closed / Resolved / Closed Complete / Fulfilled / Closed Incomplete / Closed Skipped / Cancelled / Canceled; `IsOnHold = 1`; flag rows > 5 business days since update |
+| 1 | Open by Priority | Matrix | Rows: `FactTicket[Priority]`; Values: `[Open Backlog]` until age bands exist | Sort `[Open Backlog]` descending; center the value column | Filter `State` not in Closed / Resolved / Closed Complete / Fulfilled / Closed Incomplete / Closed Skipped / Cancelled / Canceled (scaffold uses `[Open Backlog]` by priority until age bands exist) |
+| 2 | At Risk / Open Tickets | Table | `TicketNumber` as Ticket Number, `Priority`, `AssignedToName` as Assigned To, `ResolveVsTargetPct` as Resolve vs Target Pct, `OpenedDate` as Opened Date, `State` | Sort `ResolveVsTargetPct` ascending; center Priority and Resolve vs Target Pct | Filter `State` not in Closed / Resolved / Closed Complete / Fulfilled / Closed Incomplete / Closed Skipped / Cancelled / Canceled; `ResolveVsTargetPct >= 80`. `AssignedToName` is the ServiceNow display name, including assignees who are not on the roster |
+| 3 | Aged On Hold | Table | `TicketNumber` as Ticket Number, `Priority`, `State`, `BusinessDaysSinceUpdate` as Business Days Since Update, `AssignedToName` as Assigned To | Center Priority and Business Days Since Update | Filter `State` not in Closed / Resolved / Closed Complete / Fulfilled / Closed Incomplete / Closed Skipped / Cancelled / Canceled; `IsOnHold = 1`; flag rows > 5 business days since update |
 | 4 | Unassigned open | Card | Count of open tickets with blank `AssignedToKey` | | Filter `State` not in Closed / Resolved / Closed Complete / Fulfilled / Closed Incomplete / Closed Skipped / Cancelled / Canceled; blank `AssignedToKey` |
 | 5 | Created today | Card | `[Tickets Created]` with DimDate filtered to today | | |
 | 6 | Resolved today | Card | `[Tickets Resolved]` with DimDate filtered to today | | |
@@ -78,7 +78,7 @@ Fill `config/vip.csv` with one `VipName` per row (ServiceNow display name). Re-r
 
 | # | Visual | Type | Fields / measures | Sort / format | Notes |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Open VIP tickets | Table | `TicketNumber`, `TicketType`, `Priority`, `State`, `CallerName` (VIP), `AssignedToName` as Assigned To, `OpenedDate`, `BusinessDaysSinceUpdate`, `CompanyName` | Sort `OpenedDate` ascending | Filter `State` not in Closed / Resolved / Closed Complete / Fulfilled / Closed Incomplete / Closed Skipped / Cancelled / Canceled; `IsVip = 1`. Hide the Total row |
+| 1 | Open VIP tickets | Table | `TicketNumber` as Ticket Number, `TicketType` as Ticket Type, `Priority`, `State`, `CallerName` (VIP), `AssignedToName` as Assigned To, `OpenedDate` as Opened Date, `BusinessDaysSinceUpdate` as Business Days Since Update | Sort `OpenedDate` ascending; center Priority and Business Days Since Update | Filter `State` not in Closed / Resolved / Closed Complete / Fulfilled / Closed Incomplete / Closed Skipped / Cancelled / Canceled; `IsVip = 1`. Hide the Total row |
 
 ---
 
@@ -109,7 +109,7 @@ Fill `config/vip.csv` with one `VipName` per row (ServiceNow display name). Re-r
 | 2 | Headline cards | Cards | Agent: `[Agent FCR %]`, `[Agent Resolve Target Met %]`, `[Agent Response Target Met %]`, `[Agent Open Backlog]`, `[Agent Reopen Rate %]`; beside each, team measure without TREATAS | Show n via `[Agent Resolved]` / eligible counts | |
 | 3 | Composite trend | Line | `[Composite Score]` by `DimDate[WeekStart]` for agent; team average as second series (report measure or visual calc) | Week ascending | Honor ScoreWindow or page period |
 | 4 | Category mix | Bar | Axis: `FactTicket[Category]`; value: `[Agent Resolved]` | Descending by value | |
-| 5 | Open queue | Table | Open tickets for agent (`AssignedToKey` via TREATAS or filter); age; `ResolveVsTargetPct`; state | Sort by age or % of target | Filter `State` not in Closed / Resolved / Closed Complete / Fulfilled / Closed Incomplete / Closed Skipped / Cancelled / Canceled |
+| 5 | Open queue | Table | `TicketNumber` as Ticket Number, `Priority`, `State`, `AssignedToName` as Assigned To, `ResolveVsTargetPct` as Resolve Vs Target Pct, `OpenedDate` | Sort `ResolveVsTargetPct` ascending; center Priority and Resolve Vs Target Pct | Filter `State` not in Closed / Resolved / Closed Complete / Fulfilled / Closed Incomplete / Closed Skipped / Cancelled / Canceled |
 
 ---
 
@@ -123,7 +123,7 @@ Fill `config/vip.csv` with one `VipName` per row (ServiceNow display name). Re-r
 | 1 | Channel volume | Stacked area | Legend: `ContactType`; X: `WeekStart`; Y: `[Tickets Created]` | Week ascending | |
 | 2 | Arrival heatmap | Matrix | Rows: weekday from `OpenedAtET`; columns: hour (ET); values: count | Conditional format density | Requires hour/weekday columns from `OpenedAtET` in Desktop if not in CSV |
 | 3 | Top categories | Bar | Top 10 `Category` by `[Tickets Created]`; optional delta vs prior period | Descending | |
-| 4 | Repeat callers | Table | `CallerKey` with count of incidents ≥ 5 in last 30 days | Sort count descending | Filter `TicketType = Incident` |
+| 4 | Callers | Table | `CallerKey` as Caller, `TicketNumber` as Ticket Number, `OpenedDate` as Opened Date, `Category` | | Title is Callers. Repeat-caller threshold remains a Desktop filter if needed |
 | 5 | Shift-left | Line | `[Shift-left %]` by `MonthStart` | Month ascending | |
 
 ---
