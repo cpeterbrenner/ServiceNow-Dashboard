@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Open Backlog and Aged Backlog now age the queue to today when the Period slicer includes future `DimDate` dates. An unfiltered slicer no longer treats every open ticket as older than 10 business days.
 - Browser extract no longer stalls after Chrome SSO Enter: cookie capture now uses `Storage.getCookies` on current Chrome, which removed `Network.getAllCookies` from the browser DevTools target. CDP connect/send results are no longer mixed into the cookie payload.
 - Browser Table API calls now send the ServiceNow `X-UserToken` (`window.g_ck`) with the Chrome SSO cookies. Cookie-only REST calls were returning HTTP 401.
 - Chrome DevTools target listing now parses `/json/list` as separate page objects so the ServiceNow tab WebSocket can be used for the user token.

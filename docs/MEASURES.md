@@ -233,15 +233,28 @@ DIVIDE (
 
 ## Backlog
 
+### Backlog As Of Date
+
+Earlier of the latest selected `DimDate[Date]` and today. `DimDate` extends one month ahead, so an unfiltered Period slicer uses today instead of that future date.
+
+- Display folder: `Backlog`
+- Format: `yyyy-MM-dd`
+
+```dax
+VAR PeriodEnd = MAX ( DimDate[Date] )
+RETURN
+    IF ( ISBLANK ( PeriodEnd ), BLANK (), MIN ( PeriodEnd, TODAY () ) )
+```
+
 ### Open Backlog
 
-Tickets opened on or before the latest selected DimDate whose `State` is not Closed / Resolved / Closed Complete / Fulfilled / Closed Incomplete / Closed Skipped / Cancelled / Canceled (same open definition as report visuals; not `IsOpen` or EndDate).
+Tickets opened on or before `[Backlog As Of Date]` whose `State` is not Closed / Resolved / Closed Complete / Fulfilled / Closed Incomplete / Closed Skipped / Cancelled / Canceled (same open definition as report visuals; not `IsOpen` or EndDate).
 
 - Display folder: `Backlog`
 - Format: `#,##0`
 
 ```dax
-VAR AsOf = MAX ( DimDate[Date] )
+VAR AsOf = [Backlog As Of Date]
 RETURN
     CALCULATE (
         COUNTROWS ( FactTicket ),
@@ -266,13 +279,13 @@ RETURN
 
 ### Aged Backlog (over 10 bd)
 
-Open tickets (State not in closed/cancelled family) older than 10 business days as of the selected period end.
+Open tickets (State not in closed/cancelled family) older than 10 business days as of `[Backlog As Of Date]`.
 
 - Display folder: `Backlog`
 - Format: `#,##0`
 
 ```dax
-VAR AsOf = MAX ( DimDate[Date] )
+VAR AsOf = [Backlog As Of Date]
 VAR AsOfIdx =
     LOOKUPVALUE ( DimDate[BusinessDayIndex], DimDate[Date], AsOf )
 RETURN

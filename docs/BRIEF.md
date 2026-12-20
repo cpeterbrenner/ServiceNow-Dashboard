@@ -70,7 +70,7 @@ The starting targets for FCR (70%) and reopen rate (under 5%) reflect commonly c
 - **First response.** The earliest of: the first customer-visible comment by anyone other than the caller; the first change of state away from New; or the resolution time. Work notes do not count. The build uses the best available source (see the data model).
 - **Business minutes.** Minutes between two timestamps that fall Monday to Friday, 8:00 AM to 5:00 PM Eastern, excluding holidays in the holiday table. One business day = 540 business minutes.
 - **Clock type.** Each target row in the config table says whether it is measured in calendar minutes or business minutes. All targets use the business clock. The column exists so a 24x7 target can be added later without code changes.
-- **Period attribution.** Created metrics attach to the opened date; resolved metrics attach to the resolved or closed date; backlog is a snapshot at the end of the period.
+- **Period attribution.** Created metrics attach to the opened date; resolved metrics attach to the resolved or closed date; backlog is a snapshot at the end of the period, capped at today when the selected period end is later than today. `DimDate` extends one month ahead, so an unfiltered Period slicer must not age the queue into that future date.
 
 ## Agent composite score and leaderboard
 
@@ -242,8 +242,13 @@ P90 Resolve Min =
 CALCULATE ( PERCENTILE.INC ( FactTicket[ResolveMin], 0.9 ), FactTicket[IsResolved] = 1,
     USERELATIONSHIP ( FactTicket[EndDate], DimDate[Date] ) )
 
+Backlog As Of Date =
+VAR PeriodEnd = MAX ( DimDate[Date] )
+RETURN
+    IF ( ISBLANK ( PeriodEnd ), BLANK (), MIN ( PeriodEnd, TODAY () ) )
+
 Open Backlog =
-VAR AsOf = MAX ( DimDate[Date] )
+VAR AsOf = [Backlog As Of Date]
 RETURN
     CALCULATE (
         COUNTROWS ( FactTicket ),
@@ -259,7 +264,7 @@ RETURN
     )
 
 Aged Backlog (over 10 bd) =
-VAR AsOf = MAX ( DimDate[Date] )
+VAR AsOf = [Backlog As Of Date]
 VAR AsOfIdx = LOOKUPVALUE ( DimDate[BusinessDayIndex], DimDate[Date], AsOf )
 RETURN
     SUMX (
