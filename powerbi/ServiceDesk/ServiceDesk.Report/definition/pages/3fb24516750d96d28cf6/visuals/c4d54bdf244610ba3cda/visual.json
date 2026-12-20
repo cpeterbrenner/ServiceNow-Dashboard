@@ -23,12 +23,12 @@
                       "Entity": "FactTicket"
                     }
                   },
-                  "Property": "CallerKey"
+                  "Property": "CallerName"
                 }
               },
-              "queryRef": "FactTicket.CallerKey",
-              "nativeQueryRef": "Caller",
-              "displayName": "Caller"
+              "queryRef": "FactTicket.CallerName",
+              "nativeQueryRef": "Caller Name",
+              "displayName": "Caller Name"
             },
             {
               "field": {
@@ -247,7 +247,7 @@
                 "Entity": "FactTicket"
               }
             },
-            "Property": "CallerKey"
+            "Property": "CallerName"
           }
         },
         "type": "Categorical"

@@ -946,7 +946,7 @@ function buildPages() {
       tableEx(
         visualId(),
         [
-          columnProj('FactTicket', 'CallerKey', 'Caller'),
+          columnProj('FactTicket', 'CallerName', 'Caller Name'),
           columnProj('FactTicket', 'TicketNumber', 'Ticket Number'),
           columnProj('FactTicket', 'OpenedDate', 'Opened Date'),
           columnProj('FactTicket', 'Category'),
