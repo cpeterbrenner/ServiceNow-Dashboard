@@ -290,7 +290,7 @@ The composite score uses one measure per component score (reading Weight, FloorO
 
 ## Report pages
 
-Seven pages, each built for one audience and one question. Every page carries the same slicers in the same place (period, ticket type, priority) and a “data as of” stamp from RunLog. No row-level security is needed because the leaderboard is open to everyone.
+Seven metric pages, each built for one audience and one question, plus a Dictionary page that explains how measures are defined. Every page carries the same slicers in the same place (period, ticket type, priority) and a “data as of” stamp from RunLog. The Period slicer ends at the latest ticket opened or end date, so the default range does not include the future dates in `DimDate`. No row-level security is needed because the leaderboard is open to everyone.
 
 | Page | Primary audience | Question it answers | Visuals |
 | --- | --- | --- | --- |
@@ -301,6 +301,7 @@ Seven pages, each built for one audience and one question. Every page carries th
 | 5. Agent detail | Agents, team leads in one-to-ones | Where does this agent stand against the team, and what should they work on? | Agent slicer. Cards: each headline metric for the agent with team value beside it. Line chart: agent vs team composite by week. Bar chart: agent tickets by category. Table: agent’s open queue with age and target status |
 | 6. Trends and demand | Peter, leadership | What is driving the workload, and where would problem management or self-service help? | Stacked area: weekly volume by channel. Heatmap: arrivals by weekday and hour (Eastern). Bar: top 10 categories with change vs prior period. Table: repeat callers (5 or more incidents in 30 days). Line: shift-left % by month |
 | 7. Data health | Peter | Can I trust today’s numbers? | RunLog table (last 30 runs, rows, status). Cards: tickets missing first response source, resolved tickets with a non-roster resolver, rows excluded by the BSI rule, tickets with no company. Hidden from other audiences by page visibility |
+| 8. Dictionary | Everyone | How is each measure defined? | Table: measure name and plain-language definition. Includes the Leaderboard card measures except AgentName, Shift-left %, and the Executive summary measures except Data As Of |
 
 ### Design conventions
 

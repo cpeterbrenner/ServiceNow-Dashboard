@@ -2,7 +2,7 @@
 
 Every measure in `powerbi/ServiceDesk` (`_Measures` table), with DAX and a one-line plain-English definition. Format strings: percentages `0.0%`, minutes whole numbers (`0`), scores `0`.
 
-Source of truth for business rules: [BRIEF.md](BRIEF.md). Report page wiring: [REPORT_BUILD.md](REPORT_BUILD.md).
+Source of truth for business rules: [BRIEF.md](BRIEF.md). Report page wiring: [REPORT_BUILD.md](REPORT_BUILD.md). The Dictionary page shows plain-language definitions from calculated table `DimMeasureDictionary`. It includes the Leaderboard measures except AgentName, Shift-left %, and the Executive summary measures except Data As Of.
 
 ## Conventions
 

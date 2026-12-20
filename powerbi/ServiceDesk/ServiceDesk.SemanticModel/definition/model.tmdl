@@ -21,5 +21,6 @@ ref table ConfigScore
 ref table RunLog
 ref table Reconciliation
 ref table ScoreWindow
+ref table DimMeasureDictionary
 ref table _Measures
 

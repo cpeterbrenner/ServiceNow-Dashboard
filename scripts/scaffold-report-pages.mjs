@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Migrates ServiceDesk.Report to PBIR and scaffolds the seven BRIEF report pages
- * with shared chrome + primary visuals (wired to _Measures / model tables).
+ * Migrates ServiceDesk.Report to PBIR and scaffolds the BRIEF report pages
+ * plus the Dictionary page, with shared chrome + primary visuals.
  */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -134,41 +134,6 @@ function cardVisual(name, measureNames, position) {
   };
 }
 
-function textboxVisual(name, paragraphs, position) {
-  return {
-    $schema: SCHEMA.visual,
-    name,
-    position,
-    visual: {
-      visualType: 'textbox',
-      objects: {
-        general: [
-          {
-            properties: {
-              paragraphs,
-            },
-          },
-        ],
-      },
-      visualContainerObjects: {
-        title: [{ properties: { show: { expr: { Literal: { Value: 'false' } } } } }],
-        background: [{ properties: { show: { expr: { Literal: { Value: 'false' } } } } }],
-        border: [{ properties: { show: { expr: { Literal: { Value: 'false' } } } } }],
-        padding: [
-          {
-            properties: {
-              top: { expr: { Literal: { Value: '4D' } } },
-              bottom: { expr: { Literal: { Value: '4D' } } },
-              left: { expr: { Literal: { Value: '4D' } } },
-              right: { expr: { Literal: { Value: '4D' } } },
-            },
-          },
-        ],
-      },
-    },
-  };
-}
-
 function dropdownSlicer(name, entity, property, header, position) {
   return {
     $schema: SCHEMA.visual,
@@ -214,6 +179,43 @@ function dropdownSlicer(name, entity, property, header, position) {
   };
 }
 
+function periodSlicerLatestDataFilter(name) {
+  return {
+    name,
+    field: {
+      Column: {
+        Expression: { SourceRef: { Entity: 'DimDate' } },
+        Property: 'IsOnOrBeforeLatestDataDate',
+      },
+    },
+    type: 'Categorical',
+    filter: {
+      Version: 2,
+      From: [{ Name: 'd', Entity: 'DimDate', Type: 0 }],
+      Where: [
+        {
+          Condition: {
+            In: {
+              Expressions: [
+                {
+                  Column: {
+                    Expression: { SourceRef: { Source: 'd' } },
+                    Property: 'IsOnOrBeforeLatestDataDate',
+                  },
+                },
+              ],
+              Values: [[{ Literal: { Value: '1L' } }]],
+            },
+          },
+        },
+      ],
+    },
+    howCreated: 'User',
+    isHiddenInViewMode: true,
+    isLockedInViewMode: true,
+  };
+}
+
 function betweenDateSlicer(name, position) {
   return {
     $schema: SCHEMA.visual,
@@ -255,6 +257,9 @@ function betweenDateSlicer(name, position) {
           },
         ],
       },
+    },
+    filterConfig: {
+      filters: [periodSlicerLatestDataFilter(hex(10))],
     },
   };
 }
@@ -689,32 +694,6 @@ function buildPages() {
         'Volume',
         'Month',
       ),
-      textboxVisual(
-        visualId(),
-        [
-          {
-            textRuns: [
-              {
-                value:
-                  'FCR — First Contact Resolution: share of live-channel incidents resolved by the opening agent with no reassignment or reopen, within the FCR window.',
-                textStyle: { fontFamily: 'Segoe UI', fontSize: '9pt', color: '#0B1D47' },
-              },
-            ],
-            horizontalTextAlignment: 'left',
-          },
-          {
-            textRuns: [
-              {
-                value:
-                  "Met — Response/Resolve Target Met: the ticket's first response or resolution finished within the target for its type and priority.",
-                textStyle: { fontFamily: 'Segoe UI', fontSize: '9pt', color: '#0B1D47' },
-              },
-            ],
-            horizontalTextAlignment: 'left',
-          },
-        ],
-        { x: 16, y: 656, z: 8000, width: 1248, height: 56, tabOrder: 8000 },
-      ),
     ];
     pages.push(writePage(id, 'Executive summary', visuals));
   }
@@ -956,6 +935,29 @@ function buildPages() {
       ),
     ];
     pages.push(writePage(id, 'Trends and demand', visuals));
+  }
+
+  // 8. Dictionary
+  {
+    const id = pageId();
+    const visuals = [
+      ...sharedChrome(),
+      sortByColumn(
+        tableEx(
+          visualId(),
+          [
+            columnProj('DimMeasureDictionary', 'Measure'),
+            columnProj('DimMeasureDictionary', 'Definition'),
+          ],
+          { x: 16, y: 120, z: 5000, width: 1248, height: 584, tabOrder: 5000 },
+          'Measure definitions',
+        ),
+        'DimMeasureDictionary',
+        'SortOrder',
+        'Ascending',
+      ),
+    ];
+    pages.push(writePage(id, 'Dictionary', visuals));
   }
 
   // 7. Data health (hidden from consumers via page visibility when publishing)
