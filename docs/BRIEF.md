@@ -290,7 +290,7 @@ The composite score uses one measure per component score (reading Weight, FloorO
 
 ## Report pages
 
-Seven pages, each built for one audience and one question. Every page carries the same slicers in the same place (period, ticket type, priority) and a “data as of” stamp from RunLog. No row-level security is needed because the leaderboard is open to everyone.
+Seven pages, each built for one audience and one question. Every page carries the same slicers in the same place (period, ticket type, priority) and a “data as of” stamp from RunLog. The Period slicer ends at the latest ticket opened or end date, so the default range does not include the future dates in `DimDate`. No row-level security is needed because the leaderboard is open to everyone.
 
 | Page | Primary audience | Question it answers | Visuals |
 | --- | --- | --- | --- |

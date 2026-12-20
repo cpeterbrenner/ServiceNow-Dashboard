@@ -214,6 +214,43 @@ function dropdownSlicer(name, entity, property, header, position) {
   };
 }
 
+function periodSlicerLatestDataFilter(name) {
+  return {
+    name,
+    field: {
+      Column: {
+        Expression: { SourceRef: { Entity: 'DimDate' } },
+        Property: 'IsOnOrBeforeLatestDataDate',
+      },
+    },
+    type: 'Categorical',
+    filter: {
+      Version: 2,
+      From: [{ Name: 'd', Entity: 'DimDate', Type: 0 }],
+      Where: [
+        {
+          Condition: {
+            In: {
+              Expressions: [
+                {
+                  Column: {
+                    Expression: { SourceRef: { Source: 'd' } },
+                    Property: 'IsOnOrBeforeLatestDataDate',
+                  },
+                },
+              ],
+              Values: [[{ Literal: { Value: '1L' } }]],
+            },
+          },
+        },
+      ],
+    },
+    howCreated: 'User',
+    isHiddenInViewMode: true,
+    isLockedInViewMode: true,
+  };
+}
+
 function betweenDateSlicer(name, position) {
   return {
     $schema: SCHEMA.visual,
@@ -255,6 +292,9 @@ function betweenDateSlicer(name, position) {
           },
         ],
       },
+    },
+    filterConfig: {
+      filters: [periodSlicerLatestDataFilter(hex(10))],
     },
   };
 }
