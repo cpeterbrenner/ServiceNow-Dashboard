@@ -1,0 +1,54 @@
+table DimMeasureDictionary
+	lineageTag: 7c4e9a21-5b80-4d16-9e3f-2a8c71d04b55
+
+	column SortOrder
+		dataType: int64
+		isHidden
+		lineageTag: 1a8d3c70-4e92-5b16-8f04-6c29a7d1e350
+		summarizeBy: none
+		sourceColumn: [SortOrder]
+
+	column Measure
+		dataType: string
+		lineageTag: 2b9e4d81-5f03-4c27-9a15-7d30b8e2f461
+		summarizeBy: none
+		sourceColumn: [Measure]
+
+	column Definition
+		dataType: string
+		lineageTag: 3c0f5e92-6014-4d38-8b26-8e41c9f30572
+		summarizeBy: none
+		sourceColumn: [Definition]
+
+	partition DimMeasureDictionary = calculated
+		mode: import
+		source =
+				DATATABLE (
+					"SortOrder", INTEGER,
+					"Measure", STRING,
+					"Definition", STRING,
+					{
+						{ 1, "Agent Rank", "Dense rank of Composite Score among agents who are Ranked in the current selection. Blank when the agent is Not ranked." },
+						{ 2, "Composite Score", "The leaderboard's single 0 to 100 score for an agent's balanced performance in the selected score window, 90 days by default or 30 days. It is a weighted average of the eight component scores the agent is eligible for. Weights: Resolution target compliance 20%, First Contact Resolution 20%, Productivity 15%, First response target compliance 10%, Median time to resolve vs target 10%, Reopen rate 10%, Aged backlog share 10%, Reassignment rate 5%. A blank component is left out and its weight is shared across the others. Higher is better. Agent Rank orders ranked agents by this score, highest first. An agent still has a Composite Score when Rank Status is Not ranked. Ranking also requires at least 10 resolved tickets and 20 active business days in the window." },
+						{ 3, "Score Resolution Compliance", "Composite Score component, weight 20%. A 0 to 100 score for the share of tickets the agent resolved in the score window that met the resolution target for the ticket type and priority. Higher is better. A score of 0 is at or below 60%, and a score of 100 is 95% or higher. Blank when the agent resolved fewer than 20 tickets in the window. A blank component is left out of Composite Score and its weight is shared across the others." },
+						{ 4, "Score FCR", "Composite Score component, weight 20%. A 0 to 100 score for first contact resolution on live-channel incidents the agent opened that were resolved in the score window. An FCR incident was resolved by the agent who opened it, with no reassignment and no reopen, within the FCR window. Higher is better. A score of 0 is at or below 40%, and a score of 100 is 80% or higher. Blank when the agent has fewer than 10 live-channel incidents in the window. A blank component is left out of Composite Score and its weight is shared across the others." },
+						{ 5, "Score Productivity", "Composite Score component, weight 15%. A 0 to 100 score comparing the agent's tickets resolved per active business day with the 75th percentile of agents who meet the productivity minimum. Higher is better, and the score is capped at 100. Blank when the agent has fewer than 20 resolved tickets or fewer than 20 active business days in the window. A blank component is left out of Composite Score and its weight is shared across the others." },
+						{ 6, "Score Response Compliance", "Composite Score component, weight 10%. A 0 to 100 score for the share of tickets in the score window, where the agent was the first responder, whose first response met the response target. Higher is better. A score of 0 is at or below 60%, and a score of 100 is 95% or higher. Blank when the agent has fewer than 10 tickets with a known first-response result in the window. A blank component is left out of Composite Score and its weight is shared across the others." },
+						{ 7, "Score Median Resolve Vs Target", "Composite Score component, weight 10%. A 0 to 100 score for the agent's median resolve time in the score window, as a percent of the priority target. Lower resolve time scores higher. A score of 0 is at or above 150% of the target, and a score of 100 is 50% of the target or better. Blank when the agent resolved fewer than 20 tickets in the window. A blank component is left out of Composite Score and its weight is shared across the others." },
+						{ 8, "Score Reopen Rate", "Composite Score component, weight 10%. A 0 to 100 score for the share of incidents the agent resolved in the score window that were reopened. Lower reopen rate scores higher. A score of 0 is at or above 15%, and a score of 100 is 2% or lower. Blank when the agent resolved fewer than 20 tickets in the window. A blank component is left out of Composite Score and its weight is shared across the others." },
+						{ 9, "Score Aged Backlog Share", "Composite Score component, weight 10%. A 0 to 100 score for the share of the agent's currently open assigned tickets that are older than 10 business days. Lower share scores higher. A score of 0 is at or above 40%, and a score of 100 is 5% or lower. Blank when the agent has no open assigned tickets. A blank component is left out of Composite Score and its weight is shared across the others." },
+						{ 10, "Score Reassignment Rate", "Composite Score component, weight 5%. A 0 to 100 score for the share of tickets the agent resolved in the score window that were reassigned. Lower reassignment rate scores higher. A score of 0 is at or above 40%, and a score of 100 is 5% or lower. Blank when the agent resolved fewer than 20 tickets in the window. A blank component is left out of Composite Score and its weight is shared across the others." },
+						{ 11, "Agent Resolved (Window)", "Count of tickets the agent resolved in the selected score window, 30 or 90 days ending on the latest data date." },
+						{ 12, "Rank Status", "Ranked when the agent has at least 10 resolved tickets and 20 active business days in the score window; otherwise Not ranked." },
+						{ 13, "Shift-left %", "Share of created tickets whose contact type is self-service. Self-service tickets divided by all created tickets." },
+						{ 14, "FCR %", "Share of live-channel incidents resolved in the selected period that were first contact resolution. Live channels are phone, walk-in, and chat. An incident counts as FCR when the agent who opened it also resolved it, with no reassignment and no reopen, within 30 business minutes. FCR incidents divided by resolved live-channel incidents. Starting target is 70%." },
+						{ 15, "Resolve Target Met %", "Share of tickets resolved in the selected period that met the resolution target for their type and priority. Incidents use the resolved date. Requests use the closed date. Closed Incomplete and Cancelled requests are excluded. On Hold and Awaiting User time counts toward resolution. Resolved tickets that met the target divided by tickets resolved. Starting target is 90%." },
+						{ 16, "Response Target Met %", "Share of tickets opened in the selected period, with a known first-response result, whose first response met the response target for their type and priority. First response is the earliest of a customer-visible comment by someone other than the caller, a state change away from New, or resolution. Work notes do not count. Tickets that met the response target divided by tickets with a known first-response result. Starting target is 90%." },
+						{ 17, "Open Backlog", "Count of tickets that are still open now and were opened on or before the selected end date. A ticket is open when its state is not Closed, Resolved, Closed Complete, Fulfilled, Closed Incomplete, Closed Skipped, Cancelled, or Canceled. On Hold and Awaiting User tickets stay in this count. A ticket that was open on the selected end date but is closed now is not counted." },
+						{ 18, "Aged Backlog (over 10 bd)", "Count of tickets in Open Backlog that are older than 10 business days as of the selected end date. Age is business days from the opened date to that end date. The starting target is aged backlog under 10% of open backlog." },
+						{ 19, "Reopen Rate %", "Share of incidents resolved in the selected period that were reopened. Incidents with a reopen count above zero divided by incidents resolved in the period. Requests are excluded. Starting target is under 5%." },
+						{ 20, "Tickets Created", "Count of in-scope tickets opened in the selected period. Includes incidents and requests, and includes tickets later cancelled or closed incomplete." },
+						{ 21, "Tickets Resolved", "Count of tickets resolved in the selected period. An incident counts when it is Resolved or Closed and has a resolved time. A request counts when it is Closed Complete or Fulfilled. Closed Incomplete and Cancelled requests are excluded. Counted on the resolved or closed date." },
+						{ 22, "Net Flow", "Tickets Created minus Tickets Resolved in the selected period. A positive value means more tickets were created than resolved. The starting target is net flow at or below zero over 4 weeks." }
+					}
+				)

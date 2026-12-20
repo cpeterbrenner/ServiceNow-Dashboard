@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Dictionary report page with a Measure / Definition table. Entries include the Leaderboard card measures except AgentName, Shift-left %, and the Executive summary measures except Data As Of, stored in calculated table `DimMeasureDictionary`. The Composite Score entry describes the 0 to 100 leaderboard score, its eight component weights, and how blank components and rank eligibility work. Each component score entry describes what the score measures, its weight, direction, anchors, and sample minimum.
 - Transform writes `AssignedToName` from ServiceNow `assigned_to.name` (or the list.do display name). Report tables show that name in Assigned To, including assignees who are not on the roster.
 - Browser extract keeps list.do for tickets and, after Chrome SSO, captures session cookies to pull related `sc_task`, journal comments, and state-change rows through the Table API.
 - VIP Tickets report page listing currently open tickets whose caller (incidents) or requested_for (requests) matches a name in `config/vip.csv`. Transform writes `CallerName` and `IsVip`. Extract adds `caller_id.name` and `requested_for.name`.
@@ -17,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Period slicers on every page end at the latest data date. Dates after the latest ticket opened or end date stay in `DimDate` for aging lookups and are hidden from the slicer.
+- Executive summary no longer shows the FCR and Met definition footnote. Those definitions stay on the Dictionary page.
 - Trends and demand Callers table shows `CallerName` labeled Caller Name instead of `CallerKey`.
 - Desktop report polish: readable table headers, Open by Priority / At Risk titles, VIP table without CompanyName, Agent detail Open queue includes Assigned To, and Callers table title. Scaffold and report-build notes match those visuals.
 - Agent rank eligibility now requires 10 resolved tickets in the score window. The 20 active-business-day minimum, Composite Score, and rank order are unchanged.
@@ -28,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Open Backlog and Aged Backlog now age the queue to today when the Period slicer includes future `DimDate` dates. An unfiltered slicer no longer treats every open ticket as older than 10 business days.
 - Browser extract no longer stalls after Chrome SSO Enter: cookie capture now uses `Storage.getCookies` on current Chrome, which removed `Network.getAllCookies` from the browser DevTools target. CDP connect/send results are no longer mixed into the cookie payload.
 - Browser Table API calls now send the ServiceNow `X-UserToken` (`window.g_ck`) with the Chrome SSO cookies. Cookie-only REST calls were returning HTTP 401.
 - Chrome DevTools target listing now parses `/json/list` as separate page objects so the ServiceNow tab WebSocket can be used for the user token.

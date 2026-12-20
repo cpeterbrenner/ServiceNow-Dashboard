@@ -107,7 +107,7 @@ Schedule Power BI service refresh about an hour later if you use `-CopyTo` with 
 1. Ensure curated CSV files exist under `data/curated/` (and config under `config/`) after a successful transform.
 2. Open `powerbi/ServiceDesk/ServiceDesk.pbip` in Power BI Desktop (enable Project / TMDL preview features if still listed).
 3. Set the `DataFolder` parameter to the absolute path of `data/curated` and `ConfigFolder` to the absolute path of `config` (or the synced `-CopyTo` folders). See `powerbi/README.md`.
-4. Refresh the model. Build the seven pages using [docs/REPORT_BUILD.md](docs/REPORT_BUILD.md). Measure DAX: [docs/MEASURES.md](docs/MEASURES.md).
+4. Refresh the model. Build the report pages, including Dictionary, using [docs/REPORT_BUILD.md](docs/REPORT_BUILD.md). Measure DAX: [docs/MEASURES.md](docs/MEASURES.md).
 
 ## Changing targets, weights, roster, holidays and VIPs
 

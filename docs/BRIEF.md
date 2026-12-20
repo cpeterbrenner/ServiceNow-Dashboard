@@ -70,7 +70,7 @@ The starting targets for FCR (70%) and reopen rate (under 5%) reflect commonly c
 - **First response.** The earliest of: the first customer-visible comment by anyone other than the caller; the first change of state away from New; or the resolution time. Work notes do not count. The build uses the best available source (see the data model).
 - **Business minutes.** Minutes between two timestamps that fall Monday to Friday, 8:00 AM to 5:00 PM Eastern, excluding holidays in the holiday table. One business day = 540 business minutes.
 - **Clock type.** Each target row in the config table says whether it is measured in calendar minutes or business minutes. All targets use the business clock. The column exists so a 24x7 target can be added later without code changes.
-- **Period attribution.** Created metrics attach to the opened date; resolved metrics attach to the resolved or closed date; backlog is a snapshot at the end of the period.
+- **Period attribution.** Created metrics attach to the opened date; resolved metrics attach to the resolved or closed date; backlog is a snapshot at the end of the period, capped at today when the selected period end is later than today. `DimDate` extends one month ahead, so an unfiltered Period slicer must not age the queue into that future date.
 
 ## Agent composite score and leaderboard
 
@@ -242,8 +242,13 @@ P90 Resolve Min =
 CALCULATE ( PERCENTILE.INC ( FactTicket[ResolveMin], 0.9 ), FactTicket[IsResolved] = 1,
     USERELATIONSHIP ( FactTicket[EndDate], DimDate[Date] ) )
 
+Backlog As Of Date =
+VAR PeriodEnd = MAX ( DimDate[Date] )
+RETURN
+    IF ( ISBLANK ( PeriodEnd ), BLANK (), MIN ( PeriodEnd, TODAY () ) )
+
 Open Backlog =
-VAR AsOf = MAX ( DimDate[Date] )
+VAR AsOf = [Backlog As Of Date]
 RETURN
     CALCULATE (
         COUNTROWS ( FactTicket ),
@@ -259,7 +264,7 @@ RETURN
     )
 
 Aged Backlog (over 10 bd) =
-VAR AsOf = MAX ( DimDate[Date] )
+VAR AsOf = [Backlog As Of Date]
 VAR AsOfIdx = LOOKUPVALUE ( DimDate[BusinessDayIndex], DimDate[Date], AsOf )
 RETURN
     SUMX (
@@ -290,7 +295,7 @@ The composite score uses one measure per component score (reading Weight, FloorO
 
 ## Report pages
 
-Seven pages, each built for one audience and one question. Every page carries the same slicers in the same place (period, ticket type, priority) and a “data as of” stamp from RunLog. The Period slicer ends at the latest ticket opened or end date, so the default range does not include the future dates in `DimDate`. No row-level security is needed because the leaderboard is open to everyone.
+Seven metric pages, each built for one audience and one question, plus a Dictionary page that explains how measures are defined. Every page carries the same slicers in the same place (period, ticket type, priority) and a “data as of” stamp from RunLog. The Period slicer ends at the latest ticket opened or end date, so the default range does not include the future dates in `DimDate`. No row-level security is needed because the leaderboard is open to everyone.
 
 | Page | Primary audience | Question it answers | Visuals |
 | --- | --- | --- | --- |
@@ -301,6 +306,7 @@ Seven pages, each built for one audience and one question. Every page carries th
 | 5. Agent detail | Agents, team leads in one-to-ones | Where does this agent stand against the team, and what should they work on? | Agent slicer. Cards: each headline metric for the agent with team value beside it. Line chart: agent vs team composite by week. Bar chart: agent tickets by category. Table: agent’s open queue with age and target status |
 | 6. Trends and demand | Peter, leadership | What is driving the workload, and where would problem management or self-service help? | Stacked area: weekly volume by channel. Heatmap: arrivals by weekday and hour (Eastern). Bar: top 10 categories with change vs prior period. Table: repeat callers (5 or more incidents in 30 days). Line: shift-left % by month |
 | 7. Data health | Peter | Can I trust today’s numbers? | RunLog table (last 30 runs, rows, status). Cards: tickets missing first response source, resolved tickets with a non-roster resolver, rows excluded by the BSI rule, tickets with no company. Hidden from other audiences by page visibility |
+| 8. Dictionary | Everyone | How is each measure defined? | Table: measure name and plain-language definition. Includes the Leaderboard card measures except AgentName, Shift-left %, and the Executive summary measures except Data As Of |
 
 ### Design conventions
 
