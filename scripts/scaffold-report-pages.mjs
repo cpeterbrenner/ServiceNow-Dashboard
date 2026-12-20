@@ -134,41 +134,6 @@ function cardVisual(name, measureNames, position) {
   };
 }
 
-function textboxVisual(name, paragraphs, position) {
-  return {
-    $schema: SCHEMA.visual,
-    name,
-    position,
-    visual: {
-      visualType: 'textbox',
-      objects: {
-        general: [
-          {
-            properties: {
-              paragraphs,
-            },
-          },
-        ],
-      },
-      visualContainerObjects: {
-        title: [{ properties: { show: { expr: { Literal: { Value: 'false' } } } } }],
-        background: [{ properties: { show: { expr: { Literal: { Value: 'false' } } } } }],
-        border: [{ properties: { show: { expr: { Literal: { Value: 'false' } } } } }],
-        padding: [
-          {
-            properties: {
-              top: { expr: { Literal: { Value: '4D' } } },
-              bottom: { expr: { Literal: { Value: '4D' } } },
-              left: { expr: { Literal: { Value: '4D' } } },
-              right: { expr: { Literal: { Value: '4D' } } },
-            },
-          },
-        ],
-      },
-    },
-  };
-}
-
 function dropdownSlicer(name, entity, property, header, position) {
   return {
     $schema: SCHEMA.visual,
@@ -688,32 +653,6 @@ function buildPages() {
         { x: 648, y: 248, z: 7000, width: 616, height: 400, tabOrder: 7000 },
         'Volume',
         'Month',
-      ),
-      textboxVisual(
-        visualId(),
-        [
-          {
-            textRuns: [
-              {
-                value:
-                  'FCR — First Contact Resolution: share of live-channel incidents resolved by the opening agent with no reassignment or reopen, within the FCR window.',
-                textStyle: { fontFamily: 'Segoe UI', fontSize: '9pt', color: '#0B1D47' },
-              },
-            ],
-            horizontalTextAlignment: 'left',
-          },
-          {
-            textRuns: [
-              {
-                value:
-                  "Met — Response/Resolve Target Met: the ticket's first response or resolution finished within the target for its type and priority.",
-                textStyle: { fontFamily: 'Segoe UI', fontSize: '9pt', color: '#0B1D47' },
-              },
-            ],
-            horizontalTextAlignment: 'left',
-          },
-        ],
-        { x: 16, y: 656, z: 8000, width: 1248, height: 56, tabOrder: 8000 },
       ),
     ];
     pages.push(writePage(id, 'Executive summary', visuals));
