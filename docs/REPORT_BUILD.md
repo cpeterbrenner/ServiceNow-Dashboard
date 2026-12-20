@@ -52,7 +52,7 @@ Design conventions from the brief: green / amber / red only for target status (m
 **Audience:** Team leads, agents  
 **Question:** What needs attention today?
 
-**Open-ticket definition:** use `FactTicket[State]` **not in** `Closed`, `Resolved`, `Closed Complete`, `Fulfilled`, `Closed Incomplete`, `Closed Skipped`, `Cancelled`, `Canceled`. Do not use `IsOpen`. Keep `IsOnHold` (and other non-open) filters where specified. `[Open Backlog]` / `[Aged Backlog (over 10 bd)]` (and agent wrappers) use the same State exclusion in DAX, plus `OpenedDate <= AsOf`.
+**Open-ticket definition:** use `FactTicket[State]` **not in** `Closed`, `Resolved`, `Closed Complete`, `Fulfilled`, `Closed Incomplete`, `Closed Skipped`, `Cancelled`, `Canceled`. Do not use `IsOpen`. Keep `IsOnHold` (and other non-open) filters where specified. `[Open Backlog]` / `[Aged Backlog (over 10 bd)]` (and agent wrappers) use the same State exclusion in DAX, plus `OpenedDate <= [Backlog As Of Date]`. `[Backlog As Of Date]` is the earlier of the selected period end and today, so an unfiltered Period slicer does not use the future dates in `DimDate`.
 
 | # | Visual | Type | Fields / measures | Sort / format | Notes |
 | --- | --- | --- | --- | --- | --- |

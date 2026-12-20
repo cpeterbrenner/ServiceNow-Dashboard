@@ -132,8 +132,16 @@ table _Measures
 		displayFolder: Quality
 		lineageTag: d5f44fb6-0316-520c-b590-65c182e4f71a
 
+	measure 'Backlog As Of Date' =
+			VAR PeriodEnd = MAX ( DimDate[Date] )
+			RETURN
+			    IF ( ISBLANK ( PeriodEnd ), BLANK (), MIN ( PeriodEnd, TODAY () ) )
+		formatString: yyyy-MM-dd
+		displayFolder: Backlog
+		lineageTag: 7c4e1a90-2b6d-4f18-9e53-a1d8c0b47f26
+
 	measure 'Open Backlog' =
-			VAR AsOf = MAX ( DimDate[Date] )
+			VAR AsOf = [Backlog As Of Date]
 			RETURN
 			    CALCULATE (
 			        COUNTROWS ( FactTicket ),
@@ -159,7 +167,7 @@ table _Measures
 		lineageTag: b0ea6e58-1d57-50fa-b758-37c095d7aa12
 
 	measure 'Aged Backlog (over 10 bd)' =
-			VAR AsOf = MAX ( DimDate[Date] )
+			VAR AsOf = [Backlog As Of Date]
 			VAR AsOfIdx =
 			    LOOKUPVALUE ( DimDate[BusinessDayIndex], DimDate[Date], AsOf )
 			RETURN
