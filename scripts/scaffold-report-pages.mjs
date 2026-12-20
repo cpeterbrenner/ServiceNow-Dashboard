@@ -179,6 +179,7 @@ function dropdownSlicer(name, entity, property, header, position) {
   };
 }
 
+// Period slicers only offer DimDate rows on or before the Data As Of date.
 function periodSlicerLatestDataFilter(name) {
   return {
     name,

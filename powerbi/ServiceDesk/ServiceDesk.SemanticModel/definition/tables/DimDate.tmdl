@@ -50,16 +50,10 @@ table DimDate
 		sourceColumn: BusinessDayIndex
 
 	column IsOnOrBeforeLatestDataDate =
-			VAR MaxOpened = CALCULATE ( MAX ( FactTicket[OpenedDate] ), ALL ( FactTicket ) )
-			VAR MaxEnded = CALCULATE ( MAX ( FactTicket[EndDate] ), ALL ( FactTicket ) )
-			VAR Latest =
-			    IF (
-			        ISBLANK ( MaxOpened ),
-			        MaxEnded,
-			        IF ( ISBLANK ( MaxEnded ), MaxOpened, MAX ( MaxOpened, MaxEnded ) )
-			    )
+			VAR AsOfStamp = CALCULATE ( MAX ( RunLog[EndedAtUtc] ), ALL ( RunLog ), RunLog[Status] = "Success" )
+			VAR AsOfDate = INT ( AsOfStamp )
 			RETURN
-			    IF ( ISBLANK ( Latest ), 0, IF ( DimDate[Date] <= Latest, 1, 0 ) )
+			    IF ( ISBLANK ( AsOfStamp ), 0, IF ( DimDate[Date] <= AsOfDate, 1, 0 ) )
 		dataType: int64
 		isHidden
 		lineageTag: 4b8e2c17-9a50-4d31-8f6e-2c19d0a47b53

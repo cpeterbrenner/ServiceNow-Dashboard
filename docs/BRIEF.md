@@ -295,7 +295,7 @@ The composite score uses one measure per component score (reading Weight, FloorO
 
 ## Report pages
 
-Seven metric pages, each built for one audience and one question, plus a Dictionary page that explains how measures are defined. Every page carries the same slicers in the same place (period, ticket type, priority) and a “data as of” stamp from RunLog. The Period slicer ends at the latest ticket opened or end date, so the default range does not include the future dates in `DimDate`. No row-level security is needed because the leaderboard is open to everyone.
+Seven metric pages, each built for one audience and one question, plus a Dictionary page that explains how measures are defined. Every page carries the same slicers in the same place (period, ticket type, priority) and a “data as of” stamp from RunLog. The Period slicer ends at the Data As Of date, the date of the latest successful RunLog row, so the default range matches the data as of stamp and does not include the future dates in `DimDate`. No row-level security is needed because the leaderboard is open to everyone.
 
 | Page | Primary audience | Question it answers | Visuals |
 | --- | --- | --- | --- |

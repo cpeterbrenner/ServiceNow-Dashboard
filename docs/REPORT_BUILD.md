@@ -16,7 +16,7 @@ The BRIEF pages and the Dictionary page are **scaffolded in PBIR** under `powerb
 
 | Element | Type | Fields / measures | Placement / notes |
 | --- | --- | --- | --- |
-| Period | Slicer | `DimDate[Date]` (between) or MonthStart | Top-left; same position on every page. Default end date is the latest data date: the slicer only offers `DimDate` rows with `IsOnOrBeforeLatestDataDate = 1`. |
+| Period | Slicer | `DimDate[Date]` (between) or MonthStart | Top-left; same position on every page. Default end date is the Data As Of date: the slicer only offers `DimDate` rows with `IsOnOrBeforeLatestDataDate = 1`. |
 | Ticket type | Slicer | `FactTicket[TicketType]` | Beside period |
 | Priority | Slicer | `FactTicket[Priority]` | Beside ticket type (optional on Executive summary) |
 | Data as of | Card | `[Data As Of]` | Top-right stamp |
