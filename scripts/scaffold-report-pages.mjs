@@ -684,7 +684,7 @@ function buildPages() {
               {
                 value:
                   'FCR — First Contact Resolution: share of live-channel incidents resolved by the opening agent with no reassignment or reopen, within the FCR window.',
-                textStyle: { fontFamily: 'Segoe UI', fontSize: '9pt', color: '#605E5C' },
+                textStyle: { fontFamily: 'Segoe UI', fontSize: '9pt', color: '#0B1D47' },
               },
             ],
             horizontalTextAlignment: 'left',
@@ -694,7 +694,7 @@ function buildPages() {
               {
                 value:
                   "Met — Response/Resolve Target Met: the ticket's first response or resolution finished within the target for its type and priority.",
-                textStyle: { fontFamily: 'Segoe UI', fontSize: '9pt', color: '#605E5C' },
+                textStyle: { fontFamily: 'Segoe UI', fontSize: '9pt', color: '#0B1D47' },
               },
             ],
             horizontalTextAlignment: 'left',

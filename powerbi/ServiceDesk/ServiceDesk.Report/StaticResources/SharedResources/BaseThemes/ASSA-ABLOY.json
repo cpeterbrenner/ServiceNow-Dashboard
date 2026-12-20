@@ -1,79 +1,53 @@
 {
-  "name": "Fluent2-CY26SU10",
+  "name": "ASSA ABLOY",
   "dataColors": [
-    "#118DFF",
-    "#12239E",
-    "#E66C37",
-    "#6B007B",
-    "#E044A7",
-    "#744EC2",
-    "#D9B300",
-    "#D64550",
-    "#197278",
-    "#1AAB40",
-    "#15C6F4",
-    "#4092FF",
-    "#FFA058",
-    "#BE5DC9",
-    "#F472D0",
-    "#B5A1FF",
-    "#C4A200",
-    "#FF8080",
-    "#00DBBC",
-    "#5BD667",
-    "#0091D5",
-    "#4668C5",
-    "#FF6300",
-    "#99008A",
-    "#EC008C",
-    "#533285",
-    "#99700A",
-    "#FF4141",
-    "#1F9A85",
-    "#25891C",
-    "#0057A2",
-    "#002050"
+    "#09C3F1",
+    "#0B1D47",
+    "#38819C",
+    "#96908A",
+    "#48C39F",
+    "#7B70C6"
   ],
-  "foreground": "#242424",
-  "foregroundNeutralSecondary": "#616161",
-  "foregroundNeutralTertiary": "#BDBDBD",
-  "foregroundNeutralLight": "#707070",
+  "foreground": "#0B1D47",
+  "foregroundNeutralSecondary": "#0B1D47",
+  "foregroundNeutralTertiary": "#96908A",
+  "foregroundNeutralLight": "#96908A",
   "background": "#FFFFFF",
-  "backgroundLight": "#C8C6C4",
-  "backgroundNeutral": "#C7C7C7",
-  "backgroundDark": "#E6E6E6",
-  "tableAccent": "#118DFF",
-  "shapeStroke": "#D1D1D1",
-  "disabledText": "#B3B3B3",
-  "good": "#9FD89F",
-  "neutral": "#FDCFB4",
-  "bad": "#EEACB2",
-  "maximum": "#D4EDFC",
-  "center": "#FAFAFA",
-  "minimum": "#FCE4D6",
-  "null": "#FF7F48",
-  "hyperlink": "#0078d4",
-  "visitedHyperlink": "#0078d4",
+  "backgroundLight": "#F8F8F8",
+  "backgroundNeutral": "#F8F8F8",
+  "backgroundDark": "#96908A",
+  "tableAccent": "#09C3F1",
+  "shapeStroke": "#96908A",
+  "disabledText": "#96908A",
+  "good": "#48C39F",
+  "neutral": "#96908A",
+  "bad": "#7B70C6",
+  "maximum": "#09C3F1",
+  "center": "#F8F8F8",
+  "minimum": "#38819C",
+  "null": "#7B70C6",
+  "hyperlink": "#09C3F1",
+  "visitedHyperlink": "#09C3F1",
   "textClasses": {
     "callout": {
       "fontSize": 21,
       "fontFace": "Segoe UI Semibold",
-      "color": "#242424"
+      "color": "#0B1D47"
     },
     "title": {
       "fontSize": 12,
       "fontFace": "DIN",
-      "color": "#242424"
+      "color": "#09C3F1"
     },
     "header": {
       "fontSize": 12,
       "fontFace": "Segoe UI Semibold",
-      "color": "#242424"
+      "color": "#0B1D47"
     },
     "label": {
       "fontSize": 10.5,
       "fontFace": "Segoe UI",
-      "color": "#242424"
+      "color": "#0B1D47"
     }
   },
   "visualStyles": {
@@ -106,7 +80,7 @@
             "gridlineStyle": "solid",
             "gridlineColor": {
               "solid": {
-                "color": "#F0F0F0"
+                "color": "#F8F8F8"
               }
             },
             "concatenateLabels": false,
@@ -126,7 +100,7 @@
             "gridlineStyle": "solid",
             "gridlineColor": {
               "solid": {
-                "color": "#F0F0F0"
+                "color": "#F8F8F8"
               }
             },
             "titleFontSize": 10.5,
@@ -147,13 +121,23 @@
           {
             "show": true,
             "fontSize": 15,
-            "titleWrap": true
+            "titleWrap": true,
+            "fontColor": {
+              "solid": {
+                "color": "#09C3F1"
+              }
+            }
           }
         ],
         "subTitle": [
           {
             "show": true,
-            "fontSize": 12
+            "fontSize": 12,
+            "fontColor": {
+              "solid": {
+                "color": "#0B1D47"
+              }
+            }
           }
         ],
         "padding": [
@@ -187,7 +171,7 @@
             "radius": 8,
             "color": {
               "solid": {
-                "color": "#E6E6E6"
+                "color": "#F8F8F8"
               }
             }
           }
@@ -705,7 +689,7 @@
             "gridHorizontal": true,
             "gridHorizontalColor": {
               "solid": {
-                "color": "#E0E0E0"
+                "color": "#F8F8F8"
               }
             },
             "gridHorizontalWeight": 1
@@ -765,7 +749,7 @@
             "gridHorizontal": false,
             "gridHorizontalColor": {
               "solid": {
-                "color": "#F0F0F0"
+                "color": "#F8F8F8"
               }
             },
             "outlineColor": {
@@ -1117,7 +1101,7 @@
             "gridHorizontal": true,
             "gridHorizontalColor": {
               "solid": {
-                "color": "#E0E0E0"
+                "color": "#F8F8F8"
               }
             },
             "gridHorizontalWeight": 1
@@ -1392,7 +1376,7 @@
             "enableBackground": true,
             "detailBackgroundColor": {
               "solid": {
-                "color": "#EBEBEB"
+                "color": "#F8F8F8"
               }
             }
           }
@@ -1451,7 +1435,7 @@
             "show": true,
             "lineColor": {
               "solid": {
-                "color": "#E6E6E6"
+                "color": "#F8F8F8"
               }
             },
             "transparency": 0
@@ -1462,7 +1446,7 @@
             "$id": "default",
             "dividerColor": {
               "solid": {
-                "color": "#E0E0E0"
+                "color": "#F8F8F8"
               }
             }
           }
@@ -1498,7 +1482,7 @@
             "$id": "default",
             "show": true,
             "borderWeight": 1,
-            "borderColor": "#E6E6E6"
+            "borderColor": "#F8F8F8"
           }
         ],
         "smallMultiplesOuterShape": [
@@ -1674,7 +1658,7 @@
             "$id": "interaction:press",
             "fillColor": {
               "solid": {
-                "color": "#E0E0E0"
+                "color": "#F8F8F8"
               }
             }
           },
@@ -1686,7 +1670,7 @@
                   "expr": {
                     "ThemeDataColor": {
                       "ColorId": 2,
-                      "Percent": -0.4
+                      "Percent": 0
                     }
                   }
                 }
@@ -1824,7 +1808,7 @@
             "$id": "interaction:press",
             "fillColor": {
               "solid": {
-                "color": "#E0E0E0"
+                "color": "#F8F8F8"
               }
             }
           },
@@ -1942,7 +1926,7 @@
                   "expr": {
                     "ThemeDataColor": {
                       "ColorId": 2,
-                      "Percent": -0.4
+                      "Percent": 0
                     }
                   }
                 }
@@ -3273,7 +3257,7 @@
                   "expr": {
                     "ThemeDataColor": {
                       "ColorId": 2,
-                      "Percent": -0.2
+                      "Percent": 0
                     }
                   }
                 }
@@ -3289,7 +3273,7 @@
                   "expr": {
                     "ThemeDataColor": {
                       "ColorId": 2,
-                      "Percent": -0.4
+                      "Percent": 0
                     }
                   }
                 }
@@ -3305,7 +3289,7 @@
                   "expr": {
                     "ThemeDataColor": {
                       "ColorId": 2,
-                      "Percent": -0.6
+                      "Percent": 0
                     }
                   }
                 }
@@ -3317,7 +3301,7 @@
             "$id": "disabled",
             "fillColor": {
               "solid": {
-                "color": "#F0F0F0"
+                "color": "#F8F8F8"
               }
             },
             "transparency": 0
@@ -3417,7 +3401,7 @@
             "$id": "disabled",
             "lineColor": {
               "solid": {
-                "color": "#E0E0E0"
+                "color": "#F8F8F8"
               }
             },
             "weight": 1
@@ -3449,7 +3433,7 @@
             "$id": "selected",
             "fillColor": {
               "solid": {
-                "color": "#E0E0E0"
+                "color": "#F8F8F8"
               }
             },
             "transparency": 0
@@ -3458,7 +3442,7 @@
             "$id": "disabled",
             "fillColor": {
               "solid": {
-                "color": "#F0F0F0"
+                "color": "#F8F8F8"
               }
             },
             "transparency": 0
@@ -3511,7 +3495,7 @@
                   "expr": {
                     "ThemeDataColor": {
                       "ColorId": 2,
-                      "Percent": -0.2
+                      "Percent": 0
                     }
                   }
                 }
@@ -3527,7 +3511,7 @@
                   "expr": {
                     "ThemeDataColor": {
                       "ColorId": 2,
-                      "Percent": -0.4
+                      "Percent": 0
                     }
                   }
                 }
@@ -3600,7 +3584,7 @@
                   "expr": {
                     "ThemeDataColor": {
                       "ColorId": 2,
-                      "Percent": -0.2
+                      "Percent": 0
                     }
                   }
                 }
@@ -3615,7 +3599,7 @@
                   "expr": {
                     "ThemeDataColor": {
                       "ColorId": 2,
-                      "Percent": -0.4
+                      "Percent": 0
                     }
                   }
                 }
@@ -3707,7 +3691,7 @@
                   "expr": {
                     "ThemeDataColor": {
                       "ColorId": 2,
-                      "Percent": -0.2
+                      "Percent": 0
                     }
                   }
                 }
@@ -3723,7 +3707,7 @@
                   "expr": {
                     "ThemeDataColor": {
                       "ColorId": 2,
-                      "Percent": -0.4
+                      "Percent": 0
                     }
                   }
                 }
@@ -3739,7 +3723,7 @@
                   "expr": {
                     "ThemeDataColor": {
                       "ColorId": 2,
-                      "Percent": -0.6
+                      "Percent": 0
                     }
                   }
                 }
@@ -3751,7 +3735,7 @@
             "$id": "disabled",
             "fillColor": {
               "solid": {
-                "color": "#F0F0F0"
+                "color": "#F8F8F8"
               }
             },
             "transparency": 0
@@ -3894,7 +3878,7 @@
             "$id": "press",
             "fillColor": {
               "solid": {
-                "color": "#E0E0E0"
+                "color": "#F8F8F8"
               }
             }
           },
@@ -3906,7 +3890,7 @@
                   "expr": {
                     "ThemeDataColor": {
                       "ColorId": 2,
-                      "Percent": -0.4
+                      "Percent": 0
                     }
                   }
                 }
@@ -4032,7 +4016,7 @@
             "$id": "press",
             "fillColor": {
               "solid": {
-                "color": "#E0E0E0"
+                "color": "#F8F8F8"
               }
             },
             "transparency": 0
@@ -4079,7 +4063,7 @@
                   "expr": {
                     "ThemeDataColor": {
                       "ColorId": 2,
-                      "Percent": -0.2
+                      "Percent": 0
                     }
                   }
                 }
@@ -4206,7 +4190,7 @@
             "$id": "press",
             "fillColor": {
               "solid": {
-                "color": "#E0E0E0"
+                "color": "#F8F8F8"
               }
             }
           },
@@ -4218,7 +4202,7 @@
                   "expr": {
                     "ThemeDataColor": {
                       "ColorId": 2,
-                      "Percent": -0.4
+                      "Percent": 0
                     }
                   }
                 }
@@ -4344,7 +4328,7 @@
             "$id": "press",
             "fillColor": {
               "solid": {
-                "color": "#E0E0E0"
+                "color": "#F8F8F8"
               }
             },
             "transparency": 0
@@ -4391,7 +4375,7 @@
                   "expr": {
                     "ThemeDataColor": {
                       "ColorId": 2,
-                      "Percent": -0.2
+                      "Percent": 0
                     }
                   }
                 }
@@ -4467,7 +4451,7 @@
           {
             "color": {
               "solid": {
-                "color": "#E6E6E6"
+                "color": "#F8F8F8"
               }
             }
           }
@@ -4476,10 +4460,10 @@
           {
             "color": {
               "solid": {
-                "color": "#FAFAFA"
+                "color": "#FFFFFF"
               }
             },
-            "transparency": 14
+            "transparency": 0
           }
         ]
       }
