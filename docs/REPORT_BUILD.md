@@ -123,7 +123,7 @@ Fill `config/vip.csv` with one `VipName` per row (ServiceNow display name). Re-r
 | 1 | Channel volume | Stacked area | Legend: `ContactType`; X: `WeekStart`; Y: `[Tickets Created]` | Week ascending | |
 | 2 | Arrival heatmap | Matrix | Rows: weekday from `OpenedAtET`; columns: hour (ET); values: count | Conditional format density | Requires hour/weekday columns from `OpenedAtET` in Desktop if not in CSV |
 | 3 | Top categories | Bar | Top 10 `Category` by `[Tickets Created]`; optional delta vs prior period | Descending | |
-| 4 | Callers | Table | `CallerKey` as Caller, `TicketNumber` as Ticket Number, `OpenedDate` as Opened Date, `Category` | | Title is Callers. Repeat-caller threshold remains a Desktop filter if needed |
+| 4 | Callers | Table | `CallerName` as Caller Name, `TicketNumber` as Ticket Number, `OpenedDate` as Opened Date, `Category` | | Title is Callers. Caller Name is the incident caller or request requested-for display name. Repeat-caller threshold remains a Desktop filter if needed |
 | 5 | Shift-left | Line | `[Shift-left %]` by `MonthStart` | Month ascending | |
 
 ---
