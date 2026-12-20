@@ -186,8 +186,8 @@ Aggregate rules (must match the script):
 ## 8. Dictionary
 
 **Audience:** Everyone  
-**Question:** How is each Leaderboard measure defined?
+**Question:** How is each measure defined?
 
 | # | Visual | Type | Fields / measures | Sort / format | Notes |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Leaderboard measures | Table | `DimMeasureDictionary[Measure]`, `DimMeasureDictionary[Definition]` | Sort `SortOrder` ascending; hide totals; wrap definition text | Starts with the Leaderboard card measures except `AgentName`. Definitions are plain language. Shared slicers do not filter this table |
+| 1 | Measure definitions | Table | `DimMeasureDictionary[Measure]`, `DimMeasureDictionary[Definition]` | Sort `SortOrder` ascending; hide totals; wrap definition text | Includes the Leaderboard card measures except `AgentName`, plus `Shift-left %`. Definitions are plain language. Shared slicers do not filter this table |

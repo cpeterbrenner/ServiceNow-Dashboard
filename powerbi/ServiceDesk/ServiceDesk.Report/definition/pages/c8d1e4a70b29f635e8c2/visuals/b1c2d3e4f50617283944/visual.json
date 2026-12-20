@@ -188,7 +188,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Leaderboard measures'"
+                  "Value": "'Measure definitions'"
                 }
               }
             },

@@ -39,6 +39,7 @@ table DimMeasureDictionary
 						{ 9, "Score Aged Backlog Share", "0 to 100 score for the share of the agent's open backlog that is older than 10 business days. Lower share scores higher. Blank when the sample is below the component minimum." },
 						{ 10, "Score Reassignment Rate", "0 to 100 score for the agent's reassignment rate in the score window. Lower reassignment rate scores higher. Blank when the resolved-ticket sample is below the component minimum." },
 						{ 11, "Agent Resolved (Window)", "Count of tickets the agent resolved in the selected score window, 30 or 90 days ending on the latest data date." },
-						{ 12, "Rank Status", "Ranked when the agent has at least 10 resolved tickets and 20 active business days in the score window; otherwise Not ranked." }
+						{ 12, "Rank Status", "Ranked when the agent has at least 10 resolved tickets and 20 active business days in the score window; otherwise Not ranked." },
+						{ 13, "Shift-left %", "Share of created tickets whose contact type is self-service. Self-service tickets divided by all created tickets." }
 					}
 				)

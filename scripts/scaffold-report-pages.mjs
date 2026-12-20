@@ -971,7 +971,7 @@ function buildPages() {
             columnProj('DimMeasureDictionary', 'Definition'),
           ],
           { x: 16, y: 120, z: 5000, width: 1248, height: 584, tabOrder: 5000 },
-          'Leaderboard measures',
+          'Measure definitions',
         ),
         'DimMeasureDictionary',
         'SortOrder',
