@@ -492,6 +492,19 @@ function sortByMeasure(visual, measureName, direction = 'Ascending') {
   return visual;
 }
 
+function sortByColumn(visual, entity, property, direction = 'Ascending') {
+  visual.visual.query.sortDefinition = {
+    sort: [
+      {
+        field: columnProj(entity, property).field,
+        direction,
+      },
+    ],
+    isDefaultSort: true,
+  };
+  return visual;
+}
+
 function pivotTable(name, rowProj, valueMeasure, position, title) {
   return {
     $schema: SCHEMA.visual,
@@ -711,34 +724,43 @@ function buildPages() {
     const id = pageId();
     const visuals = [
       ...sharedChrome(),
-      pivotTable(
-        visualId(),
-        columnProj('FactTicket', 'Priority'),
+      sortByMeasure(
+        pivotTable(
+          visualId(),
+          columnProj('FactTicket', 'Priority'),
+          'Open Backlog',
+          { x: 16, y: 120, z: 5000, width: 400, height: 280, tabOrder: 5000 },
+          'Open by Priority',
+        ),
         'Open Backlog',
-        { x: 16, y: 120, z: 5000, width: 400, height: 280, tabOrder: 5000 },
-        'Open by priority',
+        'Descending',
+      ),
+      sortByColumn(
+        tableEx(
+          visualId(),
+          [
+            columnProj('FactTicket', 'TicketNumber', 'Ticket Number'),
+            columnProj('FactTicket', 'Priority'),
+            columnProj('FactTicket', 'AssignedToName', 'Assigned To'),
+            columnProj('FactTicket', 'ResolveVsTargetPct', 'Resolve vs Target Pct'),
+            columnProj('FactTicket', 'OpenedDate', 'Opened Date'),
+            columnProj('FactTicket', 'State'),
+          ],
+          { x: 432, y: 120, z: 6000, width: 832, height: 280, tabOrder: 6000 },
+          'At Risk / Open Tickets',
+        ),
+        'FactTicket',
+        'ResolveVsTargetPct',
+        'Ascending',
       ),
       tableEx(
         visualId(),
         [
-          columnProj('FactTicket', 'TicketNumber'),
-          columnProj('FactTicket', 'Priority'),
-          columnProj('FactTicket', 'AssignedToKey', 'Assigned To'),
-          columnProj('FactTicket', 'ResolveVsTargetPct'),
-          columnProj('FactTicket', 'OpenedDate'),
-          columnProj('FactTicket', 'State'),
-        ],
-        { x: 432, y: 120, z: 6000, width: 832, height: 280, tabOrder: 6000 },
-        'At risk / open tickets',
-      ),
-      tableEx(
-        visualId(),
-        [
-          columnProj('FactTicket', 'TicketNumber'),
+          columnProj('FactTicket', 'TicketNumber', 'Ticket Number'),
           columnProj('FactTicket', 'Priority'),
           columnProj('FactTicket', 'State'),
-          columnProj('FactTicket', 'BusinessDaysSinceUpdate'),
-          columnProj('FactTicket', 'AssignedToKey', 'Assigned To'),
+          columnProj('FactTicket', 'BusinessDaysSinceUpdate', 'Business Days Since Update'),
+          columnProj('FactTicket', 'AssignedToName', 'Assigned To'),
         ],
         { x: 16, y: 416, z: 7000, width: 900, height: 288, tabOrder: 7000 },
         'Aged On Hold',
@@ -760,21 +782,25 @@ function buildPages() {
     const id = pageId();
     const visuals = [
       ...sharedChrome(),
-      tableEx(
-        visualId(),
-        [
-          columnProj('FactTicket', 'TicketNumber'),
-          columnProj('FactTicket', 'TicketType'),
-          columnProj('FactTicket', 'Priority'),
-          columnProj('FactTicket', 'State'),
-          columnProj('FactTicket', 'CallerName', 'VIP'),
-          columnProj('FactTicket', 'AssignedToKey', 'Assigned To'),
-          columnProj('FactTicket', 'OpenedDate'),
-          columnProj('FactTicket', 'BusinessDaysSinceUpdate'),
-          columnProj('FactTicket', 'CompanyName'),
-        ],
-        { x: 16, y: 120, z: 5000, width: 1248, height: 584, tabOrder: 5000 },
-        'Open VIP tickets',
+      sortByColumn(
+        tableEx(
+          visualId(),
+          [
+            columnProj('FactTicket', 'TicketNumber', 'Ticket Number'),
+            columnProj('FactTicket', 'TicketType', 'Ticket Type'),
+            columnProj('FactTicket', 'Priority'),
+            columnProj('FactTicket', 'State'),
+            columnProj('FactTicket', 'CallerName', 'VIP'),
+            columnProj('FactTicket', 'AssignedToName', 'Assigned To'),
+            columnProj('FactTicket', 'OpenedDate', 'Opened Date'),
+            columnProj('FactTicket', 'BusinessDaysSinceUpdate', 'Business Days Since Update'),
+          ],
+          { x: 16, y: 120, z: 5000, width: 1248, height: 584, tabOrder: 5000 },
+          'Open VIP tickets',
+        ),
+        'FactTicket',
+        'OpenedDate',
+        'Ascending',
       ),
     ];
     pages.push(writePage(id, 'VIP Tickets', visuals));
@@ -864,17 +890,23 @@ function buildPages() {
         { x: 648, y: 248, z: 7000, width: 616, height: 280, tabOrder: 7000 },
         'Category mix',
       ),
-      tableEx(
-        visualId(),
-        [
-          columnProj('FactTicket', 'TicketNumber'),
-          columnProj('FactTicket', 'Priority'),
-          columnProj('FactTicket', 'State'),
-          columnProj('FactTicket', 'ResolveVsTargetPct'),
-          columnProj('FactTicket', 'OpenedDate'),
-        ],
-        { x: 16, y: 544, z: 8000, width: 1248, height: 160, tabOrder: 8000 },
-        'Open queue',
+      sortByColumn(
+        tableEx(
+          visualId(),
+          [
+            columnProj('FactTicket', 'TicketNumber', 'Ticket Number'),
+            columnProj('FactTicket', 'Priority'),
+            columnProj('FactTicket', 'State'),
+            columnProj('FactTicket', 'AssignedToName', 'Assigned To'),
+            columnProj('FactTicket', 'ResolveVsTargetPct', 'Resolve Vs Target Pct'),
+            columnProj('FactTicket', 'OpenedDate'),
+          ],
+          { x: 16, y: 544, z: 8000, width: 1248, height: 160, tabOrder: 8000 },
+          'Open queue',
+        ),
+        'FactTicket',
+        'ResolveVsTargetPct',
+        'Ascending',
       ),
     ];
     pages.push(writePage(id, 'Agent detail', visuals));
@@ -914,13 +946,13 @@ function buildPages() {
       tableEx(
         visualId(),
         [
-          columnProj('FactTicket', 'CallerKey'),
-          columnProj('FactTicket', 'TicketNumber'),
-          columnProj('FactTicket', 'OpenedDate'),
+          columnProj('FactTicket', 'CallerKey', 'Caller'),
+          columnProj('FactTicket', 'TicketNumber', 'Ticket Number'),
+          columnProj('FactTicket', 'OpenedDate', 'Opened Date'),
           columnProj('FactTicket', 'Category'),
         ],
         { x: 648, y: 416, z: 8000, width: 616, height: 288, tabOrder: 8000 },
-        'Callers (filter incidents in Desktop)',
+        'Callers',
       ),
     ];
     pages.push(writePage(id, 'Trends and demand', visuals));

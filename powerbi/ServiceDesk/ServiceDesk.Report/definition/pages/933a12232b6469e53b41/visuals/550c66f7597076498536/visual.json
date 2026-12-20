@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "550c66f7597076498536",
   "position": {
     "x": 16,
     "y": 544,
     "z": 8000,
-    "width": 1248,
     "height": 160,
+    "width": 1248,
     "tabOrder": 8000
   },
   "visual": {
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "FactTicket.TicketNumber",
-              "nativeQueryRef": "TicketNumber"
+              "nativeQueryRef": "Ticket Number",
+              "displayName": "Ticket Number"
             },
             {
               "field": {
@@ -65,11 +66,27 @@
                       "Entity": "FactTicket"
                     }
                   },
+                  "Property": "AssignedToName"
+                }
+              },
+              "queryRef": "FactTicket.AssignedToName",
+              "nativeQueryRef": "Assigned To",
+              "displayName": "Assigned To"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactTicket"
+                    }
+                  },
                   "Property": "ResolveVsTargetPct"
                 }
               },
               "queryRef": "FactTicket.ResolveVsTargetPct",
-              "nativeQueryRef": "ResolveVsTargetPct"
+              "nativeQueryRef": "Resolve Vs Target Pct",
+              "displayName": "Resolve Vs Target Pct"
             },
             {
               "field": {
@@ -87,6 +104,23 @@
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "FactTicket"
+                  }
+                },
+                "Property": "ResolveVsTargetPct"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ]
       }
     },
     "objects": {
@@ -160,34 +194,6 @@
           }
         }
       ],
-      "rowHeaders": [
-        {
-          "properties": {
-            "fontColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#0B1D47'"
-                    }
-                  }
-                }
-              }
-            },
-            "backColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#FFFFFF'"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      ],
       "grid": [
         {
           "properties": {
@@ -202,6 +208,50 @@
                 }
               }
             }
+          }
+        }
+      ],
+      "columnFormatting": [
+        {
+          "properties": {
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Center'"
+                }
+              }
+            },
+            "styleHeader": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "FactTicket.ResolveVsTargetPct"
+          }
+        },
+        {
+          "properties": {
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Center'"
+                }
+              }
+            },
+            "styleHeader": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "FactTicket.Priority"
           }
         }
       ]
@@ -397,6 +447,76 @@
             }
           ]
         }
+      },
+      {
+        "name": "b9b519e5b95025c7b293",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "FactTicket"
+              }
+            },
+            "Property": "TicketNumber"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "d7e072d10cd6d373b217",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "FactTicket"
+              }
+            },
+            "Property": "Priority"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "000f2a1c8c0b6ac08c45",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "FactTicket"
+              }
+            },
+            "Property": "ResolveVsTargetPct"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "12dfbbdd4e670c63907d",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "FactTicket"
+              }
+            },
+            "Property": "OpenedDate"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "88e4ad8f6e61d606353e",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "FactTicket"
+              }
+            },
+            "Property": "AssignedToName"
+          }
+        },
+        "type": "Categorical"
       }
     ]
   }

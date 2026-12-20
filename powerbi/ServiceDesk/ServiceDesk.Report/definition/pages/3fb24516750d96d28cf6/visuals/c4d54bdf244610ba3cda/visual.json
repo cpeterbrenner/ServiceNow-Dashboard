@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "c4d54bdf244610ba3cda",
   "position": {
     "x": 648,
     "y": 416,
     "z": 8000,
-    "width": 616,
     "height": 288,
+    "width": 616,
     "tabOrder": 8000
   },
   "visual": {
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "FactTicket.CallerKey",
-              "nativeQueryRef": "CallerKey"
+              "nativeQueryRef": "Caller",
+              "displayName": "Caller"
             },
             {
               "field": {
@@ -41,7 +42,8 @@
                 }
               },
               "queryRef": "FactTicket.TicketNumber",
-              "nativeQueryRef": "TicketNumber"
+              "nativeQueryRef": "Ticket Number",
+              "displayName": "Ticket Number"
             },
             {
               "field": {
@@ -55,7 +57,8 @@
                 }
               },
               "queryRef": "FactTicket.OpenedDate",
-              "nativeQueryRef": "OpenedDate"
+              "nativeQueryRef": "Opened Date",
+              "displayName": "Opened Date"
             },
             {
               "field": {
@@ -146,34 +149,6 @@
           }
         }
       ],
-      "rowHeaders": [
-        {
-          "properties": {
-            "fontColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#0B1D47'"
-                    }
-                  }
-                }
-              }
-            },
-            "backColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#FFFFFF'"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      ],
       "grid": [
         {
           "properties": {
@@ -206,7 +181,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Callers (filter incidents in Desktop)'"
+                  "Value": "'Callers'"
                 }
               }
             },
@@ -260,5 +235,65 @@
       ]
     },
     "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "075790e6b008a716484a",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "FactTicket"
+              }
+            },
+            "Property": "CallerKey"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "82bf5dbd5d5a6a7c9795",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "FactTicket"
+              }
+            },
+            "Property": "TicketNumber"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "fe621ac3208eb2aa7b3e",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "FactTicket"
+              }
+            },
+            "Property": "OpenedDate"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "17531bd190deb0893811",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "FactTicket"
+              }
+            },
+            "Property": "Category"
+          }
+        },
+        "type": "Categorical"
+      }
+    ]
   }
 }

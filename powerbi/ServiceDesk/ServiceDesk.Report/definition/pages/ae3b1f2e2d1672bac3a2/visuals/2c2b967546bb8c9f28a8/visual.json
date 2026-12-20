@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "2c2b967546bb8c9f28a8",
   "position": {
     "x": 432,
     "y": 120,
     "z": 6000,
-    "width": 832,
     "height": 280,
+    "width": 832,
     "tabOrder": 6000
   },
   "visual": {
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "FactTicket.TicketNumber",
-              "nativeQueryRef": "TicketNumber"
+              "nativeQueryRef": "Ticket Number",
+              "displayName": "Ticket Number"
             },
             {
               "field": {
@@ -70,7 +71,8 @@
                 }
               },
               "queryRef": "FactTicket.ResolveVsTargetPct",
-              "nativeQueryRef": "ResolveVsTargetPct"
+              "nativeQueryRef": "Resolve vs Target Pct",
+              "displayName": "Resolve vs Target Pct"
             },
             {
               "field": {
@@ -84,7 +86,8 @@
                 }
               },
               "queryRef": "FactTicket.OpenedDate",
-              "nativeQueryRef": "OpenedDate"
+              "nativeQueryRef": "Opened Date",
+              "displayName": "Opened Date"
             },
             {
               "field": {
@@ -102,6 +105,23 @@
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "FactTicket"
+                  }
+                },
+                "Property": "ResolveVsTargetPct"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ]
       }
     },
     "objects": {
@@ -175,34 +195,6 @@
           }
         }
       ],
-      "rowHeaders": [
-        {
-          "properties": {
-            "fontColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#0B1D47'"
-                    }
-                  }
-                }
-              }
-            },
-            "backColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#FFFFFF'"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      ],
       "grid": [
         {
           "properties": {
@@ -217,6 +209,43 @@
                 }
               }
             }
+          }
+        }
+      ],
+      "columnFormatting": [
+        {
+          "properties": {
+            "styleHeader": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Center'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "FactTicket.Priority"
+          }
+        },
+        {
+          "properties": {
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Center'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "FactTicket.ResolveVsTargetPct"
           }
         }
       ]
@@ -235,7 +264,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'At risk / open tickets'"
+                  "Value": "'At Risk / Open Tickets'"
                 }
               }
             },
@@ -460,6 +489,62 @@
             }
           ]
         }
+      },
+      {
+        "name": "7ba2680a3c40ae639d03",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "FactTicket"
+              }
+            },
+            "Property": "TicketNumber"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "5f13f76f358708910ca9",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "FactTicket"
+              }
+            },
+            "Property": "Priority"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "5219846f3cdc1b3e2721",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "FactTicket"
+              }
+            },
+            "Property": "AssignedToName"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "e9b2fba78c8ae3d93925",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "FactTicket"
+              }
+            },
+            "Property": "OpenedDate"
+          }
+        },
+        "type": "Categorical"
       }
     ]
   }

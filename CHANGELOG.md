@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Desktop report polish: readable table headers, Open by Priority / At Risk titles, VIP table without CompanyName, Agent detail Open queue includes Assigned To, and Callers table title. Scaffold and report-build notes match those visuals.
 - Agent rank eligibility now requires 10 resolved tickets in the score window. The 20 active-business-day minimum, Composite Score, and rank order are unchanged.
 - Agent leaderboard table sorts by `[Agent Rank]` ascending by default.
 - Agent leaderboard table hides the Total row.

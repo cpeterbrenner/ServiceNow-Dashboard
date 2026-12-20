@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "75b6486d585a9788f9b6",
   "position": {
     "x": 16,
     "y": 120,
     "z": 5000,
-    "width": 400,
     "height": 280,
+    "width": 400,
     "tabOrder": 5000
   },
   "visual": {
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "FactTicket.Priority",
-              "nativeQueryRef": "Priority"
+              "nativeQueryRef": "Priority",
+              "active": true
             }
           ]
         },
@@ -49,6 +50,23 @@
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "_Measures"
+                  }
+                },
+                "Property": "Open Backlog"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
       }
     },
     "objects": {
@@ -166,6 +184,36 @@
             }
           }
         }
+      ],
+      "columnFormatting": [
+        {
+          "properties": {
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Center'"
+                }
+              }
+            },
+            "styleHeader": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "styleTotal": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Measures.Open Backlog"
+          }
+        }
       ]
     },
     "visualContainerObjects": {
@@ -182,7 +230,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Open by priority'"
+                  "Value": "'Open by Priority'"
                 }
               }
             },
@@ -236,5 +284,37 @@
       ]
     },
     "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "36344f605699ec3b1a00",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "FactTicket"
+              }
+            },
+            "Property": "Priority"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "c622651c0de0054800b7",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Open Backlog"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
   }
 }
