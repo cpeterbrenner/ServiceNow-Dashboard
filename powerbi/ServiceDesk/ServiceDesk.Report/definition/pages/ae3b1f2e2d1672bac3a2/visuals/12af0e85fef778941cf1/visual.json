@@ -65,20 +65,6 @@
                       "Entity": "FactTicket"
                     }
                   },
-                  "Property": "IsOnHold"
-                }
-              },
-              "queryRef": "FactTicket.IsOnHold",
-              "nativeQueryRef": "IsOnHold"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "FactTicket"
-                    }
-                  },
                   "Property": "BusinessDaysSinceUpdate"
                 }
               },

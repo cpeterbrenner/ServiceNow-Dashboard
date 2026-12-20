@@ -737,7 +737,6 @@ function buildPages() {
           columnProj('FactTicket', 'TicketNumber'),
           columnProj('FactTicket', 'Priority'),
           columnProj('FactTicket', 'State'),
-          columnProj('FactTicket', 'IsOnHold'),
           columnProj('FactTicket', 'BusinessDaysSinceUpdate'),
           columnProj('FactTicket', 'AssignedToKey', 'Assigned To'),
         ],
