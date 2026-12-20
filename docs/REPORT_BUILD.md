@@ -190,4 +190,4 @@ Aggregate rules (must match the script):
 
 | # | Visual | Type | Fields / measures | Sort / format | Notes |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Measure definitions | Table | `DimMeasureDictionary[Measure]`, `DimMeasureDictionary[Definition]` | Sort `SortOrder` ascending; hide totals; wrap definition text | Includes the Leaderboard card measures except `AgentName`, plus `Shift-left %`. Definitions are plain language. Shared slicers do not filter this table |
+| 1 | Measure definitions | Table | `DimMeasureDictionary[Measure]`, `DimMeasureDictionary[Definition]` | Sort `SortOrder` ascending; hide totals; wrap definition text | Includes the Leaderboard card measures except `AgentName`, `Shift-left %`, and the Executive summary measures except `Data As Of`. Definitions are plain language. Shared slicers do not filter this table |
