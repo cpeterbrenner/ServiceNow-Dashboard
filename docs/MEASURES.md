@@ -67,7 +67,7 @@ CALCULATE (
 
 ### Data As Of
 
-EndedAtUtc of the latest successful RunLog row, returned as text via `FORMAT` (avoids invalid TMDL/datetime `formatString` on the measure).
+EndedAtUtc of the latest successful RunLog row, returned as text via `FORMAT` (avoids invalid TMDL/datetime `formatString` on the measure). Period slicers end on the date of this timestamp.
 
 - Display folder: `Volume`
 - Format: embedded in DAX as `yyyy-MM-dd HH:mm`
