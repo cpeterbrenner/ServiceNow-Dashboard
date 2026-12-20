@@ -120,7 +120,7 @@ Each component converts to a 0 to 100 score against fixed anchors, not against p
 ### Eligibility and fairness rules
 
 - **Window.** The leaderboard uses a rolling 90 days by default, selectable to 30 days. Short windows are noisy for low-volume agents.
-- **Minimum sample.** An agent needs 20 resolved tickets and 20 active business days in the window to be ranked. Below that the row shows “Not ranked” with the component values.
+- **Minimum sample.** An agent needs 10 resolved tickets and 20 active business days in the window to be ranked. Below that the row shows “Not ranked” with the component values.
 - **Component minimums.** FCR needs 10 live-channel incidents; first response needs 10 tickets with a response. Below the minimum, that component is dropped and its weight is shared across the others (the formula above does this).
 - **Active days.** Active business days come from roster start and end dates minus holidays. Peter can add an optional absence file (agent, date) for PTO so productivity is fair.
 - **Show the parts.** The leaderboard always shows each component score beside the composite, so a rank can be explained in a one-to-one.
@@ -479,7 +479,7 @@ Using @docs/BRIEF.md (Data model, Core DAX measures, Agent composite score, Repo
    - One score measure per component using the normalization formulas, reading Weight, FloorOrCeiling, Target and MinSample from ConfigScore with LOOKUPVALUE on Component. Return BLANK when the sample is under MinSample.
    - Productivity score: 100 x MIN(1, Resolved per Active Day / PERCENTILEX.INC over eligible roster agents of Resolved per Active Day at the 0.75 percentile).
    - Composite Score = sum of weight x score over non-blank scores divided by the sum of those weights.
-   - Is Ranked = agent has at least 20 resolved and 20 active business days in the window.
+   - Is Ranked = agent has at least 10 resolved and 20 active business days in the window.
    - Agent Rank = RANKX over ALLSELECTED(DimAgent) filtered to Is Ranked, by Composite Score, descending, dense.
    - Window selection: a disconnected table ScoreWindow (30, 90) and measures that restrict DimDate to the last N days ending at the latest data date.
 4. Format strings: percentages 0.0%, minutes as whole numbers, scores 0.
