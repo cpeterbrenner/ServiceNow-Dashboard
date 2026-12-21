@@ -196,6 +196,7 @@ function Invoke-SnReconciliation {
         # ListDo: omit broken company.name NOT LIKE from the query; count path filters BSI locally.
         $bsiClause = if ($useListDo) { '' } else { [string]$excluded.Clause }
         $companyExcludePrefix = [string]$Settings.CompanyExcludePrefix
+        $companyExcludeContains = @(Get-SnCompanyExcludeContains -Settings $Settings)
         $openedByExcludeName = Get-SnOpenedByExcludeName -Settings $Settings
         $openedByClause = if ($useListDo) {
             ''
@@ -285,8 +286,9 @@ function Invoke-SnReconciliation {
                             DestinationPath      = $stagingPath
                             ProfileDirectory     = $profileDir
                             TimeoutSec           = $csvTimeoutSec
-                            CompanyExcludePrefix = $companyExcludePrefix
-                            OpenedByExcludeName  = $openedByExcludeName
+                            CompanyExcludePrefix   = $companyExcludePrefix
+                            CompanyExcludeContains = $companyExcludeContains
+                            OpenedByExcludeName    = $openedByExcludeName
                         }
                         $apiCount = Get-SnListDoCount @listDoParams
                     }
@@ -358,6 +360,7 @@ function Invoke-SnReconciliation {
         $dq = @(
             Test-FactTicketDataQuality -FactTickets $factTickets `
                 -CompanyExcludePrefix ([string]$Settings.CompanyExcludePrefix) `
+                -CompanyExcludeContains @(Get-SnCompanyExcludeContains -Settings $Settings) `
                 -RosterAgentKeys $rosterKeys
         )
         foreach ($row in $dq) {

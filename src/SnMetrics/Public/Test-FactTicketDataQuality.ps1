@@ -7,8 +7,9 @@ function Test-FactTicketDataQuality {
     .DESCRIPTION
         FAIL checks: duplicate TicketKey; resolved with null/blank ResolveMin;
         negative ResolveMin; Priority outside 1–5; CompanyName starting with
-        CompanyExcludePrefix. INFO (count only): resolved tickets whose
-        ResolvedByKey is non-empty and not on the roster.
+        CompanyExcludePrefix or containing a CompanyExcludeContains phrase.
+        INFO (count only): resolved tickets whose ResolvedByKey is non-empty
+        and not on the roster.
 
     .PARAMETER FactTickets
         FactTicket rows (from Import-SnCsv).
@@ -16,11 +17,14 @@ function Test-FactTicketDataQuality {
     .PARAMETER CompanyExcludePrefix
         Prefix from settings (for example BSI).
 
+    .PARAMETER CompanyExcludeContains
+        Company-name phrases from settings (for example M.C.F. Equipment).
+
     .PARAMETER RosterAgentKeys
         AgentKey / UserSysId values from DimAgent or roster.
 
     .EXAMPLE
-        Test-FactTicketDataQuality -FactTickets $rows -CompanyExcludePrefix 'BSI' -RosterAgentKeys $keys
+        Test-FactTicketDataQuality -FactTickets $rows -CompanyExcludePrefix 'BSI' -CompanyExcludeContains @('M.C.F. Equipment') -RosterAgentKeys $keys
     #>
     [CmdletBinding()]
     [OutputType([pscustomobject])]
@@ -33,6 +37,11 @@ function Test-FactTicketDataQuality {
         [Parameter(Mandatory)]
         [ValidateNotNullOrEmpty()]
         [string]$CompanyExcludePrefix,
+
+        [Parameter()]
+        [AllowEmptyCollection()]
+        [AllowNull()]
+        [string[]]$CompanyExcludeContains = @(),
 
         [Parameter()]
         [AllowEmptyCollection()]
@@ -127,16 +136,17 @@ function Test-FactTicketDataQuality {
     }
     & $addResult 'PriorityOutOfRange' $badPriority 'FAIL' 'Tickets with Priority outside 1–5.'
 
-    $prefix = $CompanyExcludePrefix
-    $bsiRows = 0
+    $companySettings = [pscustomobject]@{
+        CompanyExcludePrefix   = $CompanyExcludePrefix
+        CompanyExcludeContains = @($CompanyExcludeContains)
+    }
+    $excludedCompanyRows = 0
     foreach ($row in $rows) {
-        $name = [string]$row.CompanyName
-        if (-not [string]::IsNullOrWhiteSpace($name) -and
-            $name.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase)) {
-            $bsiRows++
+        if (Test-SnCompanyExcluded -CompanyName ([string]$row.CompanyName) -Settings $companySettings) {
+            $excludedCompanyRows++
         }
     }
-    & $addResult 'CompanyExcludePrefix' $bsiRows 'FAIL' "Tickets whose CompanyName starts with '$prefix'."
+    & $addResult 'CompanyExcludePrefix' $excludedCompanyRows 'FAIL' 'Tickets whose CompanyName matches a company exclusion rule.'
 
     $nonRoster = 0
     foreach ($row in $rows) {

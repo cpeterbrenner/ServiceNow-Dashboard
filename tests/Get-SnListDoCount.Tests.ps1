@@ -47,6 +47,49 @@ Describe 'Get-SnListDoCount' {
         $n | Should -Be 3
     }
 
+    It 'excludes company.name rows that contain M.C.F. Equipment and keeps empty company' {
+        Mock Invoke-SnListDoCsvExport -ModuleName SnMetrics -MockWith {
+            param($Fields)
+            $Fields | Should -Be 'sys_id,company.name'
+            @(
+                [pscustomobject]@{ sys_id = 'a'; 'company.name' = 'Acme' }
+                [pscustomobject]@{ sys_id = 'b'; 'company.name' = 'M.C.F. Equipment' }
+                [pscustomobject]@{ sys_id = 'c'; 'company.name' = 'North M.C.F. Equipment LLC' }
+                [pscustomobject]@{ sys_id = 'd'; 'company.name' = '' }
+            )
+        }
+
+        $n = Get-SnListDoCount -InstanceUrl 'https://example.service-now.com' `
+            -Table incident -Query 'active=true' `
+            -DestinationPath (Join-Path ([System.IO.Path]::GetTempPath()) 'sn-count-mcf.csv') `
+            -ProfileDirectory 'C:\fake\profile' `
+            -CompanyExcludePrefix 'BSI' `
+            -CompanyExcludeContains @('M.C.F. Equipment')
+
+        $n | Should -Be 2
+    }
+
+    It 'excludes company.name rows that contain Dock & Door Holding and keeps PDS Sales US' {
+        Mock Invoke-SnListDoCsvExport -ModuleName SnMetrics -MockWith {
+            param($Fields)
+            $Fields | Should -Be 'sys_id,company.name'
+            @(
+                [pscustomobject]@{ sys_id = 'a'; 'company.name' = 'Dock & Door Holding' }
+                [pscustomobject]@{ sys_id = 'b'; 'company.name' = 'PDS Sales US' }
+                [pscustomobject]@{ sys_id = 'c'; 'company.name' = '' }
+            )
+        }
+
+        $n = Get-SnListDoCount -InstanceUrl 'https://example.service-now.com' `
+            -Table incident -Query 'active=true' `
+            -DestinationPath (Join-Path ([System.IO.Path]::GetTempPath()) 'sn-count-dock.csv') `
+            -ProfileDirectory 'C:\fake\profile' `
+            -CompanyExcludePrefix 'BSI' `
+            -CompanyExcludeContains @('Dock & Door Holding', 'SDA Sales US')
+
+        $n | Should -Be 2
+    }
+
     It 'excludes opener rows matching OpenedByExcludeName' {
         Mock Invoke-SnListDoCsvExport -ModuleName SnMetrics -MockWith {
             param($Fields)

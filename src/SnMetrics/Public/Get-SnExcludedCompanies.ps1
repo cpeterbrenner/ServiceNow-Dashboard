@@ -2,11 +2,12 @@
 function Get-SnExcludedCompanies {
     <#
     .SYNOPSIS
-        Loads companies whose name starts with CompanyExcludePrefix and builds the BSI clause.
+        Loads companies whose name starts with CompanyExcludePrefix or contains a CompanyExcludeContains phrase, and builds the company exclusion clause.
 
     .DESCRIPTION
-        Queries core_company with nameSTARTSWITH&lt;prefix&gt;, writes excluded_companies.csv
-        under data/state, and returns Companies plus Clause (empty clause when none match).
+        Queries core_company with nameSTARTSWITH prefix and nameLIKE for each contains
+        phrase, writes excluded_companies.csv under data/state, and returns Companies plus
+        Clause (empty clause when none match).
         When -Transport is ListDo (AuthMode=Browser extract), uses Chrome list.do CSV
         download. When Rest, uses the Table API (Basic auth or cookie session).
 
@@ -84,11 +85,17 @@ function Get-SnExcludedCompanies {
     if ([string]::IsNullOrWhiteSpace($prefix)) {
         throw 'settings.CompanyExcludePrefix is required for extract exclusion.'
     }
+    $contains = @(Get-SnCompanyExcludeContains -Settings $Settings)
 
-    $query = "nameSTARTSWITH$prefix"
+    $queryParts = [System.Collections.Generic.List[string]]::new()
+    $queryParts.Add("nameSTARTSWITH$prefix")
+    foreach ($phrase in $contains) {
+        $queryParts.Add("nameLIKE%$phrase%")
+    }
+    $query = $queryParts -join '^OR'
     $fields = 'sys_id,name'
 
-    Write-SnLog -Level INFO -Message "Querying core_company for nameSTARTSWITH$prefix (transport=$Transport)"
+    Write-SnLog -Level INFO -Message "Querying core_company for $query (transport=$Transport)"
 
     if ($Transport -eq 'ListDo') {
         if (-not (Test-Path -LiteralPath $StateDirectory)) {
@@ -149,11 +156,11 @@ function Get-SnExcludedCompanies {
             Where-Object { -not [string]::IsNullOrWhiteSpace($_) }
     )
 
-    # list.do URLs cannot carry a multi-kilobyte companyNOT IN list; use name-prefix LIKE.
+    # list.do URLs cannot carry a multi-kilobyte companyNOT IN list; use name LIKE filters.
     if ($Transport -eq 'ListDo') {
-        $clause = New-SnBsiExclusionClause -CompanyExcludePrefix $prefix
+        $clause = New-SnBsiExclusionClause -CompanyExcludePrefix $prefix -CompanyExcludeContains $contains
         Write-SnLog -Level INFO -Message (
-            "ListDo BSI clause uses company.nameNOT LIKE${prefix}% (ids=$($ids.Count), clauseLen=$($clause.Length))."
+            "ListDo company clause uses name filters (ids=$($ids.Count), clauseLen=$($clause.Length))."
         )
     }
     else {

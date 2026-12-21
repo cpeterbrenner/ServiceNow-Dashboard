@@ -7,12 +7,12 @@ function Get-SnListDoCount {
     .DESCRIPTION
         Downloads a minimal CSV for the given table/query and returns the row count.
         Used by reconciliation when AuthMode=Browser instead of the Aggregate API.
-        When -CompanyExcludePrefix is set, exports company.name as well and drops
-        rows whose company name starts with that prefix (case-insensitive). Empty
-        company is kept. When -OpenedByExcludeName is set, also exports opener
-        fields and drops matching rows. list.do encoded queries do not reliably
-        apply name filters, so exclusion is enforced client-side to match
-        transform scope.
+        When -CompanyExcludePrefix or -CompanyExcludeContains is set, exports
+        company.name as well and drops rows whose company name is excluded by
+        Test-SnCompanyExcluded. Empty company is kept. When -OpenedByExcludeName
+        is set, also exports opener fields and drops matching rows. list.do
+        encoded queries do not reliably apply name filters, so exclusion is
+        enforced client-side to match transform scope.
 
     .PARAMETER InstanceUrl
         ServiceNow instance base URL.
@@ -40,6 +40,9 @@ function Get-SnListDoCount {
 
     .PARAMETER CompanyExcludePrefix
         When set (for example BSI), exclude matching company.name rows after download.
+
+    .PARAMETER CompanyExcludeContains
+        Company-name phrases excluded when company.name contains them.
 
     .PARAMETER OpenedByExcludeName
         When set (for example Guest Guest), exclude matching opener rows after download.
@@ -83,6 +86,11 @@ function Get-SnListDoCount {
         [string]$CompanyExcludePrefix,
 
         [Parameter()]
+        [AllowEmptyCollection()]
+        [AllowNull()]
+        [string[]]$CompanyExcludeContains,
+
+        [Parameter()]
         [string]$OpenedByExcludeName
     )
 
@@ -94,13 +102,24 @@ function Get-SnListDoCount {
     else {
         $CompanyExcludePrefix.Trim()
     }
+    $excludeContains = @(
+        @($CompanyExcludeContains) |
+            ForEach-Object { [string]$_ } |
+            ForEach-Object { $_.Trim() } |
+            Where-Object { -not [string]::IsNullOrWhiteSpace($_) }
+    )
+    $companySettings = [pscustomobject]@{
+        CompanyExcludePrefix   = $excludePrefix
+        CompanyExcludeContains = $excludeContains
+    }
     $openedByExcludeName = if ([string]::IsNullOrWhiteSpace($OpenedByExcludeName)) {
         ''
     }
     else {
         $OpenedByExcludeName.Trim()
     }
-    if (-not [string]::IsNullOrWhiteSpace($excludePrefix)) {
+    $filterCompany = -not [string]::IsNullOrWhiteSpace($excludePrefix) -or $excludeContains.Count -gt 0
+    if ($filterCompany) {
         $fieldList.Add('company.name')
     }
     if (-not [string]::IsNullOrWhiteSpace($openedByExcludeName)) {
@@ -128,7 +147,7 @@ function Get-SnListDoCount {
     }
 
     $rows = @(Invoke-SnListDoCsvExport @exportParams)
-    $needsFilter = -not [string]::IsNullOrWhiteSpace($excludePrefix) -or
+    $needsFilter = $filterCompany -or
         -not [string]::IsNullOrWhiteSpace($openedByExcludeName)
     if (-not $needsFilter -or $rows.Count -eq 0) {
         return $rows.Count
@@ -136,13 +155,12 @@ function Get-SnListDoCount {
 
     $kept = @(
         $rows | Where-Object {
-            if (-not [string]::IsNullOrWhiteSpace($excludePrefix)) {
+            if ($filterCompany) {
                 $companyName = Get-SnRowProperty -Row $_ -Name 'company.name'
                 if ([string]::IsNullOrWhiteSpace($companyName)) {
                     $companyName = Get-SnRowProperty -Row $_ -Name 'company'
                 }
-                if (-not [string]::IsNullOrWhiteSpace($companyName) -and
-                    $companyName.StartsWith($excludePrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
+                if (Test-SnCompanyExcluded -CompanyName $companyName -Settings $companySettings) {
                     return $false
                 }
             }

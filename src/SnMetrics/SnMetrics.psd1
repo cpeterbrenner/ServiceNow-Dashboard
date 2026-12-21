@@ -29,6 +29,7 @@
         'New-SnBsiExclusionClause'
         'New-SnOpenedByExclusionClause'
         'Test-SnOpenedByExcluded'
+        'Test-SnCompanyExcluded'
         'Get-SnCallerDisplayName'
         'Get-SnAssigneeDisplayName'
         'Test-SnVipName'

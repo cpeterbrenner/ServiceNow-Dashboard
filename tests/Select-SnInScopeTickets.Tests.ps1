@@ -5,8 +5,17 @@ BeforeAll {
     $repoRoot = Split-Path -Parent $PSScriptRoot
     Import-Module (Join-Path $repoRoot 'src' 'SnMetrics' 'SnMetrics.psd1') -Force
     $script:Settings = [pscustomobject]@{
-        CompanyExcludePrefix = 'BSI'
-        ServiceOfferingName  = 'AAES North American IT Workspace'
+        CompanyExcludePrefix   = 'BSI'
+        CompanyExcludeContains = @(
+            'M.C.F. Equipment'
+            'Lenworth Building Services'
+            'Nex Industries Supplies'
+            'Dock & Door Holding'
+            'Mar-Lin Distributing'
+            'SDA Sales US'
+            'J. H. Enterprises'
+        )
+        ServiceOfferingName    = 'AAES North American IT Workspace'
     }
 }
 
@@ -41,6 +50,61 @@ Describe 'Select-SnInScopeTickets' {
         $result.DroppedOfferingCount | Should -Be 1
         $result.Tickets.sys_id | Should -Contain '1'
         $result.Tickets.sys_id | Should -Contain '4'
+    }
+
+    It 'drops company names that start with or contain M.C.F. Equipment' {
+        $rows = @(
+            [pscustomobject]@{
+                sys_id                  = 'starts'
+                'company.name'          = 'M.C.F. Equipment'
+                'service_offering.name' = 'AAES North American IT Workspace'
+            }
+            [pscustomobject]@{
+                sys_id                  = 'contains'
+                'company.name'          = 'North M.C.F. Equipment LLC'
+                'service_offering.name' = 'AAES North American IT Workspace'
+            }
+            [pscustomobject]@{
+                sys_id                  = 'case'
+                'company.name'          = 'm.c.f. equipment rental'
+                'service_offering.name' = 'AAES North American IT Workspace'
+            }
+            [pscustomobject]@{
+                sys_id                  = 'keep'
+                'company.name'          = 'Acme'
+                'service_offering.name' = 'AAES North American IT Workspace'
+            }
+        )
+
+        $result = Select-SnInScopeTickets -Tickets $rows -Settings $script:Settings
+        $result.Tickets.Count | Should -Be 1
+        $result.DroppedBsiCount | Should -Be 3
+        $result.Tickets.sys_id | Should -Be @('keep')
+    }
+
+    It 'drops company names that start with or contain SDA Sales US or Dock & Door Holding' {
+        $rows = @(
+            [pscustomobject]@{
+                sys_id                  = 'sda'
+                'company.name'          = 'SDA Sales US'
+                'service_offering.name' = 'AAES North American IT Workspace'
+            }
+            [pscustomobject]@{
+                sys_id                  = 'dock'
+                'company.name'          = 'Acme Dock & Door Holding'
+                'service_offering.name' = 'AAES North American IT Workspace'
+            }
+            [pscustomobject]@{
+                sys_id                  = 'keep-pds'
+                'company.name'          = 'PDS Sales US'
+                'service_offering.name' = 'AAES North American IT Workspace'
+            }
+        )
+
+        $result = Select-SnInScopeTickets -Tickets $rows -Settings $script:Settings
+        $result.Tickets.Count | Should -Be 1
+        $result.DroppedBsiCount | Should -Be 2
+        $result.Tickets.sys_id | Should -Be @('keep-pds')
     }
 
     It 'drops tickets opened by Guest Guest' {

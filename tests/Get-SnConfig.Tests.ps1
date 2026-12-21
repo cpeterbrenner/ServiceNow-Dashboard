@@ -32,6 +32,15 @@ Describe 'Get-SnConfig' {
 
         $config.Settings.ServiceOfferingName | Should -Be 'AAES North America User IT Workplace'
         $config.Settings.OpenedByExcludeName | Should -Be 'Guest Guest'
+        $contains = @($config.Settings.CompanyExcludeContains)
+        $contains | Should -Contain 'M.C.F. Equipment'
+        $contains | Should -Contain 'Lenworth Building Services'
+        $contains | Should -Contain 'Nex Industries Supplies'
+        $contains | Should -Contain 'Dock & Door Holding'
+        $contains | Should -Contain 'Mar-Lin Distributing'
+        $contains | Should -Contain 'SDA Sales US'
+        $contains | Should -Contain 'J. H. Enterprises'
+        $contains.Count | Should -Be 7
         $config.Settings.FirstResponseSourceOrder.Count | Should -Be 3
         $config.Targets.Count | Should -Be 10
         $config.Holidays.Count | Should -BeGreaterThan 0

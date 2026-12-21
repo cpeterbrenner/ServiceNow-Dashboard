@@ -176,9 +176,9 @@ Suggested visual:
 Aggregate rules (must match the script):
 
 - Last **six full** calendar months (current partial month excluded)
-- Scope: same `service_offering.name` and BSI company exclusion as extract
+- Scope: same `service_offering.name` and company exclusion as extract
 - Opened / resolved compared per table; **FAIL** when `|API − Fact| / max(API, Fact) > 1%`
-- DQ **FAIL**: duplicate `TicketKey`; resolved with blank `ResolveMin`; negative `ResolveMin`; `Priority` outside 1–5; `CompanyName` starts with exclude prefix
+- DQ **FAIL**: duplicate `TicketKey`; resolved with blank `ResolveMin`; negative `ResolveMin`; `Priority` outside 1–5; `CompanyName` starts with the exclude prefix or contains an exclude phrase
 - DQ **INFO** (does not fail the run): resolved tickets with non-roster `ResolvedByKey`
 
 ---

@@ -2,25 +2,29 @@
 function New-SnBsiExclusionClause {
     <#
     .SYNOPSIS
-        Builds the ServiceNow company exclusion clause for BSI (or configured prefix).
+        Builds the ServiceNow company exclusion clause for BSI and other excluded company names.
 
     .DESCRIPTION
-        Sys_id style (default): ^companyNOT IN&lt;ids&gt;^ORcompanyISEMPTY for Table API.
-        When -CompanyExcludePrefix is supplied, returns a compact name-prefix clause
-        ^company.nameNOT LIKE&lt;prefix&gt;%^ORcompanyISEMPTY for list.do URLs (avoids
-        multi-kilobyte NOT IN lists that Chrome/ServiceNow truncate).
+        Sys_id style (default): ^companyNOT IN<ids>^ORcompanyISEMPTY for Table API.
+        When -CompanyExcludePrefix or -CompanyExcludeContains is supplied, returns a compact
+        name clause for list.do URLs (avoids multi-kilobyte NOT IN lists that Chrome/ServiceNow truncate).
+        Prefix values become company.nameNOT LIKE<prefix>%. Contains values become
+        company.nameNOT LIKE%<phrase>%. Empty company is kept with OR companyISEMPTY.
 
     .PARAMETER CompanySysIds
-        Sys_ids of companies whose name starts with CompanyExcludePrefix.
+        Sys_ids of companies whose name matches an exclusion rule.
 
     .PARAMETER CompanyExcludePrefix
-        When set, build the compact company.name NOT LIKE clause instead of NOT IN.
+        When set, add the compact company.name NOT LIKE prefix clause.
+
+    .PARAMETER CompanyExcludeContains
+        Company-name phrases excluded when the company name contains them.
 
     .EXAMPLE
         New-SnBsiExclusionClause -CompanySysIds @('abc', 'def')
 
     .EXAMPLE
-        New-SnBsiExclusionClause -CompanyExcludePrefix 'BSI'
+        New-SnBsiExclusionClause -CompanyExcludePrefix 'BSI' -CompanyExcludeContains @('M.C.F. Equipment')
     #>
     [CmdletBinding()]
     [OutputType([string])]
@@ -31,15 +35,32 @@ function New-SnBsiExclusionClause {
         [string[]]$CompanySysIds,
 
         [Parameter()]
-        [string]$CompanyExcludePrefix
+        [string]$CompanyExcludePrefix,
+
+        [Parameter()]
+        [AllowEmptyCollection()]
+        [AllowNull()]
+        [string[]]$CompanyExcludeContains
     )
 
+    $nameParts = [System.Collections.Generic.List[string]]::new()
     if (-not [string]::IsNullOrWhiteSpace($CompanyExcludePrefix)) {
         $prefix = $CompanyExcludePrefix.Trim()
         if ($prefix -match '[%\^]') {
             throw "CompanyExcludePrefix '$prefix' contains characters that are not safe in a LIKE clause."
         }
-        return "^company.nameNOT LIKE${prefix}%^ORcompanyISEMPTY"
+        $nameParts.Add("company.nameNOT LIKE${prefix}%")
+    }
+    foreach ($phrase in @($CompanyExcludeContains)) {
+        if ([string]::IsNullOrWhiteSpace($phrase)) { continue }
+        $text = $phrase.Trim()
+        if ($text -match '[%\^]') {
+            throw "CompanyExcludeContains '$text' contains characters that are not safe in a LIKE clause."
+        }
+        $nameParts.Add("company.nameNOT LIKE%${text}%")
+    }
+    if ($nameParts.Count -gt 0) {
+        return ('^' + ($nameParts -join '^') + '^ORcompanyISEMPTY')
     }
 
     $ids = @(

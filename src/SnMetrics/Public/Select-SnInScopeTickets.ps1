@@ -2,19 +2,20 @@
 function Select-SnInScopeTickets {
     <#
     .SYNOPSIS
-        Defensive transform scope filter: drop BSI companies, wrong offering, and excluded openers.
+        Defensive transform scope filter: drop excluded companies, wrong offering, and excluded openers.
 
     .DESCRIPTION
-        Drops rows whose company.name starts with CompanyExcludePrefix (case-insensitive),
-        whose service_offering.name differs from ServiceOfferingName, or whose opener
-        matches OpenedByExcludeName (default Guest Guest). Empty company is kept.
+        Drops rows whose company.name starts with CompanyExcludePrefix or contains a
+        CompanyExcludeContains phrase (case-insensitive), whose service_offering.name
+        differs from ServiceOfferingName, or whose opener matches OpenedByExcludeName
+        (default Guest Guest). Empty company is kept.
         Returns kept rows plus drop counts for logging.
 
     .PARAMETER Tickets
         Raw incident or sc_req_item rows.
 
     .PARAMETER Settings
-        Settings with CompanyExcludePrefix, ServiceOfferingName, and optional OpenedByExcludeName.
+        Settings with CompanyExcludePrefix, CompanyExcludeContains, ServiceOfferingName, and optional OpenedByExcludeName.
 
     .EXAMPLE
         Select-SnInScopeTickets -Tickets $incidents -Settings $settings
@@ -31,10 +32,6 @@ function Select-SnInScopeTickets {
         [pscustomobject]$Settings
     )
 
-    $prefix = [string]$Settings.CompanyExcludePrefix
-    if ([string]::IsNullOrWhiteSpace($prefix)) {
-        $prefix = 'BSI'
-    }
     $offering = [string]$Settings.ServiceOfferingName
     $openedByExcludeName = Get-SnOpenedByExcludeName -Settings $Settings
 
@@ -47,8 +44,7 @@ function Select-SnInScopeTickets {
         if ($null -eq $row) { continue }
 
         $companyName = Get-SnRowProperty -Row $row -Name 'company.name'
-        if (-not [string]::IsNullOrWhiteSpace($companyName) -and
-            $companyName.StartsWith($prefix, [System.StringComparison]::OrdinalIgnoreCase)) {
+        if (Test-SnCompanyExcluded -CompanyName $companyName -Settings $Settings) {
             $droppedBsi++
             continue
         }

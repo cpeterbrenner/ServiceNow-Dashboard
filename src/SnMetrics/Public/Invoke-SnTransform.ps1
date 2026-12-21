@@ -5,7 +5,7 @@ function Invoke-SnTransform {
         Transforms raw ServiceNow CSVs into curated fact and dimension tables.
 
     .DESCRIPTION
-        Loads config and data/raw, applies defensive BSI/service_offering/opened_by scope drops,
+        Loads config and data/raw, applies defensive company/service_offering/opened_by scope drops,
         computes status flags, first response, targets, FCR, request resolvers, VIP
         caller flags, and AssignedToName, then writes FactTicket, DimDate, DimAgent, DimAgentDay, DimTarget, and
         ConfigScore to data/curated (UTF-8 no BOM). Also writes docs/validation-sample.csv
