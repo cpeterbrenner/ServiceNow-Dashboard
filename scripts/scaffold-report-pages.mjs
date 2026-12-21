@@ -792,22 +792,16 @@ function buildPages() {
         visualId(),
         [
           columnProj('FactTicket', 'TicketNumber', 'Ticket Number'),
+          columnProj('FactTicket', 'AssignedToName', 'Assigned To'),
           columnProj('FactTicket', 'Priority'),
           columnProj('FactTicket', 'State'),
-          columnProj('FactTicket', 'BusinessDaysSinceUpdate', 'Business Days Since Update'),
-          columnProj('FactTicket', 'AssignedToName', 'Assigned To'),
+          columnProj('FactTicket', 'OpenedDate', 'Opened Date'),
+          columnProj('FactTicket', 'BusinessDaysSinceUpdate', 'BD Since Update'),
+          columnProj('FactTicket', 'ShortDescription', 'Short Description'),
         ],
-        { x: 16, y: 416, z: 7000, width: 900, height: 288, tabOrder: 7000 },
+        { x: 16, y: 416, z: 7000, width: 1248, height: 288, tabOrder: 7000 },
         'Aged On Hold',
       ),
-      cardVisual(visualId(), ['Tickets Created', 'Tickets Resolved'], {
-        x: 932,
-        y: 416,
-        z: 8000,
-        width: 332,
-        height: 288,
-        tabOrder: 8000,
-      }),
     ];
     pages.push(writePage(id, 'Operations queue', visuals));
   }
