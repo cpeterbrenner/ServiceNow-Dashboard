@@ -38,6 +38,21 @@
                       "Entity": "FactBacklogDetail"
                     }
                   },
+                  "Property": "TicketUrl"
+                }
+              },
+              "queryRef": "FactBacklogDetail.TicketUrl",
+              "nativeQueryRef": "Ticket URL",
+              "displayName": "Ticket URL"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactBacklogDetail"
+                    }
+                  },
                   "Property": "TicketType"
                 }
               },
@@ -222,6 +237,37 @@
               }
             }
           }
+        },
+        {
+          "properties": {
+            "webURL": {
+              "expr": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "FactBacklogDetail"
+                        }
+                      },
+                      "Property": "TicketUrl"
+                    }
+                  },
+                  "Function": 3
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 1
+                }
+              }
+            ],
+            "metadata": "FactBacklogDetail.TicketNumber"
+          }
         }
       ],
       "columnWidth": [
@@ -237,6 +283,20 @@
           },
           "selector": {
             "metadata": "_Measures.Aged Backlog Detail Ticket"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "FactBacklogDetail.TicketUrl"
           }
         }
       ]

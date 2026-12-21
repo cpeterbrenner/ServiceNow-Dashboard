@@ -19,6 +19,13 @@ table FactTicket
 		summarizeBy: none
 		sourceColumn: TicketType
 
+	column TicketUrl
+		dataType: string
+		isHidden
+		lineageTag: a7c4e19b-5d28-4f60-9e31-8b06c2d4f7a1
+		summarizeBy: none
+		sourceColumn: TicketUrl
+
 	column Priority
 		dataType: int64
 		lineageTag: aff3764f-baaa-5087-ad30-bc6399f8d927
@@ -288,6 +295,7 @@ table FactTicket
 				            TicketKey = text,
 				            TicketNumber = text,
 				            TicketType = text,
+				            TicketUrl = text,
 				            Priority = Int64.Type,
 				            State = text,
 				            IsOpen = Int64.Type,
@@ -343,11 +351,13 @@ table FactTicket
 				                [Delimiter = ",", Columns = null, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
 				            ),
 				            #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				            #"With TicketUrl" = if List.Contains(Table.ColumnNames(#"Promoted Headers"), "TicketUrl") then #"Promoted Headers" else Table.AddColumn(#"Promoted Headers", "TicketUrl", each null, type text),
 				            #"Changed Type" = Table.TransformColumnTypes(
-				                #"Promoted Headers",
+				                #"With TicketUrl",
 				                {{"TicketKey", type text},
 				                    {"TicketNumber", type text},
 				                    {"TicketType", type text},
+				                    {"TicketUrl", type text},
 				                    {"Priority", Int64.Type},
 				                    {"State", type text},
 				                    {"IsOpen", Int64.Type},

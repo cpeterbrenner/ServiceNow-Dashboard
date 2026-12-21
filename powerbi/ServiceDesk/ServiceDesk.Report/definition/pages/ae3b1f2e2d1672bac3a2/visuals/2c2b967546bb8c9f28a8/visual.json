@@ -38,6 +38,21 @@
                       "Entity": "FactTicket"
                     }
                   },
+                  "Property": "TicketUrl"
+                }
+              },
+              "queryRef": "FactTicket.TicketUrl",
+              "nativeQueryRef": "Ticket URL",
+              "displayName": "Ticket URL"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactTicket"
+                    }
+                  },
                   "Property": "Priority"
                 }
               },
@@ -193,6 +208,37 @@
               }
             }
           }
+        },
+        {
+          "properties": {
+            "webURL": {
+              "expr": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "FactTicket"
+                        }
+                      },
+                      "Property": "TicketUrl"
+                    }
+                  },
+                  "Function": 3
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 1
+                }
+              }
+            ],
+            "metadata": "FactTicket.TicketNumber"
+          }
         }
       ],
       "grid": [
@@ -246,6 +292,22 @@
           },
           "selector": {
             "metadata": "FactTicket.ResolveVsTargetPct"
+          }
+        }
+      ],
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "FactTicket.TicketUrl"
           }
         }
       ]

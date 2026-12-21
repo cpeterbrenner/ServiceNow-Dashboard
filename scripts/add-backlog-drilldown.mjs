@@ -200,6 +200,7 @@ function ticketTable(name, measure, title) {
           Values: {
             projections: [
               columnProj('TicketNumber', 'Ticket Number'),
+              columnProj('TicketUrl', 'Ticket URL'),
               columnProj('TicketType', 'Ticket Type'),
               columnProj('Priority'),
               columnProj('State'),
@@ -242,11 +243,36 @@ function ticketTable(name, measure, title) {
               backColor: { solid: { color: literal("'#FFFFFF'") } },
             },
           },
+          {
+            properties: {
+              webURL: {
+                expr: {
+                  Aggregation: {
+                    Expression: {
+                      Column: {
+                        Expression: { SourceRef: { Entity: 'FactBacklogDetail' } },
+                        Property: 'TicketUrl',
+                      },
+                    },
+                    Function: 3,
+                  },
+                },
+              },
+            },
+            selector: {
+              data: [{ dataViewWildcard: { matchingOption: 1 } }],
+              metadata: 'FactBacklogDetail.TicketNumber',
+            },
+          },
         ],
         columnWidth: [
           {
             properties: { value: literal('0D') },
             selector: { metadata: `_Measures.${measure}` },
+          },
+          {
+            properties: { value: literal('0D') },
+            selector: { metadata: 'FactBacklogDetail.TicketUrl' },
           },
         ],
       },

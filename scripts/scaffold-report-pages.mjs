@@ -438,7 +438,75 @@ function scatterChart(name, position, title) {
   };
 }
 
+function ticketLinkObjects(entity, numberQueryRef, urlQueryRef) {
+  return {
+    values: [
+      {
+        properties: {
+          webURL: {
+            expr: {
+              Aggregation: {
+                Expression: {
+                  Column: {
+                    Expression: { SourceRef: { Entity: entity } },
+                    Property: 'TicketUrl',
+                  },
+                },
+                Function: 3,
+              },
+            },
+          },
+        },
+        selector: {
+          data: [{ dataViewWildcard: { matchingOption: 1 } }],
+          metadata: numberQueryRef,
+        },
+      },
+    ],
+    columnWidth: [
+      {
+        properties: {
+          value: { expr: { Literal: { Value: '0D' } } },
+        },
+        selector: { metadata: urlQueryRef },
+      },
+    ],
+  };
+}
+
+function withTicketLinks(projections) {
+  const numberProj = projections.find((proj) => proj.field?.Column?.Property === 'TicketNumber');
+  if (!numberProj) {
+    return { projections, links: null };
+  }
+  const entity = numberProj.field.Column.Expression.SourceRef.Entity;
+  const next = [...projections];
+  if (!next.some((proj) => proj.field?.Column?.Property === 'TicketUrl' && proj.field.Column.Expression.SourceRef.Entity === entity)) {
+    const index = next.indexOf(numberProj);
+    next.splice(index + 1, 0, columnProj(entity, 'TicketUrl', 'Ticket URL'));
+  }
+  return {
+    projections: next,
+    links: ticketLinkObjects(entity, numberProj.queryRef, `${entity}.TicketUrl`),
+  };
+}
+
 function tableEx(name, projections, position, title) {
+  const linked = withTicketLinks(projections);
+  const objects = {
+    columnHeaders: [
+      {
+        properties: {
+          columnAdjustment: { expr: { Literal: { Value: "'growToFit'" } } },
+          autoSizeColumnWidth: { expr: { Literal: { Value: 'true' } } },
+        },
+      },
+    ],
+  };
+  if (linked.links) {
+    objects.values = linked.links.values;
+    objects.columnWidth = linked.links.columnWidth;
+  }
   return {
     $schema: SCHEMA.visual,
     name,
@@ -447,19 +515,10 @@ function tableEx(name, projections, position, title) {
       visualType: 'tableEx',
       query: {
         queryState: {
-          Values: { projections },
+          Values: { projections: linked.projections },
         },
       },
-      objects: {
-        columnHeaders: [
-          {
-            properties: {
-              columnAdjustment: { expr: { Literal: { Value: "'growToFit'" } } },
-              autoSizeColumnWidth: { expr: { Literal: { Value: 'true' } } },
-            },
-          },
-        ],
-      },
+      objects,
       visualContainerObjects: {
         title: [
           {
