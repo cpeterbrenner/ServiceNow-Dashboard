@@ -265,7 +265,26 @@ function betweenDateSlicer(name, position) {
   };
 }
 
-function lineChart(name, categoryEntity, categoryProp, measures, position, title) {
+function lineChart(name, categoryEntity, categoryProp, measures, position, title, subTitle) {
+  const visualContainerObjects = {
+    title: [
+      {
+        properties: {
+          show: { expr: { Literal: { Value: 'true' } } },
+          text: { expr: { Literal: { Value: `'${title}'` } } },
+        },
+      },
+    ],
+  };
+  if (subTitle) {
+    visualContainerObjects.subTitle = [
+      {
+        properties: {
+          text: { expr: { Literal: { Value: `'${subTitle}'` } } },
+        },
+      },
+    ];
+  }
   return {
     $schema: SCHEMA.visual,
     name,
@@ -281,16 +300,7 @@ function lineChart(name, categoryEntity, categoryProp, measures, position, title
         },
       },
       drillFilterOtherVisuals: true,
-      visualContainerObjects: {
-        title: [
-          {
-            properties: {
-              show: { expr: { Literal: { Value: 'true' } } },
-              text: { expr: { Literal: { Value: `'${title}'` } } },
-            },
-          },
-        ],
-      },
+      visualContainerObjects,
     },
   };
 }
@@ -860,7 +870,8 @@ function buildPages() {
         'WeekStart',
         ['Composite Score'],
         { x: 16, y: 248, z: 6000, width: 616, height: 280, tabOrder: 6000 },
-        'Composite trend',
+        'Composite Trend',
+        'Composite Score by Week',
       ),
       barChart(
         visualId(),

@@ -65,7 +65,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Composite trend'"
+                  "Value": "'Composite Trend'"
                 }
               }
             },
@@ -111,6 +111,19 @@
                       "Value": "'#96908A'"
                     }
                   }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Composite Score by Week'"
                 }
               }
             }

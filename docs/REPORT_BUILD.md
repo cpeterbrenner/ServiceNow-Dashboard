@@ -107,7 +107,7 @@ Fill `config/vip.csv` with one `VipName` per row (ServiceNow display name). Re-r
 | --- | --- | --- | --- | --- | --- |
 | 1 | Agent | Slicer | `DimAgent[AgentName]` (single select) | Required | |
 | 2 | Headline cards | Cards | Agent: `[Agent FCR %]`, `[Agent Resolve Target Met %]`, `[Agent Response Target Met %]`, `[Agent Open Backlog]`, `[Agent Reopen Rate %]`; beside each, team measure without TREATAS | Show n via `[Agent Resolved]` / eligible counts | |
-| 3 | Composite trend | Line | `[Composite Score]` by `DimDate[WeekStart]` for agent; team average as second series (report measure or visual calc) | Week ascending | Honor ScoreWindow or page period |
+| 3 | Composite Trend | Line | `[Composite Score]` by `DimDate[WeekStart]` for agent; team average as second series (report measure or visual calc). Subtitle: Composite Score by Week | Week ascending | Honor ScoreWindow or page period |
 | 4 | Category mix | Bar | Axis: `FactTicket[Category]`; value: `[Agent Resolved]` | Descending by value | |
 | 5 | Open queue | Table | `TicketNumber` as Ticket Number, `Priority`, `State`, `AssignedToName` as Assigned To, `ResolveVsTargetPct` as Resolve Vs Target Pct, `OpenedDate` | Sort `ResolveVsTargetPct` ascending; center Priority and Resolve Vs Target Pct | Filter `State` not in Closed / Resolved / Closed Complete / Fulfilled / Closed Incomplete / Closed Skipped / Cancelled / Canceled |
 
