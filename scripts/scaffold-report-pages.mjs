@@ -438,7 +438,7 @@ function scatterChart(name, position, title) {
   };
 }
 
-function ticketLinkObjects(entity, numberQueryRef, urlQueryRef) {
+function ticketLinkObjects(entity, numberQueryRef) {
   return {
     values: [
       {
@@ -463,14 +463,6 @@ function ticketLinkObjects(entity, numberQueryRef, urlQueryRef) {
         },
       },
     ],
-    columnWidth: [
-      {
-        properties: {
-          value: { expr: { Literal: { Value: '0D' } } },
-        },
-        selector: { metadata: urlQueryRef },
-      },
-    ],
   };
 }
 
@@ -480,14 +472,9 @@ function withTicketLinks(projections) {
     return { projections, links: null };
   }
   const entity = numberProj.field.Column.Expression.SourceRef.Entity;
-  const next = [...projections];
-  if (!next.some((proj) => proj.field?.Column?.Property === 'TicketUrl' && proj.field.Column.Expression.SourceRef.Entity === entity)) {
-    const index = next.indexOf(numberProj);
-    next.splice(index + 1, 0, columnProj(entity, 'TicketUrl', 'Ticket URL'));
-  }
   return {
-    projections: next,
-    links: ticketLinkObjects(entity, numberProj.queryRef, `${entity}.TicketUrl`),
+    projections,
+    links: ticketLinkObjects(entity, numberProj.queryRef),
   };
 }
 
@@ -505,7 +492,6 @@ function tableEx(name, projections, position, title) {
   };
   if (linked.links) {
     objects.values = linked.links.values;
-    objects.columnWidth = linked.links.columnWidth;
   }
   return {
     $schema: SCHEMA.visual,

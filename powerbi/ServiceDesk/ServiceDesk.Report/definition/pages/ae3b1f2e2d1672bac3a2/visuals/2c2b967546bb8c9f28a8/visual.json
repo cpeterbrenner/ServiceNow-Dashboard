@@ -38,21 +38,6 @@
                       "Entity": "FactTicket"
                     }
                   },
-                  "Property": "TicketUrl"
-                }
-              },
-              "queryRef": "FactTicket.TicketUrl",
-              "nativeQueryRef": "Ticket URL",
-              "displayName": "Ticket URL"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "FactTicket"
-                    }
-                  },
                   "Property": "Priority"
                 }
               },
@@ -292,22 +277,6 @@
           },
           "selector": {
             "metadata": "FactTicket.ResolveVsTargetPct"
-          }
-        }
-      ],
-      "columnWidth": [
-        {
-          "properties": {
-            "value": {
-              "expr": {
-                "Literal": {
-                  "Value": "0D"
-                }
-              }
-            }
-          },
-          "selector": {
-            "metadata": "FactTicket.TicketUrl"
           }
         }
       ]

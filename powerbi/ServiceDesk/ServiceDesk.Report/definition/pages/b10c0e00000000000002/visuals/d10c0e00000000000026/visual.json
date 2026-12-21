@@ -38,21 +38,6 @@
                       "Entity": "FactBacklogDetail"
                     }
                   },
-                  "Property": "TicketUrl"
-                }
-              },
-              "queryRef": "FactBacklogDetail.TicketUrl",
-              "nativeQueryRef": "Ticket URL",
-              "displayName": "Ticket URL"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "FactBacklogDetail"
-                    }
-                  },
                   "Property": "TicketType"
                 }
               },
@@ -283,20 +268,6 @@
           },
           "selector": {
             "metadata": "_Measures.Aged Backlog Detail Ticket"
-          }
-        },
-        {
-          "properties": {
-            "value": {
-              "expr": {
-                "Literal": {
-                  "Value": "0D"
-                }
-              }
-            }
-          },
-          "selector": {
-            "metadata": "FactBacklogDetail.TicketUrl"
           }
         }
       ]

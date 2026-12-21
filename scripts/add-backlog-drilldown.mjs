@@ -200,7 +200,6 @@ function ticketTable(name, measure, title) {
           Values: {
             projections: [
               columnProj('TicketNumber', 'Ticket Number'),
-              columnProj('TicketUrl', 'Ticket URL'),
               columnProj('TicketType', 'Ticket Type'),
               columnProj('Priority'),
               columnProj('State'),
@@ -269,10 +268,6 @@ function ticketTable(name, measure, title) {
           {
             properties: { value: literal('0D') },
             selector: { metadata: `_Measures.${measure}` },
-          },
-          {
-            properties: { value: literal('0D') },
-            selector: { metadata: 'FactBacklogDetail.TicketUrl' },
           },
         ],
       },
