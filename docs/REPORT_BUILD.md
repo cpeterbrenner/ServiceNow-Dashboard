@@ -35,8 +35,8 @@ Design conventions from the brief: green / amber / red only for target status (m
 | 1 | FCR % | KPI / card + sparkline | `[FCR %]`; sparkline: `[FCR %]` by `DimDate[MonthStart]` (13 months) | Format `0.0%`; target line 70% | Headline |
 | 2 | Resolve Target Met % | KPI + sparkline | `[Resolve Target Met %]` by month | Target 90% | Headline |
 | 3 | Response Target Met % | KPI + sparkline | `[Response Target Met %]` by month | Target 90% | Headline |
-| 4 | Open backlog | Card | `[Open Backlog]` | Whole number | Headline. Click the card to open the hidden Open backlog tickets page. The list uses the same open-state, as-of, ticket type, and priority rules as the card, including tickets opened before the selected period. |
-| 5 | Aged backlog | Card | `[Aged Backlog (over 10 bd)]` | Conditional format when aged share > 10% of open | Headline. Click the card to open the hidden Aged backlog tickets page. The list uses the same aged rule as the card. |
+| 4 | Open backlog | Card | `[Open Backlog]` | Whole number | Headline. Click the card to open the hidden Open backlog tickets page. The list uses the same open-state, as-of, ticket type, and priority rules as the card, including tickets opened before the selected period. Columns: Ticket Number, Assigned To, Priority (centered), State, Opened Date, Short Description. |
+| 5 | Aged backlog | Card | `[Aged Backlog (over 10 bd)]` | Conditional format when aged share > 10% of open | Headline. Click the card to open the hidden Aged backlog tickets page. The list uses the same aged rule as the card. Columns match the Open backlog tickets list. |
 | 6 | Reopen Rate % | KPI + sparkline | `[Reopen Rate %]` by month | Target under 5% | Headline |
 | 7 | Compliance & FCR trend | Line chart | Legend: `[Resolve Target Met %]`, `[FCR %]`; X: `MonthStart`; constant lines at targets | Month ascending | |
 | 8 | Volume | Clustered column | `[Tickets Created]`, `[Tickets Resolved]` by `MonthStart`; optional line `[Net Flow]` | Month ascending | |

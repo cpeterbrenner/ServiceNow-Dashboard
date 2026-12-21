@@ -38,7 +38,7 @@ function Get-SnExtractFieldList {
                 'sys_id', 'number', 'opened_at', 'opened_by', 'opened_by.name',
                 'caller_id', 'caller_id.name', 'caller_id.user_name', 'company', 'company.name',
                 'service_offering.name', 'priority', 'state', 'contact_type',
-                'category', 'subcategory', 'assigned_to', 'assigned_to.name',
+                'short_description', 'category', 'subcategory', 'assigned_to', 'assigned_to.name',
                 'assignment_group.name', 'resolved_at', 'resolved_by', 'resolved_by.name',
                 'closed_at', 'reopen_count', 'reassignment_count', 'hold_reason',
                 'active', 'sys_updated_on'
@@ -49,7 +49,7 @@ function Get-SnExtractFieldList {
                 'sys_id', 'number', 'opened_at', 'opened_by', 'opened_by.name',
                 'requested_for', 'requested_for.name', 'requested_for.user_name', 'company', 'company.name',
                 'service_offering.name', 'priority', 'state', 'contact_type',
-                'cat_item.name', 'assigned_to', 'assigned_to.name', 'closed_at',
+                'short_description', 'cat_item.name', 'assigned_to', 'assigned_to.name', 'closed_at',
                 'closed_by', 'closed_by.name', 'reassignment_count',
                 'active', 'sys_updated_on'
             ) -join ','

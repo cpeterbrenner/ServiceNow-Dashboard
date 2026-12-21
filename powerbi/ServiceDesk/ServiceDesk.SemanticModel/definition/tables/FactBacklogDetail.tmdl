@@ -60,6 +60,12 @@ table FactBacklogDetail
 		summarizeBy: none
 		sourceColumn: [CompanyName]
 
+	column ShortDescription
+		dataType: string
+		lineageTag: d9f0b28c-7e3a-4061-8b42-8c16d3e9f507
+		summarizeBy: none
+		sourceColumn: [ShortDescription]
+
 	partition FactBacklogDetail = calculated
 		mode: import
 		source =
@@ -73,5 +79,6 @@ table FactBacklogDetail
 				    "State", FactTicket[State],
 				    "AssignedToName", FactTicket[AssignedToName],
 				    "OpenedDate", FactTicket[OpenedDate],
-				    "CompanyName", FactTicket[CompanyName]
+				    "CompanyName", FactTicket[CompanyName],
+				    "ShortDescription", FactTicket[ShortDescription]
 				)

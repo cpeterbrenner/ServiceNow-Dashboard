@@ -200,12 +200,11 @@ function ticketTable(name, measure, title) {
           Values: {
             projections: [
               columnProj('TicketNumber', 'Ticket Number'),
-              columnProj('TicketType', 'Ticket Type'),
+              columnProj('AssignedToName', 'Assigned To'),
               columnProj('Priority'),
               columnProj('State'),
-              columnProj('AssignedToName', 'Assigned To'),
               columnProj('OpenedDate', 'Opened Date'),
-              columnProj('CompanyName', 'Company'),
+              columnProj('ShortDescription', 'Short Description'),
               measureProj(measure),
             ],
           },
@@ -262,6 +261,15 @@ function ticketTable(name, measure, title) {
               data: [{ dataViewWildcard: { matchingOption: 1 } }],
               metadata: 'FactBacklogDetail.TicketNumber',
             },
+          },
+        ],
+        columnFormatting: [
+          {
+            properties: {
+              styleHeader: literal('true'),
+              alignment: literal("'Center'"),
+            },
+            selector: { metadata: 'FactBacklogDetail.Priority' },
           },
         ],
         columnWidth: [

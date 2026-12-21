@@ -333,6 +333,7 @@ function Invoke-SnTransform {
                 Subcategory             = $subcategory
                 CatalogItem             = $catalogItem
                 CompanyName             = Get-SnRowProperty -Row $Row -Name 'company.name'
+                ShortDescription        = Get-SnRowProperty -Row $Row -Name 'short_description'
                 OpenedAtET              = if ($null -eq $openedEt) { $null } else { Format-SnIsoDateTime -Value $openedEt }
                 OpenedDate              = $openedDate
                 EndAtET                 = if ($null -eq $endEt) { $null } else { Format-SnIsoDateTime -Value $endEt }
@@ -400,7 +401,7 @@ function Invoke-SnTransform {
     $factTicketColumns = @(
         'TicketKey', 'TicketNumber', 'TicketType', 'TicketUrl', 'Priority', 'State',
         'IsOpen', 'IsResolved', 'IsCancelled', 'ContactType', 'IsLiveChannel',
-        'Category', 'Subcategory', 'CatalogItem', 'CompanyName',
+        'Category', 'Subcategory', 'CatalogItem', 'CompanyName', 'ShortDescription',
         'OpenedAtET', 'OpenedDate', 'EndAtET', 'EndDate',
         'OpenedByKey', 'AssignedToKey', 'AssignedToName', 'ResolvedByKey', 'FirstResponderKey',
         'FirstResponseAtET', 'FirstResponseSource', 'ResponseMin', 'ResolveMin',

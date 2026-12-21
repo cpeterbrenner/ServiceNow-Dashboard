@@ -38,12 +38,12 @@
                       "Entity": "FactBacklogDetail"
                     }
                   },
-                  "Property": "TicketType"
+                  "Property": "AssignedToName"
                 }
               },
-              "queryRef": "FactBacklogDetail.TicketType",
-              "nativeQueryRef": "Ticket Type",
-              "displayName": "Ticket Type"
+              "queryRef": "FactBacklogDetail.AssignedToName",
+              "nativeQueryRef": "Assigned To",
+              "displayName": "Assigned To"
             },
             {
               "field": {
@@ -81,21 +81,6 @@
                       "Entity": "FactBacklogDetail"
                     }
                   },
-                  "Property": "AssignedToName"
-                }
-              },
-              "queryRef": "FactBacklogDetail.AssignedToName",
-              "nativeQueryRef": "Assigned To",
-              "displayName": "Assigned To"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "FactBacklogDetail"
-                    }
-                  },
                   "Property": "OpenedDate"
                 }
               },
@@ -111,12 +96,12 @@
                       "Entity": "FactBacklogDetail"
                     }
                   },
-                  "Property": "CompanyName"
+                  "Property": "ShortDescription"
                 }
               },
-              "queryRef": "FactBacklogDetail.CompanyName",
-              "nativeQueryRef": "Company",
-              "displayName": "Company"
+              "queryRef": "FactBacklogDetail.ShortDescription",
+              "nativeQueryRef": "Short Description",
+              "displayName": "Short Description"
             },
             {
               "field": {
@@ -268,6 +253,29 @@
           },
           "selector": {
             "metadata": "_Measures.Aged Backlog Detail Ticket"
+          }
+        }
+      ],
+      "columnFormatting": [
+        {
+          "properties": {
+            "styleHeader": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Center'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "FactBacklogDetail.Priority"
           }
         }
       ]
