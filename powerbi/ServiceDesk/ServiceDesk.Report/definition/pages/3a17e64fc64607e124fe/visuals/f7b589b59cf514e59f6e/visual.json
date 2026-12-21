@@ -200,6 +200,11 @@
         }
       ]
     },
-    "drillFilterOtherVisuals": true
+    "drillFilterOtherVisuals": true,
+    "syncGroup": {
+      "groupName": "PrioritySync",
+      "fieldChanges": true,
+      "filterChanges": true
+    }
   }
 }

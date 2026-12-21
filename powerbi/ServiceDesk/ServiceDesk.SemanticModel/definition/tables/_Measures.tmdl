@@ -140,6 +140,74 @@ table _Measures
 		displayFolder: Backlog
 		lineageTag: 7c4e1a90-2b6d-4f18-9e53-a1d8c0b47f26
 
+	measure 'Open Backlog Detail Ticket' =
+			VAR AsOf = [Backlog As Of Date]
+			VAR Opened = SELECTEDVALUE ( FactBacklogDetail[OpenedDate] )
+			VAR StateName = SELECTEDVALUE ( FactBacklogDetail[State] )
+			VAR TypeName = SELECTEDVALUE ( FactBacklogDetail[TicketType] )
+			VAR PriorityValue = SELECTEDVALUE ( FactBacklogDetail[Priority] )
+			VAR TypeSelected =
+			    CALCULATETABLE (
+			        VALUES ( FactTicket[TicketType] ),
+			        ALLSELECTED ( FactTicket[TicketType] ),
+			        REMOVEFILTERS ( DimDate )
+			    )
+			VAR PrioritySelected =
+			    CALCULATETABLE (
+			        VALUES ( FactTicket[Priority] ),
+			        ALLSELECTED ( FactTicket[Priority] ),
+			        REMOVEFILTERS ( DimDate )
+			    )
+			VAR IsOpenState =
+			    NOT StateName
+			        IN {
+			            "Closed",
+			            "Resolved",
+			            "Closed Complete",
+			            "Fulfilled",
+			            "Closed Incomplete",
+			            "Closed Skipped",
+			            "Cancelled",
+			            "Canceled"
+			        }
+			RETURN
+			    IF (
+			        NOT ISBLANK ( AsOf )
+			            && NOT ISBLANK ( Opened )
+			            && Opened <= AsOf
+			            && IsOpenState
+			            && TypeName IN TypeSelected
+			            && PriorityValue IN PrioritySelected,
+			        1,
+			        0
+			    )
+		formatString: 0
+		displayFolder: Backlog
+		isHidden
+		lineageTag: 9a28c4d1-6e70-4f15-8b39-2d07a1c5e864
+
+	measure 'Aged Backlog Detail Ticket' =
+			VAR AsOf = [Backlog As Of Date]
+			VAR AsOfIdx =
+			    LOOKUPVALUE ( DimDate[BusinessDayIndex], DimDate[Date], AsOf )
+			VAR OpenedIdx =
+			    LOOKUPVALUE (
+			        DimDate[BusinessDayIndex],
+			        DimDate[Date],
+			        SELECTEDVALUE ( FactBacklogDetail[OpenedDate] )
+			    )
+			RETURN
+			    IF (
+			        [Open Backlog Detail Ticket] = 1
+			            && AsOfIdx - OpenedIdx > 10,
+			        1,
+			        0
+			    )
+		formatString: 0
+		displayFolder: Backlog
+		isHidden
+		lineageTag: 0b39d5e2-7f81-4026-9c4a-3e18b2d6f975
+
 	measure 'Open Backlog' =
 			VAR AsOf = [Backlog As Of Date]
 			RETURN

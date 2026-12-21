@@ -1030,6 +1030,7 @@ function buildPages() {
 
 copyScaffoldShell();
 const pageIds = buildPages();
+await import('./add-backlog-drilldown.mjs');
 console.log(
   JSON.stringify(
     {

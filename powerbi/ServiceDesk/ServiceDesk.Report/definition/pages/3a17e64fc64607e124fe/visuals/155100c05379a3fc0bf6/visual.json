@@ -200,6 +200,11 @@
         }
       ]
     },
-    "drillFilterOtherVisuals": true
+    "drillFilterOtherVisuals": true,
+    "syncGroup": {
+      "groupName": "TicketTypeSync",
+      "fieldChanges": true,
+      "filterChanges": true
+    }
   }
 }

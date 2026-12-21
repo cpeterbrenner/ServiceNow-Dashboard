@@ -1,0 +1,69 @@
+table FactBacklogDetail
+	isHidden
+	lineageTag: 6d2a91c4-8e17-4b50-9f3a-1c70d4e8b625
+
+	column TicketKey
+		dataType: string
+		lineageTag: 11a0c4e8-2b75-4d19-8f36-0a91c7e5d204
+		summarizeBy: none
+		sourceColumn: [TicketKey]
+
+	column TicketNumber
+		dataType: string
+		lineageTag: 22b1d5f9-3c86-4e2a-9047-1b02d8f6e315
+		summarizeBy: none
+		sourceColumn: [TicketNumber]
+
+	column TicketType
+		dataType: string
+		lineageTag: 33c2e60a-4d97-4f3b-a158-2c13e907f426
+		summarizeBy: none
+		sourceColumn: [TicketType]
+
+	column Priority
+		dataType: int64
+		lineageTag: 44d3f71b-5ea8-404c-b269-3d24fa180537
+		summarizeBy: none
+		sourceColumn: [Priority]
+
+	column State
+		dataType: string
+		lineageTag: 55e4082c-6fb9-415d-837a-4e350b291648
+		summarizeBy: none
+		sourceColumn: [State]
+
+	column AssignedToName
+		dataType: string
+		lineageTag: 66f5193d-70ca-426e-948b-5f461c3a2759
+		summarizeBy: none
+		sourceColumn: [AssignedToName]
+
+	column OpenedDate
+		dataType: dateTime
+		formatString: yyyy-MM-dd
+		lineageTag: 77062a4e-81db-437f-a59c-60572d4b386a
+		summarizeBy: none
+		sourceColumn: [OpenedDate]
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column CompanyName
+		dataType: string
+		lineageTag: 88173b5f-92ec-4480-b6ad-71683e5c497b
+		summarizeBy: none
+		sourceColumn: [CompanyName]
+
+	partition FactBacklogDetail = calculated
+		mode: import
+		source =
+				SELECTCOLUMNS (
+				    FactTicket,
+				    "TicketKey", FactTicket[TicketKey],
+				    "TicketNumber", FactTicket[TicketNumber],
+				    "TicketType", FactTicket[TicketType],
+				    "Priority", FactTicket[Priority],
+				    "State", FactTicket[State],
+				    "AssignedToName", FactTicket[AssignedToName],
+				    "OpenedDate", FactTicket[OpenedDate],
+				    "CompanyName", FactTicket[CompanyName]
+				)

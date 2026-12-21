@@ -318,6 +318,22 @@ RETURN
     )
 ```
 
+### Open Backlog Detail Ticket
+
+Hidden row flag for the Open backlog tickets drill page. Returns 1 when the current `FactBacklogDetail` row is in `[Open Backlog]` for the selected period, ticket type, and priority. `FactBacklogDetail` is a disconnected copy of ticket attributes so the Period slicer does not drop tickets opened before the period start.
+
+- Display folder: `Backlog`
+- Format: `0`
+- Hidden
+
+### Aged Backlog Detail Ticket
+
+Hidden row flag for the Aged backlog tickets drill page. Returns 1 when the current `FactBacklogDetail` row is in `[Aged Backlog (over 10 bd)]`.
+
+- Display folder: `Backlog`
+- Format: `0`
+- Hidden
+
 ### Aged Backlog Share %
 
 Aged backlog divided by open backlog.
