@@ -61,6 +61,7 @@ BeforeAll {
                         priority                = [string]$priority
                         state                   = '6'
                         contact_type            = 'phone'
+                        short_description       = 'VPN drops'
                         category                = 'Network'
                         subcategory             = 'VPN'
                         assigned_to             = $agent1
@@ -129,6 +130,7 @@ BeforeAll {
                 company = 'co1'; 'company.name' = 'Acme Corp'
                 'service_offering.name' = $offering
                 priority = '2'; state = '3'; contact_type = 'email'
+                short_description = 'Laptop request'
                 'cat_item.name' = 'Laptop'
                 assigned_to = $agent2; 'assigned_to.name' = 'Example Agent Two'
                 closed_at = '2026-06-02 15:00:00'; closed_by = 'not-on-roster'; 'closed_by.name' = 'Other'
@@ -207,6 +209,10 @@ Describe 'Invoke-SnTransform' {
         foreach ($fact in $facts) {
             $fact.TicketUrl | Should -Be (Get-SnTicketUrl -InstanceUrl 'https://example.service-now.com' -TicketType $fact.TicketType -TicketKey $fact.TicketKey)
         }
+        @($facts | Where-Object { $_.TicketType -eq 'Incident' -and $_.ShortDescription -ne 'VPN drops' }).Count |
+            Should -Be 0
+        @($facts | Where-Object { $_.TicketType -eq 'Request' }).ShortDescription |
+            Should -Be 'Laptop request'
         @($facts | Where-Object { $_.TicketType -eq 'Request' }).ResolvedByKey |
             Should -Be '00000000000000000000000000000002'
 

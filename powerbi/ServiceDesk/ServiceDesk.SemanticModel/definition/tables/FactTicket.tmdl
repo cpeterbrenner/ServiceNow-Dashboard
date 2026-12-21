@@ -92,6 +92,12 @@ table FactTicket
 		summarizeBy: none
 		sourceColumn: CompanyName
 
+	column ShortDescription
+		dataType: string
+		lineageTag: c4e8a17b-6d29-4f50-9a31-7b05c2d8e4f6
+		summarizeBy: none
+		sourceColumn: ShortDescription
+
 	column OpenedAtET
 		dataType: dateTime
 		formatString: "yyyy-MM-dd HH:mm:ss"
@@ -307,6 +313,7 @@ table FactTicket
 				            Subcategory = text,
 				            CatalogItem = text,
 				            CompanyName = text,
+				            ShortDescription = text,
 				            OpenedAtET = datetime,
 				            OpenedDate = date,
 				            EndAtET = datetime,
@@ -352,8 +359,9 @@ table FactTicket
 				            ),
 				            #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
 				            #"With TicketUrl" = if List.Contains(Table.ColumnNames(#"Promoted Headers"), "TicketUrl") then #"Promoted Headers" else Table.AddColumn(#"Promoted Headers", "TicketUrl", each null, type text),
+				            #"With ShortDescription" = if List.Contains(Table.ColumnNames(#"With TicketUrl"), "ShortDescription") then #"With TicketUrl" else Table.AddColumn(#"With TicketUrl", "ShortDescription", each null, type text),
 				            #"Changed Type" = Table.TransformColumnTypes(
-				                #"With TicketUrl",
+				                #"With ShortDescription",
 				                {{"TicketKey", type text},
 				                    {"TicketNumber", type text},
 				                    {"TicketType", type text},
@@ -369,6 +377,7 @@ table FactTicket
 				                    {"Subcategory", type text},
 				                    {"CatalogItem", type text},
 				                    {"CompanyName", type text},
+				                    {"ShortDescription", type text},
 				                    {"OpenedAtET", type datetime},
 				                    {"OpenedDate", type date},
 				                    {"EndAtET", type datetime},

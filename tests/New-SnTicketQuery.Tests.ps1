@@ -124,6 +124,7 @@ Describe 'Get-SnExtractFieldList' {
         $fields | Should -Match 'resolved_by\.name'
         $fields | Should -Match '(^|,)active(,|$)'
         $fields | Should -Match 'sys_updated_on'
+        $fields | Should -Match 'short_description'
     }
 
     It 'includes closed_by.name and active on sc_req_item' {
@@ -132,6 +133,7 @@ Describe 'Get-SnExtractFieldList' {
         $fields | Should -Match 'opened_by\.name'
         $fields | Should -Match 'requested_for\.name'
         $fields | Should -Match '(^|,)active(,|$)'
+        $fields | Should -Match 'short_description'
     }
 
     It 'includes sys_id on journal and audit for merge keys' {

@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Open backlog tickets and Aged backlog tickets list Ticket Number, Assigned To, Priority, State, Opened Date, and Short Description. Priority is centered. Transform writes `ShortDescription` from ServiceNow `short_description`.
 - Ticket Number cells on the report tables open the matching ServiceNow incident or requested item. Transform writes `TicketUrl` from `InstanceUrl`, ticket type, and `TicketKey`.
 - Executive summary Open Backlog and Aged Backlog cards open a ticket list for that count. The list keeps the selected period, ticket type, and priority, and includes still-open tickets opened before the period start.
 - Dictionary report page with a Measure / Definition table. Entries include the Leaderboard card measures except AgentName, Shift-left %, and the Executive summary measures except Data As Of, stored in calculated table `DimMeasureDictionary`. The Composite Score entry describes the 0 to 100 leaderboard score, its eight component weights, and how blank components and rank eligibility work. Each component score entry describes what the score measures, its weight, direction, anchors, and sample minimum.

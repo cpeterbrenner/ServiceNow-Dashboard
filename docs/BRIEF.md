@@ -144,8 +144,8 @@ The login and the config files are the only inputs Peter maintains; everything e
 
 | Table | Purpose | Key fields to request (`sysparm_fields`) |
 | --- | --- | --- |
-| `incident` | Incidents | sys\_id, number, opened\_at, opened\_by, caller\_id, caller\_id.name, caller\_id.user\_name, company, company.name, service\_offering.name, priority, state, contact\_type, category, subcategory, assigned\_to, assignment\_group.name, resolved\_at, resolved\_by, closed\_at, reopen\_count, reassignment\_count, hold\_reason, sys\_updated\_on |
-| `sc_req_item` | Requested Items | sys\_id, number, opened\_at, opened\_by, requested\_for, requested\_for.name, requested\_for.user\_name, company, company.name, service\_offering.name, priority, state, contact\_type, cat\_item.name, assigned\_to, closed\_at, closed\_by, reassignment\_count, sys\_updated\_on |
+| `incident` | Incidents | sys\_id, number, opened\_at, opened\_by, caller\_id, caller\_id.name, caller\_id.user\_name, company, company.name, service\_offering.name, priority, state, contact\_type, short\_description, category, subcategory, assigned\_to, assignment\_group.name, resolved\_at, resolved\_by, closed\_at, reopen\_count, reassignment\_count, hold\_reason, sys\_updated\_on |
+| `sc_req_item` | Requested Items | sys\_id, number, opened\_at, opened\_by, requested\_for, requested\_for.name, requested\_for.user\_name, company, company.name, service\_offering.name, priority, state, contact\_type, short\_description, cat\_item.name, assigned\_to, closed\_at, closed\_by, reassignment\_count, sys\_updated\_on |
 | `sc_task` | Catalog Tasks (agent attribution for requests) | sys\_id, number, request\_item, assigned\_to, opened\_at, closed\_at, closed\_by, state, reassignment\_count, sys\_updated\_on |
 | `sys_journal_field` | Customer-visible comments (first response) | element\_id, name, element, sys\_created\_on, sys\_created\_by |
 | `sys_audit` or `metric_instance` | State changes away from New (first response) | Whichever the login can read; see Phase 2 |
@@ -167,7 +167,7 @@ Base ticket query (incident shown; sc\_req\_item is the same): `service_offering
 
 | Table | Grain | Key columns |
 | --- | --- | --- |
-| `FactTicket` | One row per Incident or Requested Item | TicketKey (sys\_id), TicketNumber, TicketType, TicketUrl, Priority, State, IsOpen, IsResolved, IsCancelled, ContactType, IsLiveChannel, Category, Subcategory, CatalogItem, CompanyName, OpenedAtET, OpenedDate, EndAtET, EndDate, OpenedByKey, AssignedToKey, AssignedToName, ResolvedByKey, FirstResponderKey, FirstResponseAtET, FirstResponseSource, ResponseMin, ResolveMin, ResponseTargetMin, ResolveTargetMin, ClockType, MetResponse, MetResolve, ResolveVsTargetPct, ReassignmentCount, ReopenCount, IsReassigned, IsReopened, FCREligible, IsFCR, IsOnHold, BusinessDaysSinceUpdate, CallerKey, CallerName, IsVip |
+| `FactTicket` | One row per Incident or Requested Item | TicketKey (sys\_id), TicketNumber, TicketType, TicketUrl, Priority, State, IsOpen, IsResolved, IsCancelled, ContactType, IsLiveChannel, Category, Subcategory, CatalogItem, CompanyName, ShortDescription, OpenedAtET, OpenedDate, EndAtET, EndDate, OpenedByKey, AssignedToKey, AssignedToName, ResolvedByKey, FirstResponderKey, FirstResponseAtET, FirstResponseSource, ResponseMin, ResolveMin, ResponseTargetMin, ResolveTargetMin, ClockType, MetResponse, MetResolve, ResolveVsTargetPct, ReassignmentCount, ReopenCount, IsReassigned, IsReopened, FCREligible, IsFCR, IsOnHold, BusinessDaysSinceUpdate, CallerKey, CallerName, IsVip |
 | `DimDate` | One row per calendar day, 13 months back to 1 month ahead | Date, Year, MonthStart, WeekStart (Monday), IsBusinessDay, IsHoliday, BusinessDayIndex (running count of business days) |
 | `DimAgent` | One row per roster agent | AgentKey (sys\_id), AgentName, UserName, StartDate, EndDate, IsActive |
 | `DimAgentDay` | One row per agent per business day active | AgentKey, Date, IsAbsent |
