@@ -32,6 +32,7 @@ Describe 'Get-SnConfig' {
 
         $config.Settings.ServiceOfferingName | Should -Be 'AAES North America User IT Workplace'
         $config.Settings.OpenedByExcludeName | Should -Be 'Guest Guest'
+        @($config.Settings.CompanyExcludeContains) | Should -Contain 'M.C.F. Equipment'
         $config.Settings.FirstResponseSourceOrder.Count | Should -Be 3
         $config.Targets.Count | Should -Be 10
         $config.Holidays.Count | Should -BeGreaterThan 0

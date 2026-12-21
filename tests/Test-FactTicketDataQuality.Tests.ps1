@@ -48,6 +48,15 @@ Describe 'Test-FactTicketDataQuality' {
         ($dq | Where-Object { $_.CheckName -eq 'CompanyExcludePrefix' }).Status | Should -Be 'FAIL'
     }
 
+    It 'FAILs when CompanyName contains M.C.F. Equipment' {
+        $rows = @(
+            [pscustomobject]@{ TicketKey = '5'; IsResolved = '0'; ResolveMin = ''; Priority = '1'; CompanyName = 'North M.C.F. Equipment LLC'; ResolvedByKey = '' }
+        )
+        $dq = @(Test-FactTicketDataQuality -FactTickets $rows -CompanyExcludePrefix 'BSI' `
+                -CompanyExcludeContains @('M.C.F. Equipment') -RosterAgentKeys @())
+        ($dq | Where-Object { $_.CheckName -eq 'CompanyExcludePrefix' }).Status | Should -Be 'FAIL'
+    }
+
     It 'counts non-roster resolver as INFO without FAIL' {
         $rows = @(
             [pscustomobject]@{

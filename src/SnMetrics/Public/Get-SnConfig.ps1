@@ -63,7 +63,7 @@ function Get-SnConfig {
 
     $settings = Get-Content -LiteralPath $settingsPath -Raw -Encoding utf8 | ConvertFrom-Json
     $requiredKeys = @(
-        'InstanceUrl', 'ServiceOfferingName', 'CompanyExcludePrefix', 'OpenedByExcludeName', 'HistoryMonths',
+        'InstanceUrl', 'ServiceOfferingName', 'CompanyExcludePrefix', 'CompanyExcludeContains', 'OpenedByExcludeName', 'HistoryMonths',
         'PageSize', 'IncrementalOverlapMinutes', 'MaxRetries', 'RequestTimeoutSec',
         'CredentialTarget', 'DataRoot', 'FcrWindowBusinessMinutes', 'AgedBacklogBusinessDays',
         'OnHoldStaleBusinessDays', 'BusinessDayStart', 'BusinessDayEnd', 'TimeZoneId',
@@ -96,6 +96,15 @@ function Get-SnConfig {
     }
     if ([string]::IsNullOrWhiteSpace([string]$settings.OpenedByExcludeName)) {
         throw 'settings.json OpenedByExcludeName must be a non-empty display name.'
+    }
+    $companyExcludeContains = @(Get-SnCompanyExcludeContains -Settings $settings)
+    if ($companyExcludeContains.Count -eq 0) {
+        throw 'settings.json CompanyExcludeContains must list at least one company-name phrase.'
+    }
+    foreach ($phrase in $companyExcludeContains) {
+        if ($phrase -match '[%\^]') {
+            throw "settings.json CompanyExcludeContains value '$phrase' contains characters that are not safe in a LIKE clause."
+        }
     }
 
     $targets = @(Import-Csv -LiteralPath $targetsPath -Encoding utf8)

@@ -22,6 +22,11 @@ Describe 'New-SnBsiExclusionClause' {
         $clause = New-SnBsiExclusionClause -CompanyExcludePrefix 'BSI'
         $clause | Should -Be '^company.nameNOT LIKEBSI%^ORcompanyISEMPTY'
     }
+
+    It 'adds a contains LIKE clause for M.C.F. Equipment' {
+        $clause = New-SnBsiExclusionClause -CompanyExcludePrefix 'BSI' -CompanyExcludeContains @('M.C.F. Equipment')
+        $clause | Should -Be '^company.nameNOT LIKEBSI%^company.nameNOT LIKE%M.C.F. Equipment%^ORcompanyISEMPTY'
+    }
 }
 
 Describe 'Resolve-SnExtractMode' {

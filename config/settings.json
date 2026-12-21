@@ -2,6 +2,9 @@
   "InstanceUrl": "https://<instance>.service-now.com",
   "ServiceOfferingName": "AAES North America User IT Workplace",
   "CompanyExcludePrefix": "BSI",
+  "CompanyExcludeContains": [
+    "M.C.F. Equipment"
+  ],
   "OpenedByExcludeName": "Guest Guest",
   "HistoryMonths": 12,
   "PageSize": 1000,

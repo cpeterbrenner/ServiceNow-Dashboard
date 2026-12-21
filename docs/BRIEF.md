@@ -12,7 +12,7 @@ This brief defines how the AAES North American IT help desk will measure effecti
 | --- | --- |
 | Source system | ServiceNow: Incidents (`incident`) and Requested Items (`sc_req_item`), with Catalog Tasks (`sc_task`) for agent work attribution |
 | Scope filter | Service offering = “AAES North America User IT Workplace” |
-| Exclusion | Any ticket whose Company name starts with “BSI” is excluded everywhere. Any ticket opened by **Guest Guest** is excluded everywhere |
+| Exclusion | Any ticket whose Company name starts with “BSI” is excluded everywhere. Any ticket whose Company name starts with or contains “M.C.F. Equipment” is excluded everywhere. Any ticket opened by **Guest Guest** is excluded everywhere |
 | Team definition | A roster CSV maintained by Peter (name, ServiceNow user sys\_id, start and end dates). One group, no tiers, same targets for all |
 | VIP list | A `vip.csv` maintained by Peter. Each row is a VIP user’s display name. The VIP Tickets page lists currently open tickets whose caller (incidents) or requested\_for (requests) matches that name |
 | Targets | Defined by Peter in a config table, computed from timestamps (no ServiceNow SLA records) |
@@ -63,7 +63,7 @@ The starting targets for FCR (70%) and reopen rate (under 5%) reflect commonly c
 ### Precise definitions used by every metric
 
 - **Ticket.** One Incident or one Requested Item in scope. Catalog Tasks are used only to attribute request work to agents and are not counted as tickets.
-- **In scope.** service\_offering is “AAES North America User IT Workplace”, company name does not start with “BSI” (empty company is kept), opener is not Guest Guest, and the ticket was opened within the 12-month window or is still open.
+- **In scope.** service\_offering is “AAES North America User IT Workplace”, company name does not start with “BSI” and does not contain “M.C.F. Equipment” (empty company is kept), opener is not Guest Guest, and the ticket was opened within the 12-month window or is still open.
 - **Team ticket.** A ticket where the attributed agent appears in the roster and was active on the relevant date. Team-level totals use all in-scope tickets; agent views use only roster agents.
 - **Resolved.** Incident state Resolved or Closed with resolved\_at populated. Requested Item state Closed Complete (closed\_at populated). Closed Incomplete and Cancelled requests are excluded from compliance and time metrics but counted in volume.
 - **VIP ticket.** The person the ticket is for is on `config/vip.csv`. Incidents match `caller_id.name` (or the list.do display name in `caller_id`); Requested Items match `requested_for.name` (or `requested_for`). Comparison is trimmed and case-insensitive. The transform writes `CallerName` and `IsVip` (1 or 0).
@@ -149,16 +149,16 @@ The login and the config files are the only inputs Peter maintains; everything e
 | `sc_task` | Catalog Tasks (agent attribution for requests) | sys\_id, number, request\_item, assigned\_to, opened\_at, closed\_at, closed\_by, state, reassignment\_count, sys\_updated\_on |
 | `sys_journal_field` | Customer-visible comments (first response) | element\_id, name, element, sys\_created\_on, sys\_created\_by |
 | `sys_audit` or `metric_instance` | State changes away from New (first response) | Whichever the login can read; see Phase 2 |
-| `core_company` | Companies whose name starts with “BSI” | sys\_id, name |
+| `core_company` | Companies whose name starts with “BSI” or contains “M.C.F. Equipment” | sys\_id, name |
 | `sys_user` | Names and user names for roster agents | sys\_id, name, user\_name, email |
 
 ### Scope query
 
-ServiceNow has no “does not start with” operator, so the BSI exclusion is a two-step filter, then re-checked in the transform:
+ServiceNow has no “does not start with” operator, so the company exclusion is a two-step filter, then re-checked in the transform:
 
-1. Query `core_company` with `nameSTARTSWITHBSI` and collect the sys\_ids.
-2. Add `^companyNOT IN<id1>,<id2>,...^ORcompanyISEMPTY` to the ticket query, so tickets with no company are kept.
-3. In the transform, drop any row whose company.name starts with “BSI” (case-insensitive). This catches companies created after step 1.
+1. Query `core_company` with `nameSTARTSWITHBSI` and `nameLIKEM.C.F. Equipment` (contains) and collect the sys\_ids.
+2. Add `^companyNOT IN<id1>,<id2>,...^ORcompanyISEMPTY` to the ticket query, so tickets with no company are kept. Browser list.do extract uses compact name filters instead: `company.nameNOT LIKEBSI%` and `company.nameNOT LIKE%M.C.F. Equipment%`, still keeping empty company.
+3. In the transform, drop any row whose company.name starts with “BSI” or contains “M.C.F. Equipment” (case-insensitive). This catches companies created after step 1. A name that starts with “M.C.F. Equipment” is included because it also contains that phrase.
 4. Exclude tickets opened by Guest Guest: add `^opened_by.name!=Guest Guest` to the extract and reconciliation queries, then drop remaining matches in extract retention and in the transform (list.do may ignore the name filter).
 
 Base ticket query (incident shown; sc\_req\_item is the same): `service_offering.name=AAES North America User IT Workplace^opened_at>=<12 months ago>^ORactive=true^<BSI clause>^opened_by.name!=Guest Guest^ORDERBYsys_updated_on`. Incremental runs replace the date clause with `sys_updated_on>=<last watermark minus overlap>`.
@@ -305,7 +305,7 @@ Seven metric pages, each built for one audience and one question, plus a Diction
 | 4. Agent leaderboard | Everyone | How does each agent perform on a balanced view? | Table: rank, agent, composite score, the eight component scores (data bars), tickets resolved, ranked or “Not ranked” flag, 30-day trend arrow. Scatter: median time to resolve (x) vs reopen rate (y), bubble size = resolved count. Window toggle: 30 or 90 days |
 | 5. Agent detail | Agents, team leads in one-to-ones | Where does this agent stand against the team, and what should they work on? | Agent slicer. Cards: each headline metric for the agent with team value beside it. Line chart: agent vs team composite by week. Bar chart: agent tickets by category. Table: agent’s open queue with age and target status |
 | 6. Trends and demand | Peter, leadership | What is driving the workload, and where would problem management or self-service help? | Stacked area: weekly volume by channel. Heatmap: arrivals by weekday and hour (Eastern). Bar: top 10 categories with change vs prior period. Table: repeat callers (5 or more incidents in 30 days). Line: shift-left % by month |
-| 7. Data health | Peter | Can I trust today’s numbers? | RunLog table (last 30 runs, rows, status). Cards: tickets missing first response source, resolved tickets with a non-roster resolver, rows excluded by the BSI rule, tickets with no company. Hidden from other audiences by page visibility |
+| 7. Data health | Peter | Can I trust today’s numbers? | RunLog table (last 30 runs, rows, status). Cards: tickets missing first response source, resolved tickets with a non-roster resolver, rows excluded by the company exclusion rule, tickets with no company. Hidden from other audiences by page visibility |
 | 8. Dictionary | Everyone | How is each measure defined? | Table: measure name and plain-language definition. Includes the Leaderboard card measures except AgentName, Shift-left %, and the Executive summary measures except Data As Of |
 
 ### Design conventions
@@ -368,7 +368,7 @@ Initialise a Git repository and make a first commit.
 ```text
 Using @docs/BRIEF.md, populate the config files and add a loader.
 
-1. config/settings.json with keys: InstanceUrl (placeholder https://<instance>.service-now.com), ServiceOfferingName "AAES North America User IT Workplace", CompanyExcludePrefix "BSI", OpenedByExcludeName "Guest Guest", HistoryMonths 12, PageSize 1000, IncrementalOverlapMinutes 1440, MaxRetries 5, RequestTimeoutSec 120, CredentialTarget "ServiceNow-HelpDeskMetrics", DataRoot "./data", FcrWindowBusinessMinutes 30, AgedBacklogBusinessDays 10, OnHoldStaleBusinessDays 5, BusinessDayStart "08:00", BusinessDayEnd "17:00", TimeZoneId "Eastern Standard Time", FirstResponseSourceOrder ["comment","state_change","resolution"].
+1. config/settings.json with keys: InstanceUrl (placeholder https://<instance>.service-now.com), ServiceOfferingName "AAES North America User IT Workplace", CompanyExcludePrefix "BSI", CompanyExcludeContains ["M.C.F. Equipment"], OpenedByExcludeName "Guest Guest", HistoryMonths 12, PageSize 1000, IncrementalOverlapMinutes 1440, MaxRetries 5, RequestTimeoutSec 120, CredentialTarget "ServiceNow-HelpDeskMetrics", DataRoot "./data", FcrWindowBusinessMinutes 30, AgedBacklogBusinessDays 10, OnHoldStaleBusinessDays 5, BusinessDayStart "08:00", BusinessDayEnd "17:00", TimeZoneId "Eastern Standard Time", FirstResponseSourceOrder ["comment","state_change","resolution"].
 2. config/targets.csv with columns TicketType,Priority,ResponseTargetMin,ResponseClock,ResolveTargetMin,ResolveClock and rows:
    Incident,1,15,Business,240,Business
    Incident,2,30,Business,480,Business
@@ -426,7 +426,7 @@ Using @docs/BRIEF.md, build the ServiceNow REST client in src/SnMetrics.
 Using @docs/BRIEF.md and the client from Phase 2, write scripts/Invoke-SnExtract.ps1 [-Mode Auto|Full|Incremental].
 
 1. Mode Auto = Full when data/state/watermarks.json is missing, else Incremental.
-2. BSI exclusion: query core_company with nameSTARTSWITH<CompanyExcludePrefix>, collect sys_ids, build the clause ^companyNOT IN<ids>^ORcompanyISEMPTY. If no companies match, omit the clause. Save the list to data/state/excluded_companies.csv.
+2. Company exclusion: query core_company with nameSTARTSWITH<CompanyExcludePrefix> OR nameLIKE each CompanyExcludeContains phrase, collect sys_ids, build the clause ^companyNOT IN<ids>^ORcompanyISEMPTY. If no companies match, omit the clause. Save the list to data/state/excluded_companies.csv. Browser list.do uses the compact name LIKE filters instead of the sys_id list.
 3. Ticket queries for incident and sc_req_item:
    Full: service_offering.name=<ServiceOfferingName>^opened_at>=javascript:gs.dateGenerate('<date 12 months ago>','00:00:00')^ORactive=true<BSI clause>^opened_by.name!=Guest Guest
    Incremental: service_offering.name=<ServiceOfferingName>^sys_updated_on>=javascript:gs.dateGenerate('<watermark minus overlap date>','<time>')<BSI clause>^opened_by.name!=Guest Guest
@@ -446,7 +446,7 @@ Using @docs/BRIEF.md and the client from Phase 2, write scripts/Invoke-SnExtract
 
 - [ ] Full run completes and row counts match the same filter run in the ServiceNow list view within 1%
 - [ ] A second run in Incremental mode adds only changed rows and produces no duplicate sys\_ids
-- [ ] No row in `data\raw` has a company name starting with "BSI"
+- [ ] No row in `data\raw` has a company name starting with "BSI" or containing "M.C.F. Equipment"
 - [ ] `RunLog.csv` shows both runs with Status Success
 
 ### Phase 4: Transform and business rules
@@ -460,7 +460,7 @@ Using @docs/BRIEF.md (Metric catalog, Precise definitions, Data model), write sc
 4. Get-FcrFlags: FCREligible = Incident and IsLiveChannel (channels.csv) and IsResolved. IsFCR = FCREligible and ReassignmentCount = 0 and ReopenCount = 0 and ResolvedByKey = OpenedByKey and business minutes from opened to resolved <= FcrWindowBusinessMinutes.
 5. Request resolver: closed_by if on roster, else closed_by of the last closed sc_task for that request item.
 6. Status flags: IsOpen, IsResolved (incident state 6 or 7 with resolved_at; request state 3), IsCancelled (incident state 8; request states 4 and 7), IsOnHold (incident state 3; request state -5), BusinessDaysSinceUpdate.
-7. Defensive scope check: drop rows whose company.name starts with CompanyExcludePrefix (case-insensitive), whose service_offering.name differs, or whose opener is Guest Guest; count drops in the log.
+7. Defensive scope check: drop rows whose company.name starts with CompanyExcludePrefix or contains a CompanyExcludeContains phrase (case-insensitive), whose service_offering.name differs, or whose opener is Guest Guest; count drops in the log.
 8. Outputs to data/curated: FactTicket.csv, DimDate.csv (13 months back to 1 month ahead, IsBusinessDay, IsHoliday, BusinessDayIndex), DimAgent.csv (from roster plus sys_user names), DimAgentDay.csv (roster agents x business days between start and end, IsAbsent from absences.csv), DimTarget.csv, ConfigScore.csv. Add OpenedBusinessDayIndex to FactTicket to make backlog aging cheap in DAX.
 9. Write docs/validation-sample.csv: 25 random resolved tickets (at least 3 per priority) with number, opened, first response, resolved, computed minutes and met flags, for manual checking in ServiceNow.
 ```
@@ -507,7 +507,7 @@ Using @docs/BRIEF.md, write scripts/Test-Reconciliation.ps1.
 
 1. For each of the last 6 full months and each ticket table, get the count of tickets opened in the month with the same scope query using the ServiceNow Aggregate API (GET /api/now/stats/{table}?sysparm_count=true&sysparm_query=...). Compare to FactTicket.csv counts. Report differences over 1% as FAIL.
 2. Same for tickets resolved or closed in each month.
-3. Data quality checks on FactTicket: duplicate TicketKey; resolved tickets with ResolveMin null; ResolveMin negative; Priority outside 1 to 5; CompanyName starting with the exclude prefix; resolver not on roster (count, not fail).
+3. Data quality checks on FactTicket: duplicate TicketKey; resolved tickets with ResolveMin null; ResolveMin negative; Priority outside 1 to 5; CompanyName starting with the exclude prefix or containing an exclude phrase; resolver not on roster (count, not fail).
 4. Write results to data/curated/Reconciliation.csv and a summary to the console. Exit code 1 if any FAIL.
 5. Add the reconciliation result as a table on the Data health page instructions in docs/REPORT_BUILD.md.
 ```
@@ -515,7 +515,7 @@ Using @docs/BRIEF.md, write scripts/Test-Reconciliation.ps1.
 **Acceptance criteria**
 
 - [ ] All months reconcile within 1%, or each difference is explained (for example, tickets moved to another offering)
-- [ ] Zero duplicates and zero BSI rows
+- [ ] Zero duplicates and zero rows whose company name starts with BSI or contains M.C.F. Equipment
 
 ### Phase 7: Daily run, scheduling and README
 
