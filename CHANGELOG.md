@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Executive summary Open Backlog and Aged Backlog cards open a ticket list for that count. The list keeps the selected period, ticket type, and priority, and includes still-open tickets opened before the period start.
 - Dictionary report page with a Measure / Definition table. Entries include the Leaderboard card measures except AgentName, Shift-left %, and the Executive summary measures except Data As Of, stored in calculated table `DimMeasureDictionary`. The Composite Score entry describes the 0 to 100 leaderboard score, its eight component weights, and how blank components and rank eligibility work. Each component score entry describes what the score measures, its weight, direction, anchors, and sample minimum.
 - Transform writes `AssignedToName` from ServiceNow `assigned_to.name` (or the list.do display name). Report tables show that name in Assigned To, including assignees who are not on the roster.
 - Browser extract keeps list.do for tickets and, after Chrome SSO, captures session cookies to pull related `sc_task`, journal comments, and state-change rows through the Table API.

@@ -7,10 +7,10 @@ The BRIEF pages and the Dictionary page are **scaffolded in PBIR** under `powerb
 1. Run extract + transform so `data/curated/` has CSV files (and `config/` is populated). Run `Test-Reconciliation.ps1` so `Reconciliation.csv` exists.
 2. Open `powerbi/ServiceDesk/ServiceDesk.pbip` in Power BI Desktop (Project + TMDL; enable **PBIR / enhanced report format** if Desktop prompts).
 3. Set parameters **DataFolder** (absolute path to `data/curated`) and **ConfigFolder** (absolute path to `config`).
-4. Refresh the semantic model. Confirm tables: `FactTicket`, `DimDate` (date table), `DimAgent`, `DimAgentDay`, `DimTarget`, `ConfigScore`, `RunLog`, `Reconciliation`, `ScoreWindow`, `DimMeasureDictionary`, `_Measures`.
+4. Refresh the semantic model. Confirm tables: `FactTicket`, `FactBacklogDetail` (hidden), `DimDate` (date table), `DimAgent`, `DimAgentDay`, `DimTarget`, `ConfigScore`, `RunLog`, `Reconciliation`, `ScoreWindow`, `DimMeasureDictionary`, `_Measures`.
 5. Confirm there is **no** relationship between `DimAgent` and `FactTicket`.
 6. Mark `DimDate[Date]` as the date table if Desktop did not auto-detect it.
-7. Confirm eight pages open: Executive summary, Operations queue, VIP Tickets, Agent leaderboard, Agent detail, Trends and demand, Dictionary, Data health (hidden in view mode).
+7. Confirm eight pages open: Executive summary, Operations queue, VIP Tickets, Agent leaderboard, Agent detail, Trends and demand, Dictionary, Data health (hidden in view mode). Open backlog tickets and Aged backlog tickets are also hidden in view mode and open from the Executive summary backlog cards.
 
 ### Shared chrome (every page)
 
@@ -35,8 +35,8 @@ Design conventions from the brief: green / amber / red only for target status (m
 | 1 | FCR % | KPI / card + sparkline | `[FCR %]`; sparkline: `[FCR %]` by `DimDate[MonthStart]` (13 months) | Format `0.0%`; target line 70% | Headline |
 | 2 | Resolve Target Met % | KPI + sparkline | `[Resolve Target Met %]` by month | Target 90% | Headline |
 | 3 | Response Target Met % | KPI + sparkline | `[Response Target Met %]` by month | Target 90% | Headline |
-| 4 | Open backlog | Card | `[Open Backlog]` | Whole number | Headline |
-| 5 | Aged backlog | Card | `[Aged Backlog (over 10 bd)]` | Conditional format when aged share > 10% of open | Headline |
+| 4 | Open backlog | Card | `[Open Backlog]` | Whole number | Headline. Click the card to open the hidden Open backlog tickets page. The list uses the same open-state, as-of, ticket type, and priority rules as the card, including tickets opened before the selected period. |
+| 5 | Aged backlog | Card | `[Aged Backlog (over 10 bd)]` | Conditional format when aged share > 10% of open | Headline. Click the card to open the hidden Aged backlog tickets page. The list uses the same aged rule as the card. |
 | 6 | Reopen Rate % | KPI + sparkline | `[Reopen Rate %]` by month | Target under 5% | Headline |
 | 7 | Compliance & FCR trend | Line chart | Legend: `[Resolve Target Met %]`, `[FCR %]`; X: `MonthStart`; constant lines at targets | Month ascending | |
 | 8 | Volume | Clustered column | `[Tickets Created]`, `[Tickets Resolved]` by `MonthStart`; optional line `[Net Flow]` | Month ascending | |
