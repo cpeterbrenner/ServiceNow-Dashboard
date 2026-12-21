@@ -7,7 +7,7 @@ function Test-SnCompanyExcluded {
     .DESCRIPTION
         Empty company names are kept. A company is excluded when its name starts
         with CompanyExcludePrefix (BSI) or contains any CompanyExcludeContains
-        value (M.C.F. Equipment). Comparisons are case-insensitive.
+        phrase from settings. Comparisons are case-insensitive.
 
     .PARAMETER CompanyName
         company.name from the ticket row.

@@ -57,6 +57,15 @@ Describe 'Test-FactTicketDataQuality' {
         ($dq | Where-Object { $_.CheckName -eq 'CompanyExcludePrefix' }).Status | Should -Be 'FAIL'
     }
 
+    It 'FAILs when CompanyName contains SDA Sales US' {
+        $rows = @(
+            [pscustomobject]@{ TicketKey = '6'; IsResolved = '0'; ResolveMin = ''; Priority = '1'; CompanyName = 'SDA Sales US'; ResolvedByKey = '' }
+        )
+        $dq = @(Test-FactTicketDataQuality -FactTickets $rows -CompanyExcludePrefix 'BSI' `
+                -CompanyExcludeContains @('SDA Sales US') -RosterAgentKeys @())
+        ($dq | Where-Object { $_.CheckName -eq 'CompanyExcludePrefix' }).Status | Should -Be 'FAIL'
+    }
+
     It 'counts non-roster resolver as INFO without FAIL' {
         $rows = @(
             [pscustomobject]@{

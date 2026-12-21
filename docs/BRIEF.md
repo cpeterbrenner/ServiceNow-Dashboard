@@ -12,7 +12,7 @@ This brief defines how the AAES North American IT help desk will measure effecti
 | --- | --- |
 | Source system | ServiceNow: Incidents (`incident`) and Requested Items (`sc_req_item`), with Catalog Tasks (`sc_task`) for agent work attribution |
 | Scope filter | Service offering = “AAES North America User IT Workplace” |
-| Exclusion | Any ticket whose Company name starts with “BSI” is excluded everywhere. Any ticket whose Company name starts with or contains “M.C.F. Equipment” is excluded everywhere. Any ticket opened by **Guest Guest** is excluded everywhere |
+| Exclusion | Any ticket whose Company name starts with “BSI” is excluded everywhere. Any ticket whose Company name starts with or contains “M.C.F. Equipment”, “Lenworth Building Services”, “Nex Industries Supplies”, “Dock & Door Holding”, “Mar-Lin Distributing”, “SDA Sales US”, or “J. H. Enterprises” is excluded everywhere. Any ticket opened by **Guest Guest** is excluded everywhere |
 | Team definition | A roster CSV maintained by Peter (name, ServiceNow user sys\_id, start and end dates). One group, no tiers, same targets for all |
 | VIP list | A `vip.csv` maintained by Peter. Each row is a VIP user’s display name. The VIP Tickets page lists currently open tickets whose caller (incidents) or requested\_for (requests) matches that name |
 | Targets | Defined by Peter in a config table, computed from timestamps (no ServiceNow SLA records) |
@@ -63,7 +63,7 @@ The starting targets for FCR (70%) and reopen rate (under 5%) reflect commonly c
 ### Precise definitions used by every metric
 
 - **Ticket.** One Incident or one Requested Item in scope. Catalog Tasks are used only to attribute request work to agents and are not counted as tickets.
-- **In scope.** service\_offering is “AAES North America User IT Workplace”, company name does not start with “BSI” and does not contain “M.C.F. Equipment” (empty company is kept), opener is not Guest Guest, and the ticket was opened within the 12-month window or is still open.
+- **In scope.** service\_offering is “AAES North America User IT Workplace”, company name does not start with “BSI” and does not contain any `CompanyExcludeContains` phrase (empty company is kept), opener is not Guest Guest, and the ticket was opened within the 12-month window or is still open.
 - **Team ticket.** A ticket where the attributed agent appears in the roster and was active on the relevant date. Team-level totals use all in-scope tickets; agent views use only roster agents.
 - **Resolved.** Incident state Resolved or Closed with resolved\_at populated. Requested Item state Closed Complete (closed\_at populated). Closed Incomplete and Cancelled requests are excluded from compliance and time metrics but counted in volume.
 - **VIP ticket.** The person the ticket is for is on `config/vip.csv`. Incidents match `caller_id.name` (or the list.do display name in `caller_id`); Requested Items match `requested_for.name` (or `requested_for`). Comparison is trimmed and case-insensitive. The transform writes `CallerName` and `IsVip` (1 or 0).
@@ -149,16 +149,16 @@ The login and the config files are the only inputs Peter maintains; everything e
 | `sc_task` | Catalog Tasks (agent attribution for requests) | sys\_id, number, request\_item, assigned\_to, opened\_at, closed\_at, closed\_by, state, reassignment\_count, sys\_updated\_on |
 | `sys_journal_field` | Customer-visible comments (first response) | element\_id, name, element, sys\_created\_on, sys\_created\_by |
 | `sys_audit` or `metric_instance` | State changes away from New (first response) | Whichever the login can read; see Phase 2 |
-| `core_company` | Companies whose name starts with “BSI” or contains “M.C.F. Equipment” | sys\_id, name |
+| `core_company` | Companies whose name starts with “BSI” or contains a `CompanyExcludeContains` phrase | sys\_id, name |
 | `sys_user` | Names and user names for roster agents | sys\_id, name, user\_name, email |
 
 ### Scope query
 
 ServiceNow has no “does not start with” operator, so the company exclusion is a two-step filter, then re-checked in the transform:
 
-1. Query `core_company` with `nameSTARTSWITHBSI` and `nameLIKEM.C.F. Equipment` (contains) and collect the sys\_ids.
-2. Add `^companyNOT IN<id1>,<id2>,...^ORcompanyISEMPTY` to the ticket query, so tickets with no company are kept. Browser list.do extract uses compact name filters instead: `company.nameNOT LIKEBSI%` and `company.nameNOT LIKE%M.C.F. Equipment%`, still keeping empty company.
-3. In the transform, drop any row whose company.name starts with “BSI” or contains “M.C.F. Equipment” (case-insensitive). This catches companies created after step 1. A name that starts with “M.C.F. Equipment” is included because it also contains that phrase.
+1. Query `core_company` with `nameSTARTSWITHBSI` and a contains `nameLIKE` clause for each `CompanyExcludeContains` phrase, and collect the sys\_ids. The phrases are “M.C.F. Equipment”, “Lenworth Building Services”, “Nex Industries Supplies”, “Dock & Door Holding”, “Mar-Lin Distributing”, “SDA Sales US”, and “J. H. Enterprises”.
+2. Add `^companyNOT IN<id1>,<id2>,...^ORcompanyISEMPTY` to the ticket query, so tickets with no company are kept. Browser list.do extract uses compact name filters instead: `company.nameNOT LIKEBSI%` and `company.nameNOT LIKE%<phrase>%` for each contains phrase, still keeping empty company.
+3. In the transform, drop any row whose company.name starts with “BSI” or contains a `CompanyExcludeContains` phrase (case-insensitive). This catches companies created after step 1. A name that starts with a phrase is included because it also contains that phrase.
 4. Exclude tickets opened by Guest Guest: add `^opened_by.name!=Guest Guest` to the extract and reconciliation queries, then drop remaining matches in extract retention and in the transform (list.do may ignore the name filter).
 
 Base ticket query (incident shown; sc\_req\_item is the same): `service_offering.name=AAES North America User IT Workplace^opened_at>=<12 months ago>^ORactive=true^<BSI clause>^opened_by.name!=Guest Guest^ORDERBYsys_updated_on`. Incremental runs replace the date clause with `sys_updated_on>=<last watermark minus overlap>`.
@@ -368,7 +368,7 @@ Initialise a Git repository and make a first commit.
 ```text
 Using @docs/BRIEF.md, populate the config files and add a loader.
 
-1. config/settings.json with keys: InstanceUrl (placeholder https://<instance>.service-now.com), ServiceOfferingName "AAES North America User IT Workplace", CompanyExcludePrefix "BSI", CompanyExcludeContains ["M.C.F. Equipment"], OpenedByExcludeName "Guest Guest", HistoryMonths 12, PageSize 1000, IncrementalOverlapMinutes 1440, MaxRetries 5, RequestTimeoutSec 120, CredentialTarget "ServiceNow-HelpDeskMetrics", DataRoot "./data", FcrWindowBusinessMinutes 30, AgedBacklogBusinessDays 10, OnHoldStaleBusinessDays 5, BusinessDayStart "08:00", BusinessDayEnd "17:00", TimeZoneId "Eastern Standard Time", FirstResponseSourceOrder ["comment","state_change","resolution"].
+1. config/settings.json with keys: InstanceUrl (placeholder https://<instance>.service-now.com), ServiceOfferingName "AAES North America User IT Workplace", CompanyExcludePrefix "BSI", CompanyExcludeContains ["M.C.F. Equipment", "Lenworth Building Services", "Nex Industries Supplies", "Dock & Door Holding", "Mar-Lin Distributing", "SDA Sales US", "J. H. Enterprises"], OpenedByExcludeName "Guest Guest", HistoryMonths 12, PageSize 1000, IncrementalOverlapMinutes 1440, MaxRetries 5, RequestTimeoutSec 120, CredentialTarget "ServiceNow-HelpDeskMetrics", DataRoot "./data", FcrWindowBusinessMinutes 30, AgedBacklogBusinessDays 10, OnHoldStaleBusinessDays 5, BusinessDayStart "08:00", BusinessDayEnd "17:00", TimeZoneId "Eastern Standard Time", FirstResponseSourceOrder ["comment","state_change","resolution"].
 2. config/targets.csv with columns TicketType,Priority,ResponseTargetMin,ResponseClock,ResolveTargetMin,ResolveClock and rows:
    Incident,1,15,Business,240,Business
    Incident,2,30,Business,480,Business
@@ -446,7 +446,7 @@ Using @docs/BRIEF.md and the client from Phase 2, write scripts/Invoke-SnExtract
 
 - [ ] Full run completes and row counts match the same filter run in the ServiceNow list view within 1%
 - [ ] A second run in Incremental mode adds only changed rows and produces no duplicate sys\_ids
-- [ ] No row in `data\raw` has a company name starting with "BSI" or containing "M.C.F. Equipment"
+- [ ] No row in `data\raw` has a company name starting with "BSI" or containing a `CompanyExcludeContains` phrase
 - [ ] `RunLog.csv` shows both runs with Status Success
 
 ### Phase 4: Transform and business rules
@@ -515,7 +515,7 @@ Using @docs/BRIEF.md, write scripts/Test-Reconciliation.ps1.
 **Acceptance criteria**
 
 - [ ] All months reconcile within 1%, or each difference is explained (for example, tickets moved to another offering)
-- [ ] Zero duplicates and zero rows whose company name starts with BSI or contains M.C.F. Equipment
+- [ ] Zero duplicates and zero rows whose company name starts with BSI or contains a CompanyExcludeContains phrase
 
 ### Phase 7: Daily run, scheduling and README
 

@@ -3,7 +3,13 @@
   "ServiceOfferingName": "AAES North America User IT Workplace",
   "CompanyExcludePrefix": "BSI",
   "CompanyExcludeContains": [
-    "M.C.F. Equipment"
+    "M.C.F. Equipment",
+    "Lenworth Building Services",
+    "Nex Industries Supplies",
+    "Dock & Door Holding",
+    "Mar-Lin Distributing",
+    "SDA Sales US",
+    "J. H. Enterprises"
   ],
   "OpenedByExcludeName": "Guest Guest",
   "HistoryMonths": 12,

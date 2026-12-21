@@ -17,7 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Tickets whose company name starts with or contains `M.C.F. Equipment` are excluded everywhere, using the same extract, transform, and reconciliation path as the BSI company exclusion. Empty company is still kept.
+- Tickets whose company name starts with or contains `M.C.F. Equipment`, `Lenworth Building Services`, `Nex Industries Supplies`, `Dock & Door Holding`, `Mar-Lin Distributing`, `SDA Sales US`, or `J. H. Enterprises` are excluded everywhere, using the same extract, transform, and reconciliation path as the BSI company exclusion. Empty company is still kept.
 - Period slicers on every page end at the Data As Of date, the date of the latest successful RunLog row. Dates after that stamp stay in `DimDate` for aging lookups and are hidden from the slicer.
 - Executive summary no longer shows the FCR and Met definition footnote. Those definitions stay on the Dictionary page.
 - Trends and demand Callers table shows `CallerName` labeled Caller Name instead of `CallerKey`.
