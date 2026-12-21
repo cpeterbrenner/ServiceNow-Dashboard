@@ -6,6 +6,23 @@ BeforeAll {
     $repoRoot = $script:repoRoot
     Import-Module (Join-Path $repoRoot 'src' 'SnMetrics' 'SnMetrics.psd1') -Force
 
+    function New-TransformConfig {
+        param(
+            [Parameter(Mandatory)]
+            [string]$Root
+        )
+
+        $configRoot = Join-Path $Root 'config'
+        New-Item -ItemType Directory -Path $configRoot | Out-Null
+        Copy-Item -Path (Join-Path $repoRoot 'config' '*') -Destination $configRoot -Recurse
+        $settingsPath = Join-Path $configRoot 'settings.json'
+        $settings = Get-Content -LiteralPath $settingsPath -Raw -Encoding utf8 | ConvertFrom-Json
+        $settings.InstanceUrl = 'https://example.service-now.com'
+        $utf8NoBom = New-Object System.Text.UTF8Encoding $false
+        [System.IO.File]::WriteAllText($settingsPath, ($settings | ConvertTo-Json -Depth 6), $utf8NoBom)
+        return $configRoot
+    }
+
     function New-TransformFixture {
         $root = Join-Path ([IO.Path]::GetTempPath()) ("SnTransform-" + [guid]::NewGuid().ToString('N'))
         $raw = Join-Path $root 'raw'
@@ -147,6 +164,7 @@ Describe 'Invoke-SnTransform' {
     BeforeEach {
         Mock Write-SnLog { } -ModuleName SnMetrics
         $script:Fx = New-TransformFixture
+        $script:Fx | Add-Member -NotePropertyName Config -NotePropertyValue (New-TransformConfig -Root $script:Fx.Root) -Force
     }
 
     AfterEach {
@@ -157,7 +175,7 @@ Describe 'Invoke-SnTransform' {
 
     It 'writes curated tables, OpenedBusinessDayIndex, validation sample, and UTF-8 no BOM' {
         $asOf = [datetime]::Parse('2026-06-20T17:00:00Z').ToUniversalTime()
-        $result = Invoke-SnTransform -DataRoot $script:Fx.Root -DocsPath $script:Fx.Docs -AsOfUtc $asOf
+        $result = Invoke-SnTransform -ConfigRoot $script:Fx.Config -DataRoot $script:Fx.Root -DocsPath $script:Fx.Docs -AsOfUtc $asOf
 
         $result.Status | Should -Be 'Success'
         $result.FactTicketCount | Should -Be 26  # 25 incidents + 1 request (2 dropped)
@@ -186,6 +204,9 @@ Describe 'Invoke-SnTransform' {
             Should -Be 0
         @($facts | Where-Object { [string]::IsNullOrWhiteSpace($_.OpenedBusinessDayIndex) }).Count |
             Should -Be 0
+        foreach ($fact in $facts) {
+            $fact.TicketUrl | Should -Be (Get-SnTicketUrl -InstanceUrl 'https://example.service-now.com' -TicketType $fact.TicketType -TicketKey $fact.TicketKey)
+        }
         @($facts | Where-Object { $_.TicketType -eq 'Request' }).ResolvedByKey |
             Should -Be '00000000000000000000000000000002'
 
@@ -214,6 +235,10 @@ Describe 'Invoke-SnTransform' {
         New-Item -ItemType Directory -Path $configRoot | Out-Null
         Copy-Item -Path (Join-Path $repoRoot 'config' '*') -Destination $configRoot -Recurse
         $utf8NoBom = New-Object System.Text.UTF8Encoding $false
+        $settingsPath = Join-Path $configRoot 'settings.json'
+        $settings = Get-Content -LiteralPath $settingsPath -Raw -Encoding utf8 | ConvertFrom-Json
+        $settings.InstanceUrl = 'https://example.service-now.com'
+        [System.IO.File]::WriteAllText($settingsPath, ($settings | ConvertTo-Json -Depth 6), $utf8NoBom)
         [System.IO.File]::WriteAllText((Join-Path $configRoot 'vip.csv'), "VipName`nJane VIP`n", $utf8NoBom)
 
         $incPath = Join-Path $script:Fx.Raw 'incident.csv'
@@ -307,7 +332,7 @@ Describe 'Invoke-SnTransform' {
         Export-SnCsv -InputObject $incidents -Path $incPath
 
         $asOf = [datetime]::Parse('2026-06-20T17:00:00Z').ToUniversalTime()
-        $result = Invoke-SnTransform -DataRoot $script:Fx.Root -DocsPath $script:Fx.Docs -AsOfUtc $asOf
+        $result = Invoke-SnTransform -ConfigRoot $script:Fx.Config -DataRoot $script:Fx.Root -DocsPath $script:Fx.Docs -AsOfUtc $asOf
         $result.Status | Should -Be 'Success'
 
         $facts = @(Import-Csv -LiteralPath (Join-Path $script:Fx.Curated 'FactTicket.csv'))

@@ -242,6 +242,27 @@ function ticketTable(name, measure, title) {
               backColor: { solid: { color: literal("'#FFFFFF'") } },
             },
           },
+          {
+            properties: {
+              webURL: {
+                expr: {
+                  Aggregation: {
+                    Expression: {
+                      Column: {
+                        Expression: { SourceRef: { Entity: 'FactBacklogDetail' } },
+                        Property: 'TicketUrl',
+                      },
+                    },
+                    Function: 3,
+                  },
+                },
+              },
+            },
+            selector: {
+              data: [{ dataViewWildcard: { matchingOption: 1 } }],
+              metadata: 'FactBacklogDetail.TicketNumber',
+            },
+          },
         ],
         columnWidth: [
           {

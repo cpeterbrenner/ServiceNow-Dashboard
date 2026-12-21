@@ -438,7 +438,61 @@ function scatterChart(name, position, title) {
   };
 }
 
+function ticketLinkObjects(entity, numberQueryRef) {
+  return {
+    values: [
+      {
+        properties: {
+          webURL: {
+            expr: {
+              Aggregation: {
+                Expression: {
+                  Column: {
+                    Expression: { SourceRef: { Entity: entity } },
+                    Property: 'TicketUrl',
+                  },
+                },
+                Function: 3,
+              },
+            },
+          },
+        },
+        selector: {
+          data: [{ dataViewWildcard: { matchingOption: 1 } }],
+          metadata: numberQueryRef,
+        },
+      },
+    ],
+  };
+}
+
+function withTicketLinks(projections) {
+  const numberProj = projections.find((proj) => proj.field?.Column?.Property === 'TicketNumber');
+  if (!numberProj) {
+    return { projections, links: null };
+  }
+  const entity = numberProj.field.Column.Expression.SourceRef.Entity;
+  return {
+    projections,
+    links: ticketLinkObjects(entity, numberProj.queryRef),
+  };
+}
+
 function tableEx(name, projections, position, title) {
+  const linked = withTicketLinks(projections);
+  const objects = {
+    columnHeaders: [
+      {
+        properties: {
+          columnAdjustment: { expr: { Literal: { Value: "'growToFit'" } } },
+          autoSizeColumnWidth: { expr: { Literal: { Value: 'true' } } },
+        },
+      },
+    ],
+  };
+  if (linked.links) {
+    objects.values = linked.links.values;
+  }
   return {
     $schema: SCHEMA.visual,
     name,
@@ -447,19 +501,10 @@ function tableEx(name, projections, position, title) {
       visualType: 'tableEx',
       query: {
         queryState: {
-          Values: { projections },
+          Values: { projections: linked.projections },
         },
       },
-      objects: {
-        columnHeaders: [
-          {
-            properties: {
-              columnAdjustment: { expr: { Literal: { Value: "'growToFit'" } } },
-              autoSizeColumnWidth: { expr: { Literal: { Value: 'true' } } },
-            },
-          },
-        ],
-      },
+      objects,
       visualContainerObjects: {
         title: [
           {

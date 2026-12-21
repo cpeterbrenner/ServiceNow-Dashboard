@@ -20,6 +20,13 @@ table FactBacklogDetail
 		summarizeBy: none
 		sourceColumn: [TicketType]
 
+	column TicketUrl
+		dataType: string
+		isHidden
+		lineageTag: b8d5f20c-6e39-4071-af42-9c17d3e508b2
+		summarizeBy: none
+		sourceColumn: [TicketUrl]
+
 	column Priority
 		dataType: int64
 		lineageTag: 44d3f71b-5ea8-404c-b269-3d24fa180537
@@ -61,6 +68,7 @@ table FactBacklogDetail
 				    "TicketKey", FactTicket[TicketKey],
 				    "TicketNumber", FactTicket[TicketNumber],
 				    "TicketType", FactTicket[TicketType],
+				    "TicketUrl", FactTicket[TicketUrl],
 				    "Priority", FactTicket[Priority],
 				    "State", FactTicket[State],
 				    "AssignedToName", FactTicket[AssignedToName],

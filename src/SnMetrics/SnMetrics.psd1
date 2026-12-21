@@ -32,6 +32,7 @@
         'Test-SnCompanyExcluded'
         'Get-SnCallerDisplayName'
         'Get-SnAssigneeDisplayName'
+        'Get-SnTicketUrl'
         'Test-SnVipName'
         'New-SnTicketQuery'
         'Get-SnExtractFieldList'

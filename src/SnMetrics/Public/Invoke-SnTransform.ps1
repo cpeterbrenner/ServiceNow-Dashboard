@@ -7,7 +7,7 @@ function Invoke-SnTransform {
     .DESCRIPTION
         Loads config and data/raw, applies defensive company/service_offering/opened_by scope drops,
         computes status flags, first response, targets, FCR, request resolvers, VIP
-        caller flags, and AssignedToName, then writes FactTicket, DimDate, DimAgent, DimAgentDay, DimTarget, and
+        caller flags, AssignedToName, and TicketUrl, then writes FactTicket, DimDate, DimAgent, DimAgentDay, DimTarget, and
         ConfigScore to data/curated (UTF-8 no BOM). Also writes docs/validation-sample.csv
         (up to 25 resolved tickets). Logs FirstResponseSource distribution.
 
@@ -321,6 +321,7 @@ function Invoke-SnTransform {
                 TicketKey               = $ticketKey
                 TicketNumber            = Get-SnRowProperty -Row $Row -Name 'number'
                 TicketType              = $TicketType
+                TicketUrl               = Get-SnTicketUrl -InstanceUrl ([string]$Settings.InstanceUrl) -TicketType $TicketType -TicketKey $ticketKey
                 Priority                = $priority
                 State                   = $state
                 IsOpen                  = $status.IsOpen
@@ -397,7 +398,7 @@ function Invoke-SnTransform {
     }
 
     $factTicketColumns = @(
-        'TicketKey', 'TicketNumber', 'TicketType', 'Priority', 'State',
+        'TicketKey', 'TicketNumber', 'TicketType', 'TicketUrl', 'Priority', 'State',
         'IsOpen', 'IsResolved', 'IsCancelled', 'ContactType', 'IsLiveChannel',
         'Category', 'Subcategory', 'CatalogItem', 'CompanyName',
         'OpenedAtET', 'OpenedDate', 'EndAtET', 'EndDate',
