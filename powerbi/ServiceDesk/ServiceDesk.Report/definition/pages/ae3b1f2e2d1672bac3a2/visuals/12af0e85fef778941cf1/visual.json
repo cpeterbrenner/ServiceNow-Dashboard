@@ -6,7 +6,7 @@
     "y": 416,
     "z": 7000,
     "height": 288,
-    "width": 900,
+    "width": 1248,
     "tabOrder": 7000
   },
   "visual": {
@@ -29,6 +29,21 @@
               "queryRef": "FactTicket.TicketNumber",
               "nativeQueryRef": "Ticket Number",
               "displayName": "Ticket Number"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactTicket"
+                    }
+                  },
+                  "Property": "AssignedToName"
+                }
+              },
+              "queryRef": "FactTicket.AssignedToName",
+              "nativeQueryRef": "Assigned To",
+              "displayName": "Assigned To"
             },
             {
               "field": {
@@ -66,12 +81,12 @@
                       "Entity": "FactTicket"
                     }
                   },
-                  "Property": "BusinessDaysSinceUpdate"
+                  "Property": "OpenedDate"
                 }
               },
-              "queryRef": "FactTicket.BusinessDaysSinceUpdate",
-              "nativeQueryRef": "Business Days Since Update",
-              "displayName": "Business Days Since Update"
+              "queryRef": "FactTicket.OpenedDate",
+              "nativeQueryRef": "Opened Date",
+              "displayName": "Opened Date"
             },
             {
               "field": {
@@ -81,12 +96,27 @@
                       "Entity": "FactTicket"
                     }
                   },
-                  "Property": "AssignedToName"
+                  "Property": "BusinessDaysSinceUpdate"
                 }
               },
-              "queryRef": "FactTicket.AssignedToName",
-              "nativeQueryRef": "Assigned To",
-              "displayName": "Assigned To"
+              "queryRef": "FactTicket.BusinessDaysSinceUpdate",
+              "nativeQueryRef": "BD Since Update",
+              "displayName": "BD Since Update"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactTicket"
+                    }
+                  },
+                  "Property": "ShortDescription"
+                }
+              },
+              "queryRef": "FactTicket.ShortDescription",
+              "nativeQueryRef": "Short Description",
+              "displayName": "Short Description"
             }
           ]
         }
@@ -535,6 +565,34 @@
               }
             },
             "Property": "AssignedToName"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "a1b2c3d4e5f607182930",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "FactTicket"
+              }
+            },
+            "Property": "OpenedDate"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "b2c3d4e5f60718293041",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "FactTicket"
+              }
+            },
+            "Property": "ShortDescription"
           }
         },
         "type": "Categorical"
