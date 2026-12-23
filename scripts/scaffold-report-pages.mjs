@@ -745,7 +745,7 @@ function buildPages() {
         visualId(),
         'DimDate',
         'MonthStart',
-        ['Tickets Created', 'Tickets Resolved', { measure: 'Backlog by Month', display: 'Backlog' }],
+        ['Tickets Created', 'Tickets Resolved', { measure: 'Net Flow', display: 'Backlog' }],
         { x: 648, y: 248, z: 7000, width: 616, height: 400, tabOrder: 7000 },
         'Backlog by Month',
         'Month',

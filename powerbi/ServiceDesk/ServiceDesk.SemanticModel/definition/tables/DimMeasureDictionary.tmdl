@@ -49,7 +49,6 @@ table DimMeasureDictionary
 						{ 19, "Reopen Rate %", "Share of incidents resolved in the selected period that were reopened. Incidents with a reopen count above zero divided by incidents resolved in the period. Requests are excluded. Starting target is under 5%." },
 						{ 20, "Tickets Created", "Count of in-scope tickets opened in the selected period. Includes incidents and requests, and includes tickets later cancelled or closed incomplete." },
 						{ 21, "Tickets Resolved", "Count of tickets resolved in the selected period. An incident counts when it is Resolved or Closed and has a resolved time. A request counts when it is Closed Complete or Fulfilled. Closed Incomplete and Cancelled requests are excluded. Counted on the resolved or closed date." },
-						{ 22, "Net Flow", "Tickets Created minus Tickets Resolved in the selected period. A positive value means more tickets were created than resolved. The starting target is net flow at or below zero over 4 weeks." },
-						{ 23, "Backlog by Month", "Count of tickets that were still in the backlog at each month end, or at the selected period end or today when that date is earlier. A ticket counts when it was opened on or before that date and is either still open now or was resolved after that date. Cancelled and closed-incomplete tickets are left out." }
+						{ 22, "Net Flow", "Tickets Created minus Tickets Resolved in the selected period. A positive value means more tickets were created than resolved. The starting target is net flow at or below zero over 4 weeks." }
 					}
 				)

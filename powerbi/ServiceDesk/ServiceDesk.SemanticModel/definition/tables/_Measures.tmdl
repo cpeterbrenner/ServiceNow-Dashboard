@@ -208,40 +208,6 @@ table _Measures
 		isHidden
 		lineageTag: 0b39d5e2-7f81-4026-9c4a-3e18b2d6f975
 
-	measure 'Backlog by Month' =
-			VAR AsOf = [Backlog As Of Date]
-			RETURN
-			    IF (
-			        ISBLANK ( AsOf ),
-			        BLANK (),
-			        COUNTROWS (
-			            FILTER (
-			                CALCULATETABLE ( FactTicket, REMOVEFILTERS ( DimDate ) ),
-			                FactTicket[OpenedDate] <= AsOf
-			                    && (
-			                        NOT FactTicket[State]
-			                            IN {
-			                                "Closed",
-			                                "Resolved",
-			                                "Closed Complete",
-			                                "Fulfilled",
-			                                "Closed Incomplete",
-			                                "Closed Skipped",
-			                                "Cancelled",
-			                                "Canceled"
-			                            }
-			                        || (
-			                            FactTicket[IsResolved] = 1
-			                                && FactTicket[EndDate] > AsOf
-			                        )
-			                    )
-			            )
-			        )
-			    )
-		formatString: #,##0
-		displayFolder: Backlog
-		lineageTag: a91c4e70-2d58-4b16-9f03-7c1e5a84d2b6
-
 	measure 'Open Backlog' =
 			VAR AsOf = [Backlog As Of Date]
 			RETURN

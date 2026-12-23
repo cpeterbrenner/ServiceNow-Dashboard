@@ -39,7 +39,7 @@ Design conventions from the brief: green / amber / red only for target status (m
 | 5 | Aged backlog | Card | `[Aged Backlog (over 10 bd)]` | Conditional format when aged share > 10% of open | Headline. Click the card to open the hidden Aged backlog tickets page. The list uses the same aged rule as the card. Columns match the Open backlog tickets list. |
 | 6 | Reopen Rate % | KPI + sparkline | `[Reopen Rate %]` by month | Target under 5% | Headline |
 | 7 | Compliance & FCR trend | Line chart | Legend: `[Resolve Target Met %]`, `[FCR %]`; X: `MonthStart`; constant lines at targets | Month ascending | |
-| 8 | Backlog by Month | Clustered column | `[Tickets Created]`, `[Tickets Resolved]`, `[Backlog by Month]` as Backlog by `MonthStart` | Month ascending | Legend: Tickets Created, Tickets Resolved, Backlog. Backlog is the count still open at that month end, capped at the Backlog As Of Date. |
+| 8 | Backlog by Month | Clustered column | `[Tickets Created]`, `[Tickets Resolved]`, `[Net Flow]` as Backlog by `MonthStart` | Month ascending | Legend: Tickets Created, Tickets Resolved, Backlog. Backlog is Net Flow. |
 
 **Slicers on this page:** period, ticket type (priority optional).
 

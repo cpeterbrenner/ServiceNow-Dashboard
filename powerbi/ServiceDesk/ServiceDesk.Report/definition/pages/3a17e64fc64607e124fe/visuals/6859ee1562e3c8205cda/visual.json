@@ -70,10 +70,10 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Backlog by Month"
+                  "Property": "Net Flow"
                 }
               },
-              "queryRef": "_Measures.Backlog by Month",
+              "queryRef": "_Measures.Net Flow",
               "nativeQueryRef": "Backlog",
               "displayName": "Backlog"
             }

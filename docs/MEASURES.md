@@ -41,7 +41,7 @@ CALCULATE (
 
 ### Net Flow
 
-Tickets created minus tickets resolved; positive means backlog is growing.
+Tickets created minus tickets resolved; positive means backlog is growing. On the Executive summary Backlog by Month chart, this measure is labeled Backlog.
 
 - Display folder: `Volume`
 - Format: `#,##0`
@@ -244,45 +244,6 @@ Earlier of the latest selected `DimDate[Date]` and today. `DimDate` extends one 
 VAR PeriodEnd = MAX ( DimDate[Date] )
 RETURN
     IF ( ISBLANK ( PeriodEnd ), BLANK (), MIN ( PeriodEnd, TODAY () ) )
-```
-
-### Backlog by Month
-
-Count of tickets that were still in the backlog on the month as-of date. The as-of date is `[Backlog As Of Date]` in the current month context, so it is the earlier of that month end, the selected period end, and today. A ticket counts when it was opened on or before that date and either its current state is still open or it was resolved after that date. Open state uses the same exclusion list as `[Open Backlog]`. Cancelled and closed-incomplete tickets are left out because they have no resolved `EndDate`. Ticket type and priority slicers still apply.
-
-- Display folder: `Backlog`
-- Format: `#,##0`
-
-```dax
-VAR AsOf = [Backlog As Of Date]
-RETURN
-    IF (
-        ISBLANK ( AsOf ),
-        BLANK (),
-        COUNTROWS (
-            FILTER (
-                CALCULATETABLE ( FactTicket, REMOVEFILTERS ( DimDate ) ),
-                FactTicket[OpenedDate] <= AsOf
-                    && (
-                        NOT FactTicket[State]
-                            IN {
-                                "Closed",
-                                "Resolved",
-                                "Closed Complete",
-                                "Fulfilled",
-                                "Closed Incomplete",
-                                "Closed Skipped",
-                                "Cancelled",
-                                "Canceled"
-                            }
-                        || (
-                            FactTicket[IsResolved] = 1
-                                && FactTicket[EndDate] > AsOf
-                        )
-                    )
-            )
-        )
-    )
 ```
 
 ### Open Backlog
