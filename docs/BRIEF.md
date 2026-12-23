@@ -247,6 +247,27 @@ VAR PeriodEnd = MAX ( DimDate[Date] )
 RETURN
     IF ( ISBLANK ( PeriodEnd ), BLANK (), MIN ( PeriodEnd, TODAY () ) )
 
+Backlog by Month =
+VAR AsOf = [Backlog As Of Date]
+RETURN
+    IF (
+        ISBLANK ( AsOf ),
+        BLANK (),
+        COUNTROWS (
+            FILTER (
+                CALCULATETABLE ( FactTicket, REMOVEFILTERS ( DimDate ) ),
+                FactTicket[OpenedDate] <= AsOf
+                    && (
+                        NOT FactTicket[State] IN {
+                            "Closed", "Resolved", "Closed Complete", "Fulfilled",
+                            "Closed Incomplete", "Closed Skipped", "Cancelled", "Canceled"
+                        }
+                        || ( FactTicket[IsResolved] = 1 && FactTicket[EndDate] > AsOf )
+                    )
+            )
+        )
+    )
+
 Open Backlog =
 VAR AsOf = [Backlog As Of Date]
 RETURN
@@ -299,7 +320,7 @@ Seven metric pages, each built for one audience and one question, plus a Diction
 
 | Page | Primary audience | Question it answers | Visuals |
 | --- | --- | --- | --- |
-| 1. Executive summary | Peter, senior leadership | Are we meeting our service targets, and which way is it moving? | Five KPI cards (FCR %, Resolve Target Met %, Response Target Met %, Open and aged backlog, Reopen Rate %), each with target, prior period and a 13-month sparkline. Open backlog and aged backlog cards open a ticket list for that count. Line chart: monthly Resolve Target Met % and FCR % against target lines. Column chart: tickets created vs resolved per month with net flow. Slicers: period, ticket type |
+| 1. Executive summary | Peter, senior leadership | Are we meeting our service targets, and which way is it moving? | Five KPI cards (FCR %, Resolve Target Met %, Response Target Met %, Open and aged backlog, Reopen Rate %), each with target, prior period and a 13-month sparkline. Open backlog and aged backlog cards open a ticket list for that count. Line chart: monthly Resolve Target Met % and FCR % against target lines. Column chart: Backlog by Month, with tickets created, tickets resolved, and backlog. Slicers: period, ticket type |
 | 2. Operations queue | Team leads, agents | What needs attention today? | Matrix: open tickets by priority (rows) and age band (columns), conditional formatting on aged cells. Table: open tickets at or past 80% of their resolution target, sorted by percent of target used. Table: Aged On Hold (On Hold or Awaiting User; columns Ticket Number, Assigned To, Priority, State, Opened Date, BD Since Update, Short Description). Card: unassigned open tickets |
 | 3. VIP Tickets | Peter, team leads | Which VIP users currently have open tickets? | Table: open tickets whose caller or requested\_for name is on `config/vip.csv`. Columns: ticket number, type, priority, state, VIP name, assigned to, opened date, business days since update, company |
 | 4. Agent leaderboard | Everyone | How does each agent perform on a balanced view? | Table: rank, agent, composite score, the eight component scores (data bars), tickets resolved, ranked or “Not ranked” flag, 30-day trend arrow. Scatter: median time to resolve (x) vs reopen rate (y), bubble size = resolved count. Window toggle: 30 or 90 days |

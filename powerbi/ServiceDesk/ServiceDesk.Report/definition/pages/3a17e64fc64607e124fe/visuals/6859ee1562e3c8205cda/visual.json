@@ -70,11 +70,12 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Net Flow"
+                  "Property": "Backlog by Month"
                 }
               },
-              "queryRef": "_Measures.Net Flow",
-              "nativeQueryRef": "Net Flow"
+              "queryRef": "_Measures.Backlog by Month",
+              "nativeQueryRef": "Backlog",
+              "displayName": "Backlog"
             }
           ]
         }
@@ -94,7 +95,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Volume'"
+                  "Value": "'Backlog by Month'"
                 }
               }
             },

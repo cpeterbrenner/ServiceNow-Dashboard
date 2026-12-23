@@ -65,6 +65,7 @@
         'Get-SnListDoCount'
         'Get-SnReconciliationMonths'
         'New-SnReconciliationQuery'
+        'Measure-SnBacklogByMonth'
         'Measure-SnCountDifference'
         'Test-FactTicketDataQuality'
         'Invoke-SnReconciliation'

@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Executive summary Volume card is now Backlog by Month. The legend shows Tickets Created, Tickets Resolved, and Backlog instead of Net Flow.
 - Operations queue no longer shows the Tickets Created and Tickets Resolved cards. Aged On Hold fills that space and lists Ticket Number, Assigned To, Priority, State, Opened Date, BD Since Update, and Short Description.
 - Agent detail Composite Trend card title is `Composite Trend`, and the subtitle is `Composite Score by Week`.
 - Tickets whose company name starts with or contains `M.C.F. Equipment`, `Lenworth Building Services`, `Nex Industries Supplies`, `Dock & Door Holding`, `Mar-Lin Distributing`, `SDA Sales US`, or `J. H. Enterprises` are excluded everywhere, using the same extract, transform, and reconciliation path as the BSI company exclusion. Empty company is still kept.
