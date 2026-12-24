@@ -8,7 +8,7 @@ function Select-SnInScopeTickets {
         Drops rows whose company.name starts with CompanyExcludePrefix or contains a
         CompanyExcludeContains phrase (case-insensitive), whose service_offering.name
         differs from ServiceOfferingName, or whose opener matches OpenedByExcludeName
-        (default Guest Guest), unless short_description is the keep value
+        (default Guest Guest), unless short_description contains the keep phrase
         (default BSP New Hire Equipment Request). Empty company is kept.
         Returns kept rows plus drop counts for logging.
 

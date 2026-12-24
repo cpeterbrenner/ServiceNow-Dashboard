@@ -131,7 +131,7 @@ Describe 'Select-SnInScopeTickets' {
         $result.Tickets.sys_id | Should -Be @('keep')
     }
 
-    It 'keeps Guest Guest tickets whose short description is BSP New Hire Equipment Request' {
+    It 'keeps Guest Guest tickets whose short description contains BSP New Hire Equipment Request' {
         $rows = @(
             [pscustomobject]@{
                 sys_id                  = 'bsp'
@@ -139,7 +139,7 @@ Describe 'Select-SnInScopeTickets' {
                 'service_offering.name' = 'AAES North American IT Workspace'
                 'opened_by.name'        = 'Guest Guest'
                 opened_by               = 'Guest Guest'
-                short_description       = 'BSP New Hire Equipment Request'
+                short_description       = 'Please process BSP New Hire Equipment Request today'
             }
             [pscustomobject]@{
                 sys_id                  = 'guest'

@@ -108,7 +108,7 @@ Describe 'New-SnTicketQuery' {
             -KeepShortDescription 'BSP New Hire Equipment Request'
 
         $q | Should -Match '\^opened_by\.name!=Guest Guest\^NQ'
-        $q | Should -Match '\^opened_by\.name=Guest Guest\^short_description=BSP New Hire Equipment Request$'
+        $q | Should -Match '\^opened_by\.name=Guest Guest\^short_descriptionLIKE%BSP New Hire Equipment Request%$'
     }
 
     It 'throws when Incremental has no watermark' {

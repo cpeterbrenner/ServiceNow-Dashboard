@@ -11,7 +11,7 @@ function Get-SnListDoCount {
         company.name as well and drops rows whose company name is excluded by
         Test-SnCompanyExcluded. Empty company is kept. When -OpenedByExcludeName
         is set, also exports opener fields and short_description, then drops
-        matching opener rows unless the short description is the keep value.
+        matching opener rows unless the short description contains the keep phrase.
         list.do encoded queries do not reliably apply name filters, so exclusion
         is enforced client-side to match transform scope.
 
@@ -49,7 +49,7 @@ function Get-SnListDoCount {
         When set (for example Guest Guest), exclude matching opener rows after download.
 
     .PARAMETER KeepShortDescription
-        Short description that keeps a matching opener in the count.
+        Short description phrase that keeps a matching opener in the count.
         Default BSP New Hire Equipment Request.
 
     .EXAMPLE

@@ -98,7 +98,7 @@ Describe 'Get-SnListDoCount' {
                 [pscustomobject]@{ sys_id = 'a'; opened_by = 'Agent One'; 'opened_by.name' = 'Agent One'; short_description = 'VPN' }
                 [pscustomobject]@{ sys_id = 'b'; opened_by = 'Guest Guest'; 'opened_by.name' = 'Guest Guest'; short_description = 'Laptop' }
                 [pscustomobject]@{ sys_id = 'c'; opened_by = 'Agent Two'; 'opened_by.name' = 'Agent Two'; short_description = 'VPN' }
-                [pscustomobject]@{ sys_id = 'd'; opened_by = 'Guest Guest'; 'opened_by.name' = 'Guest Guest'; short_description = 'BSP New Hire Equipment Request' }
+                [pscustomobject]@{ sys_id = 'd'; opened_by = 'Guest Guest'; 'opened_by.name' = 'Guest Guest'; short_description = 'Need BSP New Hire Equipment Request' }
             )
         }
 

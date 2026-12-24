@@ -7,7 +7,7 @@ function Select-SnOpenedByExcludedRawData {
     .DESCRIPTION
         Used after extract merge and retention so previously downloaded Guest Guest
         tickets leave data/raw even when an incremental query does not return them.
-        Guest Guest tickets whose short description is the keep value stay in raw.
+        Guest Guest tickets whose short description contains the keep phrase stay in raw.
         Child sc_task, journal, and state-change rows for dropped parents are removed.
 
     .PARAMETER Incidents
@@ -29,7 +29,7 @@ function Select-SnOpenedByExcludedRawData {
         Display name to exclude.
 
     .PARAMETER KeepShortDescription
-        Short description that keeps a matching opener. Default BSP New Hire Equipment Request.
+        Short description phrase that keeps a matching opener. Default BSP New Hire Equipment Request.
 
     .EXAMPLE
         Select-SnOpenedByExcludedRawData -Incidents $i -ReqItems $r -Tasks $t `

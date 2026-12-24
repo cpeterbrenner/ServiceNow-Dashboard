@@ -40,13 +40,13 @@ Describe 'Select-SnOpenedByExcludedRawData' {
         $result.StateChanges.sys_id | Should -Be @('s1')
     }
 
-    It 'keeps Guest Guest tickets with the BSP New Hire short description' {
+    It 'keeps Guest Guest tickets whose short description contains BSP New Hire Equipment Request' {
         $result = Select-SnOpenedByExcludedRawData `
             -Incidents @(
                 [pscustomobject]@{
                     sys_id            = 'incbsp'
                     'opened_by.name'  = 'Guest Guest'
-                    short_description = 'BSP New Hire Equipment Request'
+                    short_description = 'BSP New Hire Equipment Request for Austin'
                 }
             ) `
             -ReqItems @() `

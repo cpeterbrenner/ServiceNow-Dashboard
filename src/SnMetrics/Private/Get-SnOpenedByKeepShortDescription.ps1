@@ -2,7 +2,7 @@
 function Get-SnOpenedByKeepShortDescription {
     <#
     .SYNOPSIS
-        Returns the short description that keeps an otherwise excluded opener in scope.
+        Returns the short description phrase that keeps an otherwise excluded opener in scope.
     #>
     [CmdletBinding()]
     [OutputType([string])]

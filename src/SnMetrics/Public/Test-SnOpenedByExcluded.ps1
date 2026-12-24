@@ -7,7 +7,7 @@ function Test-SnOpenedByExcluded {
     .DESCRIPTION
         Matches opened_by.name, and opened_by when list.do CSV stores the display
         name there. Comparison is case-insensitive. Empty opener values are kept.
-        A matching opener stays in scope when short_description equals
+        A matching opener stays in scope when short_description contains
         KeepShortDescription after trim, case-insensitive.
 
     .PARAMETER Row
@@ -17,7 +17,7 @@ function Test-SnOpenedByExcluded {
         Display name to exclude, for example Guest Guest.
 
     .PARAMETER KeepShortDescription
-        Short description that keeps a matching opener in scope.
+        Short description phrase that keeps a matching opener in scope.
         Default BSP New Hire Equipment Request.
 
     .EXAMPLE
@@ -60,10 +60,10 @@ function Test-SnOpenedByExcluded {
     if (-not [string]::IsNullOrWhiteSpace($KeepShortDescription)) {
         $shortDescription = Get-SnRowProperty -Row $Row -Name 'short_description'
         if (-not [string]::IsNullOrWhiteSpace($shortDescription) -and
-            $shortDescription.Trim().Equals(
+            $shortDescription.IndexOf(
                 $KeepShortDescription.Trim(),
                 [System.StringComparison]::OrdinalIgnoreCase
-            )) {
+            ) -ge 0) {
             return $false
         }
     }
