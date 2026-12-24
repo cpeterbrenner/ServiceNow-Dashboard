@@ -215,7 +215,7 @@ function Invoke-SnExtract {
         $exclude = Get-SnExcludedCompanies @excludeParams
         $bsiClause = [string]$exclude.Clause
         $openedByExcludeName = Get-SnOpenedByExcludeName -Settings $Settings
-        $openedByClause = New-SnOpenedByExclusionClause -OpenedByExcludeName $openedByExcludeName
+        $openedByKeepShortDescription = Get-SnOpenedByKeepShortDescription -Settings $Settings
 
         $clientParams = @{
             Settings = $Settings
@@ -277,8 +277,13 @@ function Invoke-SnExtract {
                 -WatermarkUtc $wm `
                 -OverlapMinutes ([int]$Settings.IncrementalOverlapMinutes) `
                 -BsiClause $bsiClause `
-                -OpenedByClause $openedByClause `
                 -AsOfUtc $startedAt
+            # List.do name filters are unreliable; drop excluded openers after download.
+            if (-not $useListDo) {
+                $query = Add-SnOpenedByExclusionQuery -Query $query `
+                    -OpenedByExcludeName $openedByExcludeName `
+                    -KeepShortDescription $openedByKeepShortDescription
+            }
 
             $fields = Get-SnExtractFieldList -Table $table
             Write-SnLog -Level INFO -Message "Extracting $table mode=$tableMode transport=$transportLabel queryLen=$($query.Length)"
@@ -408,7 +413,8 @@ function Invoke-SnExtract {
             -Tasks $retained.Tasks `
             -Journals $retained.Journals `
             -StateChanges $retained.StateChanges `
-            -OpenedByExcludeName $openedByExcludeName
+            -OpenedByExcludeName $openedByExcludeName `
+            -KeepShortDescription $openedByKeepShortDescription
 
         Write-SnLog -Level INFO -Message ("Opened-by exclusion dropped incidents={0} ritm={1}" -f `
                 $openedByFiltered.DroppedIncidentCount, $openedByFiltered.DroppedReqItemCount)

@@ -198,12 +198,7 @@ function Invoke-SnReconciliation {
         $companyExcludePrefix = [string]$Settings.CompanyExcludePrefix
         $companyExcludeContains = @(Get-SnCompanyExcludeContains -Settings $Settings)
         $openedByExcludeName = Get-SnOpenedByExcludeName -Settings $Settings
-        $openedByClause = if ($useListDo) {
-            ''
-        }
-        else {
-            New-SnOpenedByExclusionClause -OpenedByExcludeName $openedByExcludeName
-        }
+        $openedByKeepShortDescription = Get-SnOpenedByKeepShortDescription -Settings $Settings
 
         $months = @(Get-SnReconciliationMonths -MonthCount $MonthCount -AsOfUtc $AsOfUtc)
         $tableMap = @(
@@ -264,13 +259,17 @@ function Invoke-SnReconciliation {
                         MonthStartTime        = $startTime
                         MonthEndExclusiveTime = $endTime
                         BsiClause             = $bsiClause
-                        OpenedByClause        = $openedByClause
                         StateStyle            = $stateStyle
                     }
                     if ($metric -eq 'Resolved') {
                         $queryParams['OpenedSinceDate'] = $openedSinceDate
                     }
                     $query = New-SnReconciliationQuery @queryParams
+                    if (-not $useListDo) {
+                        $query = Add-SnOpenedByExclusionQuery -Query $query `
+                            -OpenedByExcludeName $openedByExcludeName `
+                            -KeepShortDescription $openedByKeepShortDescription
+                    }
 
                     Write-SnLog -Level INFO -Message (
                         "Count {0}/{1} {2} {3} {4}" -f `
@@ -289,6 +288,7 @@ function Invoke-SnReconciliation {
                             CompanyExcludePrefix   = $companyExcludePrefix
                             CompanyExcludeContains = $companyExcludeContains
                             OpenedByExcludeName    = $openedByExcludeName
+                            KeepShortDescription   = $openedByKeepShortDescription
                         }
                         $apiCount = Get-SnListDoCount @listDoParams
                     }

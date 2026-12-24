@@ -28,6 +28,7 @@
         'Resolve-SnExtractMode'
         'New-SnBsiExclusionClause'
         'New-SnOpenedByExclusionClause'
+        'Add-SnOpenedByExclusionQuery'
         'Test-SnOpenedByExcluded'
         'Test-SnCompanyExcluded'
         'Get-SnCallerDisplayName'

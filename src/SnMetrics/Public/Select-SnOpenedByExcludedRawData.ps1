@@ -7,6 +7,7 @@ function Select-SnOpenedByExcludedRawData {
     .DESCRIPTION
         Used after extract merge and retention so previously downloaded Guest Guest
         tickets leave data/raw even when an incremental query does not return them.
+        Guest Guest tickets whose short description is the keep value stay in raw.
         Child sc_task, journal, and state-change rows for dropped parents are removed.
 
     .PARAMETER Incidents
@@ -26,6 +27,9 @@ function Select-SnOpenedByExcludedRawData {
 
     .PARAMETER OpenedByExcludeName
         Display name to exclude.
+
+    .PARAMETER KeepShortDescription
+        Short description that keeps a matching opener. Default BSP New Hire Equipment Request.
 
     .EXAMPLE
         Select-SnOpenedByExcludedRawData -Incidents $i -ReqItems $r -Tasks $t `
@@ -61,7 +65,10 @@ function Select-SnOpenedByExcludedRawData {
 
         [Parameter(Mandatory)]
         [ValidateNotNullOrEmpty()]
-        [string]$OpenedByExcludeName
+        [string]$OpenedByExcludeName,
+
+        [Parameter()]
+        [string]$KeepShortDescription = 'BSP New Hire Equipment Request'
     )
 
     $Incidents = @($Incidents | Where-Object { $null -ne $_ })
@@ -72,14 +79,14 @@ function Select-SnOpenedByExcludedRawData {
 
     $keptIncidents = [System.Collections.Generic.List[object]]::new()
     foreach ($row in $Incidents) {
-        if (-not (Test-SnOpenedByExcluded -Row $row -OpenedByExcludeName $OpenedByExcludeName)) {
+        if (-not (Test-SnOpenedByExcluded -Row $row -OpenedByExcludeName $OpenedByExcludeName -KeepShortDescription $KeepShortDescription)) {
             $keptIncidents.Add($row)
         }
     }
 
     $keptReqItems = [System.Collections.Generic.List[object]]::new()
     foreach ($row in $ReqItems) {
-        if (-not (Test-SnOpenedByExcluded -Row $row -OpenedByExcludeName $OpenedByExcludeName)) {
+        if (-not (Test-SnOpenedByExcluded -Row $row -OpenedByExcludeName $OpenedByExcludeName -KeepShortDescription $KeepShortDescription)) {
             $keptReqItems.Add($row)
         }
     }

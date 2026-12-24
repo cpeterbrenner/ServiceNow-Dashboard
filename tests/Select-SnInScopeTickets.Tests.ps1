@@ -130,4 +130,30 @@ Describe 'Select-SnInScopeTickets' {
         $result.DroppedOpenedByCount | Should -Be 1
         $result.Tickets.sys_id | Should -Be @('keep')
     }
+
+    It 'keeps Guest Guest tickets whose short description is BSP New Hire Equipment Request' {
+        $rows = @(
+            [pscustomobject]@{
+                sys_id                  = 'bsp'
+                'company.name'          = 'Acme'
+                'service_offering.name' = 'AAES North American IT Workspace'
+                'opened_by.name'        = 'Guest Guest'
+                opened_by               = 'Guest Guest'
+                short_description       = 'BSP New Hire Equipment Request'
+            }
+            [pscustomobject]@{
+                sys_id                  = 'guest'
+                'company.name'          = 'Acme'
+                'service_offering.name' = 'AAES North American IT Workspace'
+                'opened_by.name'        = 'Guest Guest'
+                opened_by               = 'Guest Guest'
+                short_description       = 'Other request'
+            }
+        )
+
+        $result = Select-SnInScopeTickets -Tickets $rows -Settings $script:Settings
+        $result.Tickets.Count | Should -Be 1
+        $result.DroppedOpenedByCount | Should -Be 1
+        $result.Tickets.sys_id | Should -Be @('bsp')
+    }
 }

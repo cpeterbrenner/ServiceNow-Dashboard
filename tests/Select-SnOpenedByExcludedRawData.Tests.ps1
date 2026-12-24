@@ -39,4 +39,26 @@ Describe 'Select-SnOpenedByExcludedRawData' {
         $result.Journals.sys_id | Should -Be @('j1')
         $result.StateChanges.sys_id | Should -Be @('s1')
     }
+
+    It 'keeps Guest Guest tickets with the BSP New Hire short description' {
+        $result = Select-SnOpenedByExcludedRawData `
+            -Incidents @(
+                [pscustomobject]@{
+                    sys_id            = 'incbsp'
+                    'opened_by.name'  = 'Guest Guest'
+                    short_description = 'BSP New Hire Equipment Request'
+                }
+            ) `
+            -ReqItems @() `
+            -Tasks @() `
+            -Journals @(
+                [pscustomobject]@{ sys_id = 'jbsp'; element_id = 'incbsp' }
+            ) `
+            -StateChanges @() `
+            -OpenedByExcludeName 'Guest Guest'
+
+        $result.DroppedIncidentCount | Should -Be 0
+        $result.Incidents.sys_id | Should -Be @('incbsp')
+        $result.Journals.sys_id | Should -Be @('jbsp')
+    }
 }

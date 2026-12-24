@@ -32,6 +32,7 @@ Describe 'Get-SnConfig' {
 
         $config.Settings.ServiceOfferingName | Should -Be 'AAES North America User IT Workplace'
         $config.Settings.OpenedByExcludeName | Should -Be 'Guest Guest'
+        $config.Settings.OpenedByExcludeKeepShortDescription | Should -Be 'BSP New Hire Equipment Request'
         $contains = @($config.Settings.CompanyExcludeContains)
         $contains | Should -Contain 'M.C.F. Equipment'
         $contains | Should -Contain 'Lenworth Building Services'

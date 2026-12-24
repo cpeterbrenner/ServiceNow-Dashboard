@@ -10,9 +10,10 @@ function Get-SnListDoCount {
         When -CompanyExcludePrefix or -CompanyExcludeContains is set, exports
         company.name as well and drops rows whose company name is excluded by
         Test-SnCompanyExcluded. Empty company is kept. When -OpenedByExcludeName
-        is set, also exports opener fields and drops matching rows. list.do
-        encoded queries do not reliably apply name filters, so exclusion is
-        enforced client-side to match transform scope.
+        is set, also exports opener fields and short_description, then drops
+        matching opener rows unless the short description is the keep value.
+        list.do encoded queries do not reliably apply name filters, so exclusion
+        is enforced client-side to match transform scope.
 
     .PARAMETER InstanceUrl
         ServiceNow instance base URL.
@@ -46,6 +47,10 @@ function Get-SnListDoCount {
 
     .PARAMETER OpenedByExcludeName
         When set (for example Guest Guest), exclude matching opener rows after download.
+
+    .PARAMETER KeepShortDescription
+        Short description that keeps a matching opener in the count.
+        Default BSP New Hire Equipment Request.
 
     .EXAMPLE
         Get-SnListDoCount -InstanceUrl $url -Table incident -Query $q -DestinationPath $path -ProfileDirectory $profile -CompanyExcludePrefix 'BSI'
@@ -91,7 +96,10 @@ function Get-SnListDoCount {
         [string[]]$CompanyExcludeContains,
 
         [Parameter()]
-        [string]$OpenedByExcludeName
+        [string]$OpenedByExcludeName,
+
+        [Parameter()]
+        [string]$KeepShortDescription = 'BSP New Hire Equipment Request'
     )
 
     $fieldList = [System.Collections.Generic.List[string]]::new()
@@ -125,6 +133,7 @@ function Get-SnListDoCount {
     if (-not [string]::IsNullOrWhiteSpace($openedByExcludeName)) {
         $fieldList.Add('opened_by')
         $fieldList.Add('opened_by.name')
+        $fieldList.Add('short_description')
     }
     $fields = $fieldList -join ','
 
@@ -165,7 +174,7 @@ function Get-SnListDoCount {
                 }
             }
             if (-not [string]::IsNullOrWhiteSpace($openedByExcludeName) -and
-                (Test-SnOpenedByExcluded -Row $_ -OpenedByExcludeName $openedByExcludeName)) {
+                (Test-SnOpenedByExcluded -Row $_ -OpenedByExcludeName $openedByExcludeName -KeepShortDescription $KeepShortDescription)) {
                 return $false
             }
             return $true
