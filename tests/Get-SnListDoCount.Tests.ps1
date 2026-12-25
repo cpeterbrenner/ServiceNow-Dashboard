@@ -93,11 +93,12 @@ Describe 'Get-SnListDoCount' {
     It 'excludes opener rows matching OpenedByExcludeName' {
         Mock Invoke-SnListDoCsvExport -ModuleName SnMetrics -MockWith {
             param($Fields)
-            $Fields | Should -Be 'sys_id,opened_by,opened_by.name'
+            $Fields | Should -Be 'sys_id,opened_by,opened_by.name,short_description'
             @(
-                [pscustomobject]@{ sys_id = 'a'; opened_by = 'Agent One'; 'opened_by.name' = 'Agent One' }
-                [pscustomobject]@{ sys_id = 'b'; opened_by = 'Guest Guest'; 'opened_by.name' = 'Guest Guest' }
-                [pscustomobject]@{ sys_id = 'c'; opened_by = 'Agent Two'; 'opened_by.name' = 'Agent Two' }
+                [pscustomobject]@{ sys_id = 'a'; opened_by = 'Agent One'; 'opened_by.name' = 'Agent One'; short_description = 'VPN' }
+                [pscustomobject]@{ sys_id = 'b'; opened_by = 'Guest Guest'; 'opened_by.name' = 'Guest Guest'; short_description = 'Laptop' }
+                [pscustomobject]@{ sys_id = 'c'; opened_by = 'Agent Two'; 'opened_by.name' = 'Agent Two'; short_description = 'VPN' }
+                [pscustomobject]@{ sys_id = 'd'; opened_by = 'Guest Guest'; 'opened_by.name' = 'Guest Guest'; short_description = 'Need BSP New Hire Equipment Request' }
             )
         }
 
@@ -107,6 +108,6 @@ Describe 'Get-SnListDoCount' {
             -ProfileDirectory 'C:\fake\profile' `
             -OpenedByExcludeName 'Guest Guest'
 
-        $n | Should -Be 2
+        $n | Should -Be 3
     }
 }

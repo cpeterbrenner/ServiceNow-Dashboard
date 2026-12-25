@@ -101,12 +101,14 @@ Describe 'New-SnTicketQuery' {
         $q | Should -Be "service_offering.name=$script:Offering^sys_updated_on>=javascript:gs.dateGenerate('2026-12-15','00:00:00')^companyNOT INx^ORcompanyISEMPTY"
     }
 
-    It 'appends opened_by exclusion clause' {
-        $clause = New-SnOpenedByExclusionClause -OpenedByExcludeName 'Guest Guest'
-        $q = New-SnTicketQuery -Mode Full -ServiceOfferingName $script:Offering `
-            -HistoryMonths 12 -OpenedByClause $clause -AsOfUtc $script:AsOf
+    It 'adds the Guest Guest exclusion and the BSP New Hire exception' {
+        $base = New-SnTicketQuery -Mode Full -ServiceOfferingName $script:Offering `
+            -HistoryMonths 12 -AsOfUtc $script:AsOf
+        $q = Add-SnOpenedByExclusionQuery -Query $base -OpenedByExcludeName 'Guest Guest' `
+            -KeepShortDescription 'BSP New Hire Equipment Request'
 
-        $q | Should -Match '\^opened_by\.name!=Guest Guest$'
+        $q | Should -Match '\^opened_by\.name!=Guest Guest\^NQ'
+        $q | Should -Match '\^opened_by\.name=Guest Guest\^short_descriptionLIKE%BSP New Hire Equipment Request%$'
     }
 
     It 'throws when Incremental has no watermark' {

@@ -23,6 +23,42 @@ Describe 'Test-SnOpenedByExcluded' {
         Test-SnOpenedByExcluded -Row $other -OpenedByExcludeName 'Guest Guest' | Should -BeFalse
         Test-SnOpenedByExcluded -Row $blank -OpenedByExcludeName 'Guest Guest' | Should -BeFalse
     }
+
+    It 'keeps Guest Guest tickets whose short description contains the keep phrase' {
+        $exact = [pscustomobject]@{
+            'opened_by.name'  = 'Guest Guest'
+            opened_by         = 'Guest Guest'
+            short_description = 'bsp new hire equipment request'
+        }
+        $longer = [pscustomobject]@{
+            'opened_by.name'  = 'Guest Guest'
+            short_description = 'Request: BSP New Hire Equipment Request - laptop'
+        }
+        Test-SnOpenedByExcluded -Row $exact -OpenedByExcludeName 'Guest Guest' | Should -BeFalse
+        Test-SnOpenedByExcluded -Row $longer -OpenedByExcludeName 'Guest Guest' | Should -BeFalse
+    }
+
+    It 'still excludes Guest Guest tickets with a different short description' {
+        $row = [pscustomobject]@{
+            'opened_by.name'  = 'Guest Guest'
+            short_description = 'Laptop request'
+        }
+        Test-SnOpenedByExcluded -Row $row -OpenedByExcludeName 'Guest Guest' | Should -BeTrue
+    }
+}
+
+Describe 'Add-SnOpenedByExclusionQuery' {
+    It 'adds a second scoped query for the kept short description' {
+        $base = 'service_offering.name=Desk^active=true'
+        Add-SnOpenedByExclusionQuery -Query $base -OpenedByExcludeName 'Guest Guest' `
+            -KeepShortDescription 'BSP New Hire Equipment Request' |
+            Should -Be 'service_offering.name=Desk^active=true^opened_by.name!=Guest Guest^NQservice_offering.name=Desk^active=true^opened_by.name=Guest Guest^short_descriptionLIKE%BSP New Hire Equipment Request%'
+    }
+
+    It 'returns the base query when the opener name is blank' {
+        Add-SnOpenedByExclusionQuery -Query 'active=true' -OpenedByExcludeName '' |
+            Should -Be 'active=true'
+    }
 }
 
 Describe 'New-SnOpenedByExclusionClause' {

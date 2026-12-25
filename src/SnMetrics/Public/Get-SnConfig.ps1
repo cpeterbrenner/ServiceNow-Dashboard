@@ -63,7 +63,7 @@ function Get-SnConfig {
 
     $settings = Get-Content -LiteralPath $settingsPath -Raw -Encoding utf8 | ConvertFrom-Json
     $requiredKeys = @(
-        'InstanceUrl', 'ServiceOfferingName', 'CompanyExcludePrefix', 'CompanyExcludeContains', 'OpenedByExcludeName', 'HistoryMonths',
+        'InstanceUrl', 'ServiceOfferingName', 'CompanyExcludePrefix', 'CompanyExcludeContains', 'OpenedByExcludeName', 'OpenedByExcludeKeepShortDescription', 'HistoryMonths',
         'PageSize', 'IncrementalOverlapMinutes', 'MaxRetries', 'RequestTimeoutSec',
         'CredentialTarget', 'DataRoot', 'FcrWindowBusinessMinutes', 'AgedBacklogBusinessDays',
         'OnHoldStaleBusinessDays', 'BusinessDayStart', 'BusinessDayEnd', 'TimeZoneId',
@@ -96,6 +96,9 @@ function Get-SnConfig {
     }
     if ([string]::IsNullOrWhiteSpace([string]$settings.OpenedByExcludeName)) {
         throw 'settings.json OpenedByExcludeName must be a non-empty display name.'
+    }
+    if ([string]::IsNullOrWhiteSpace([string]$settings.OpenedByExcludeKeepShortDescription)) {
+        throw 'settings.json OpenedByExcludeKeepShortDescription must be a non-empty short description.'
     }
     $companyExcludeContains = @(Get-SnCompanyExcludeContains -Settings $settings)
     if ($companyExcludeContains.Count -eq 0) {

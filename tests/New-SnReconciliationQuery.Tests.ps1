@@ -83,13 +83,15 @@ Describe 'New-SnReconciliationQuery' {
         $req | Should -Not -Match 'Closed Complete'
     }
 
-    It 'appends opened_by exclusion clause' {
-        $q = New-SnReconciliationQuery -Table incident -Metric Opened `
+    It 'adds the Guest Guest exclusion and the BSP New Hire exception' {
+        $base = New-SnReconciliationQuery -Table incident -Metric Opened `
             -ServiceOfferingName $script:Offering `
-            -MonthStartDate '2026-06-01' -MonthEndExclusiveDate '2026-07-01' `
-            -OpenedByClause '^opened_by.name!=Guest Guest'
+            -MonthStartDate '2026-06-01' -MonthEndExclusiveDate '2026-07-01'
+        $q = Add-SnOpenedByExclusionQuery -Query $base -OpenedByExcludeName 'Guest Guest' `
+            -KeepShortDescription 'BSP New Hire Equipment Request'
 
-        $q | Should -Match '\^opened_by\.name!=Guest Guest$'
+        $q | Should -Match '\^opened_by\.name!=Guest Guest\^NQ'
+        $q | Should -Match 'short_descriptionLIKE%BSP New Hire Equipment Request%$'
     }
 
     It 'omits BSI clause when empty' {
