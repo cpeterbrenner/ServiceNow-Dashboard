@@ -300,4 +300,75 @@ Describe 'Invoke-SnExtract watermark behavior' {
         @(Import-SnCsv -Path (Join-Path $script:TempRoot 'raw' 'incident.csv')).Count | Should -Be 1
         @(Import-SnCsv -Path (Join-Path $script:TempRoot 'raw' 'sc_task.csv')).Count | Should -Be 0
     }
+
+    It 'keeps empty-company Guest Guest BSP tickets on Browser list.do extract and drops excluded companies' {
+        $browserSettings = $script:TestSettings.PSObject.Copy()
+        $browserSettings | Add-Member -NotePropertyName AuthMode -NotePropertyValue 'Browser' -Force
+        $browserSettings | Add-Member -NotePropertyName OpenedByExcludeName -NotePropertyValue 'Guest Guest' -Force
+        $browserSettings | Add-Member -NotePropertyName OpenedByExcludeKeepShortDescription -NotePropertyValue 'BSP New Hire Equipment Request' -Force
+        $browserSettings | Add-Member -NotePropertyName CompanyExcludeContains -NotePropertyValue @('M.C.F. Equipment') -Force
+
+        Mock Request-SnChromeLogin {
+            [pscustomobject]@{
+                ProfileDirectory = (Join-Path $script:TempRoot 'chrome-profile')
+                DebugPort        = 9333
+            }
+        } -ModuleName SnMetrics
+        Mock Get-SnChromeCookieSession {
+            throw 'Chrome remote debugging was not reachable on port 9333.'
+        } -ModuleName SnMetrics
+        Mock Get-SnExcludedCompanies {
+            [pscustomobject]@{
+                Companies = @()
+                Clause    = '^company.nameNOT LIKEBSI%^company.nameNOT LIKE%M.C.F. Equipment%^ORcompanyISEMPTY'
+            }
+        } -ModuleName SnMetrics
+        Mock Invoke-SnListDoCsvExport {
+            param($Table, $Query)
+            $Query | Should -Not -Match 'company\.nameNOT LIKE'
+            if ($Table -eq 'incident') {
+                return @(
+                    [pscustomobject]@{
+                        sys_id            = 'incbsp'
+                        number            = 'INCBSP'
+                        opened_at         = '2026-12-01 00:00:00'
+                        active            = 'true'
+                        sys_updated_on    = '2026-12-16 09:00:00'
+                        'company.name'    = ''
+                        'opened_by.name'  = 'Guest Guest'
+                        short_description = 'BSP New Hire Equipment Request'
+                    }
+                    [pscustomobject]@{
+                        sys_id            = 'incbsi'
+                        number            = 'INCBSI'
+                        opened_at         = '2026-12-01 00:00:00'
+                        active            = 'true'
+                        sys_updated_on    = '2026-12-16 09:30:00'
+                        'company.name'    = 'BSI Holdings'
+                        'opened_by.name'  = 'Agent One'
+                        short_description = 'VPN'
+                    }
+                    [pscustomobject]@{
+                        sys_id            = 'incguest'
+                        number            = 'INCGUEST'
+                        opened_at         = '2026-12-01 00:00:00'
+                        active            = 'true'
+                        sys_updated_on    = '2026-12-16 09:45:00'
+                        'company.name'    = ''
+                        'opened_by.name'  = 'Guest Guest'
+                        short_description = 'Laptop'
+                    }
+                )
+            }
+            return @()
+        } -ModuleName SnMetrics
+
+        $result = Invoke-SnExtract -Mode Full -Settings $browserSettings -DataRoot $script:TempRoot `
+            -SkipChromeLoginPrompt
+
+        $result.Status | Should -Be 'Success'
+        $kept = @(Import-SnCsv -Path (Join-Path $script:TempRoot 'raw' 'incident.csv'))
+        $kept.sys_id | Should -Be @('incbsp')
+        $kept[0].'company.name' | Should -BeNullOrEmpty
+    }
 }

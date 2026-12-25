@@ -40,6 +40,7 @@
         'Merge-SnRawRecords'
         'Select-SnRetainedRawData'
         'Select-SnOpenedByExcludedRawData'
+        'Select-SnCompanyExcludedRawData'
         'Get-SnWatermarks'
         'Save-SnWatermarks'
         'Get-SnMaxSysUpdatedOn'

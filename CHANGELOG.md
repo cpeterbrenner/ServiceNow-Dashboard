@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Guest Guest tickets stay excluded, except tickets whose short description contains `BSP New Hire Equipment Request`. REST queries keep that exception inside the same scope filters. Extract, transform, and reconciliation apply the same rule.
+- Browser list.do extract no longer applies `company.nameNOT LIKE` filters, which dropped tickets with an empty company. Extract now drops excluded companies after download and keeps empty company, so Guest Guest BSP New Hire tickets with no company are loaded.
 - Operations queue no longer shows the Tickets Created and Tickets Resolved cards. Aged On Hold fills that space and lists Ticket Number, Assigned To, Priority, State, Opened Date, BD Since Update, and Short Description.
 - Agent detail Composite Trend card title is `Composite Trend`, and the subtitle is `Composite Score by Week`.
 - Tickets whose company name starts with or contains `M.C.F. Equipment`, `Lenworth Building Services`, `Nex Industries Supplies`, `Dock & Door Holding`, `Mar-Lin Distributing`, `SDA Sales US`, or `J. H. Enterprises` are excluded everywhere, using the same extract, transform, and reconciliation path as the BSI company exclusion. Empty company is still kept.

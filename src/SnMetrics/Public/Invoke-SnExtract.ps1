@@ -13,7 +13,9 @@ function Invoke-SnExtract {
 
         AuthMode=Browser (default) uses Chrome list.do?CSV download (same pattern as
         the working KPI Export-ServiceNow*.ps1 scripts): interactive login at /sp,
-        then {table}_list.do?CSV with BRIEF scope filters (service_offering + BSI).
+        then {table}_list.do?CSV with the service_offering scope filter. Company
+        exclusions are applied after download so tickets with an empty company,
+        including Guest Guest BSP New Hire tickets, are kept.
         After SSO, cookies from that Chrome session call the Table API for related
         rows (sc_task, journal comments, sys_audit/metric_instance). AuthMode=Basic
         keeps the Table API path (Credential Manager) for tickets and related rows.
@@ -214,6 +216,11 @@ function Invoke-SnExtract {
         }
         $exclude = Get-SnExcludedCompanies @excludeParams
         $bsiClause = [string]$exclude.Clause
+        # List.do company.name NOT LIKE drops empty-company tickets. Omit it and
+        # apply company exclusions after download, keeping empty company.
+        if ($useListDo) {
+            $bsiClause = ''
+        }
         $openedByExcludeName = Get-SnOpenedByExcludeName -Settings $Settings
         $openedByKeepShortDescription = Get-SnOpenedByKeepShortDescription -Settings $Settings
 
@@ -306,6 +313,21 @@ function Invoke-SnExtract {
                 $fetched[$table] = @(Get-SnTableRecords @clientParams -Table $table -Query $query -Fields $fields)
             }
             Write-SnLog -Level INFO -Message "Fetched $($fetched[$table].Count) $table rows"
+            if ($useListDo) {
+                if ($table -eq 'incident') {
+                    $companyFiltered = Select-SnCompanyExcludedRawData `
+                        -Incidents $fetched[$table] -Settings $Settings
+                    $fetched[$table] = @($companyFiltered.Incidents)
+                    $droppedCompany = $companyFiltered.DroppedIncidentCount
+                }
+                else {
+                    $companyFiltered = Select-SnCompanyExcludedRawData `
+                        -ReqItems $fetched[$table] -Settings $Settings
+                    $fetched[$table] = @($companyFiltered.ReqItems)
+                    $droppedCompany = $companyFiltered.DroppedReqItemCount
+                }
+                Write-SnLog -Level INFO -Message "Company exclusion dropped $droppedCompany $table rows"
+            }
         }
 
         $incidentIds = @(
@@ -407,12 +429,23 @@ function Invoke-SnExtract {
         Write-SnLog -Level INFO -Message ("Retention dropped incidents={0} ritm={1}" -f `
                 $retained.DroppedIncidentCount, $retained.DroppedReqItemCount)
 
-        $openedByFiltered = Select-SnOpenedByExcludedRawData `
+        $companyFiltered = Select-SnCompanyExcludedRawData `
             -Incidents $retained.Incidents `
             -ReqItems $retained.ReqItems `
             -Tasks $retained.Tasks `
             -Journals $retained.Journals `
             -StateChanges $retained.StateChanges `
+            -Settings $Settings
+
+        Write-SnLog -Level INFO -Message ("Company exclusion dropped incidents={0} ritm={1}" -f `
+                $companyFiltered.DroppedIncidentCount, $companyFiltered.DroppedReqItemCount)
+
+        $openedByFiltered = Select-SnOpenedByExcludedRawData `
+            -Incidents $companyFiltered.Incidents `
+            -ReqItems $companyFiltered.ReqItems `
+            -Tasks $companyFiltered.Tasks `
+            -Journals $companyFiltered.Journals `
+            -StateChanges $companyFiltered.StateChanges `
             -OpenedByExcludeName $openedByExcludeName `
             -KeepShortDescription $openedByKeepShortDescription
 
