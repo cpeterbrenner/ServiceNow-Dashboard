@@ -371,4 +371,127 @@ Describe 'Invoke-SnExtract watermark behavior' {
         $kept.sys_id | Should -Be @('incbsp')
         $kept[0].'company.name' | Should -BeNullOrEmpty
     }
+
+    It 'updates a stored open incident that a Full download no longer returns' {
+        $incidentPath = Join-Path $script:TempRoot 'raw' 'incident.csv'
+        @(
+            [pscustomobject]@{
+                sys_id                  = 'inc-missing'
+                number                  = 'INC3384276'
+                state                   = 'Work in progress'
+                active                  = 'true'
+                opened_at               = '2026-10-30 14:43:23'
+                sys_updated_on          = '2026-12-10 12:33:39'
+                'service_offering.name' = 'AAES North American IT Workspace'
+                'company.name'          = 'SKIDATA US'
+                'opened_by.name'        = 'Brenda Shively'
+                short_description       = 'Microsoft Bookings is returning all invites'
+                resolved_at             = ''
+                closed_at               = ''
+            }
+        ) | Export-Csv -LiteralPath $incidentPath -Encoding utf8
+
+        $wmPath = Join-Path $script:TempRoot 'state' 'watermarks.json'
+        @{
+            incident     = '2026-12-16 08:00:00'
+            sc_req_item  = '2026-12-16 08:00:00'
+            UpdatedAtUtc = '2026-12-16T08:00:00.0000000Z'
+        } | ConvertTo-Json | Set-Content -LiteralPath $wmPath -Encoding utf8
+
+        Mock Get-SnTableRecords -ModuleName SnMetrics -MockWith {
+            param($Table)
+            switch ($Table) {
+                'core_company' { return @() }
+                'incident' {
+                    return @(
+                        [pscustomobject]@{
+                            sys_id         = 'inc1'
+                            number         = 'INC001'
+                            opened_at      = '2026-12-01 00:00:00'
+                            state          = 'Open'
+                            active         = 'true'
+                            sys_updated_on = '2026-12-16 09:00:00'
+                        }
+                    )
+                }
+                default { return @() }
+            }
+        }
+        Mock Get-SnAggregateCount { 1 } -ModuleName SnMetrics
+        Mock Get-SnRecordsByIdBatch -ModuleName SnMetrics -MockWith {
+            param($Table, $IdField)
+            if ($Table -eq 'incident' -and $IdField -eq 'sys_id') {
+                return @(
+                    [pscustomobject]@{
+                        sys_id                  = 'inc-missing'
+                        number                  = 'INC3384276'
+                        state                   = '7'
+                        active                  = 'false'
+                        opened_at               = '2026-10-30 14:43:23'
+                        resolved_at             = '2026-12-21 15:00:00'
+                        closed_at               = '2026-12-21 16:00:00'
+                        sys_updated_on          = '2026-12-21 16:00:00'
+                        'service_offering.name' = 'AAES North American IT Workspace'
+                        'company.name'          = 'SKIDATA US'
+                        'opened_by.name'        = 'Brenda Shively'
+                        short_description       = 'Microsoft Bookings is returning all invites'
+                    }
+                )
+            }
+            return @()
+        }
+
+        $result = Invoke-SnExtract -Mode Full -Settings $script:TestSettings `
+            -Credential $script:TestCredential -DataRoot $script:TempRoot
+
+        $result.Status | Should -Be 'Success'
+        $rows = @(Import-SnCsv -Path $incidentPath)
+        $closed = @($rows | Where-Object { $_.number -eq 'INC3384276' })
+        $closed.Count | Should -Be 1
+        $closed[0].state | Should -Be 'Closed'
+        $closed[0].resolved_at | Should -Be '2026-12-21 15:00:00'
+
+        $wm = Get-Content -LiteralPath $wmPath -Raw | ConvertFrom-Json
+        $wm.incident | Should -Be '2026-12-21 16:00:00'
+    }
+
+    It 'does not look up missing open tickets during an Incremental extract' {
+        $incidentPath = Join-Path $script:TempRoot 'raw' 'incident.csv'
+        @(
+            [pscustomobject]@{
+                sys_id         = 'inc-missing'
+                number         = 'INC3384276'
+                state          = 'Work in progress'
+                active         = 'true'
+                opened_at      = '2026-10-30 14:43:23'
+                sys_updated_on = '2026-12-10 12:33:39'
+            }
+        ) | Export-Csv -LiteralPath $incidentPath -Encoding utf8
+
+        $wmPath = Join-Path $script:TempRoot 'state' 'watermarks.json'
+        @{
+            incident     = '2026-12-16 08:00:00'
+            sc_req_item  = '2026-12-16 08:00:00'
+            UpdatedAtUtc = '2026-12-16T08:00:00.0000000Z'
+        } | ConvertTo-Json | Set-Content -LiteralPath $wmPath -Encoding utf8
+
+        Mock Get-SnTableRecords -ModuleName SnMetrics -MockWith {
+            param($Table)
+            switch ($Table) {
+                'core_company' { return @() }
+                default { return @() }
+            }
+        }
+        Mock Get-SnAggregateCount { throw 'aggregate count should not run for Incremental' } -ModuleName SnMetrics
+        Mock Get-SnRecordsByIdBatch { return @() } -ModuleName SnMetrics
+
+        $result = Invoke-SnExtract -Mode Incremental -Settings $script:TestSettings `
+            -Credential $script:TestCredential -DataRoot $script:TempRoot
+
+        $result.Status | Should -Be 'Success'
+        $rows = @(Import-SnCsv -Path $incidentPath)
+        $rows.Count | Should -Be 1
+        $rows[0].state | Should -Be 'Work in progress'
+        Should -Invoke Get-SnAggregateCount -ModuleName SnMetrics -Times 0
+    }
 }
