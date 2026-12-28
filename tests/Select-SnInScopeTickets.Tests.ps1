@@ -15,6 +15,7 @@ BeforeAll {
             'SDA Sales US'
             'J. H. Enterprises'
             'Pro-Door & Dock Systems'
+            'Door Doctor Ottawa'
         )
         ServiceOfferingName    = 'AAES North American IT Workspace'
     }
@@ -123,6 +124,31 @@ Describe 'Select-SnInScopeTickets' {
             [pscustomobject]@{
                 sys_id                  = 'keep'
                 'company.name'          = 'Pro-Door Systems'
+                'service_offering.name' = 'AAES North American IT Workspace'
+            }
+        )
+
+        $result = Select-SnInScopeTickets -Tickets $rows -Settings $script:Settings
+        $result.Tickets.Count | Should -Be 1
+        $result.DroppedBsiCount | Should -Be 2
+        $result.Tickets.sys_id | Should -Be @('keep')
+    }
+
+    It 'drops company names that start with or contain Door Doctor Ottawa' {
+        $rows = @(
+            [pscustomobject]@{
+                sys_id                  = 'starts'
+                'company.name'          = 'Door Doctor Ottawa'
+                'service_offering.name' = 'AAES North American IT Workspace'
+            }
+            [pscustomobject]@{
+                sys_id                  = 'contains'
+                'company.name'          = 'Acme door doctor ottawa Ltd'
+                'service_offering.name' = 'AAES North American IT Workspace'
+            }
+            [pscustomobject]@{
+                sys_id                  = 'keep'
+                'company.name'          = 'Door Doctor Toronto'
                 'service_offering.name' = 'AAES North American IT Workspace'
             }
         )
