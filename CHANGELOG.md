@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Full extract looks up stored open incidents and requests that the full download did not return, then updates or drops those rows. Incremental extract, the 1440-minute overlap, merge, and retention are unchanged.
 - Open backlog tickets and Aged backlog tickets list Ticket Number, Assigned To, Priority, State, Opened Date, and Short Description. Priority is centered. Transform writes `ShortDescription` from ServiceNow `short_description`.
 - Ticket Number cells on the report tables open the matching ServiceNow incident or requested item. Transform writes `TicketUrl` from `InstanceUrl`, ticket type, and `TicketKey`.
 - Executive summary Open Backlog and Aged Backlog cards open a ticket list for that count. The list keeps the selected period, ticket type, and priority, and includes still-open tickets opened before the period start.

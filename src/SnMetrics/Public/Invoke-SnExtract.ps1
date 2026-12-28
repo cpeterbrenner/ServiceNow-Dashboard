@@ -262,6 +262,18 @@ function Invoke-SnExtract {
             incident    = @()
             sc_req_item = @()
         }
+        $downloadIds = @{
+            incident    = @()
+            sc_req_item = @()
+        }
+        $downloadCounts = @{
+            incident    = 0
+            sc_req_item = 0
+        }
+        $downloadQueries = @{
+            incident    = ''
+            sc_req_item = ''
+        }
 
         foreach ($table in $ticketTables) {
             $wm = $null
@@ -313,6 +325,13 @@ function Invoke-SnExtract {
                 $fetched[$table] = @(Get-SnTableRecords @clientParams -Table $table -Query $query -Fields $fields)
             }
             Write-SnLog -Level INFO -Message "Fetched $($fetched[$table].Count) $table rows"
+            $downloadCounts[$table] = @($fetched[$table]).Count
+            $downloadIds[$table] = @(
+                $fetched[$table] |
+                    ForEach-Object { [string]$_.sys_id } |
+                    Where-Object { -not [string]::IsNullOrWhiteSpace($_) }
+            )
+            $downloadQueries[$table] = $query
             if ($useListDo) {
                 if ($table -eq 'incident') {
                     $companyFiltered = Select-SnCompanyExcludedRawData `
@@ -406,9 +425,66 @@ function Invoke-SnExtract {
             state_changes    = Join-Path $rawDir 'state_changes.csv'
         }
 
-        $mergedIncidents = Merge-SnRawRecords -Existing (Import-SnCsv -Path $paths.incident) `
+        $existingIncidents = @(Import-SnCsv -Path $paths.incident)
+        $existingReqItems = @(Import-SnCsv -Path $paths.sc_req_item)
+
+        if ($resolvedMode -eq 'Full') {
+            $missingParams = @{
+                Mode                   = 'Full'
+                Settings               = $Settings
+                OpenedByExcludeName    = $openedByExcludeName
+                KeepShortDescription   = $openedByKeepShortDescription
+            }
+            if ($null -ne $Session) { $missingParams['Session'] = $Session }
+            if ($null -ne $Credential) { $missingParams['Credential'] = $Credential }
+
+            $missingIncidents = Update-SnMissingOpenTickets @missingParams -Table incident `
+                -StoredRows $existingIncidents -DownloadedSysIds $downloadIds['incident'] `
+                -DownloadCount ([int]$downloadCounts['incident']) -Query ([string]$downloadQueries['incident'])
+            $missingReqItems = Update-SnMissingOpenTickets @missingParams -Table sc_req_item `
+                -StoredRows $existingReqItems -DownloadedSysIds $downloadIds['sc_req_item'] `
+                -DownloadCount ([int]$downloadCounts['sc_req_item']) -Query ([string]$downloadQueries['sc_req_item'])
+
+            if (@($missingIncidents.RowsToMerge).Count -gt 0) {
+                $fetched['incident'] = @($fetched['incident']) + @($missingIncidents.RowsToMerge)
+            }
+            if (@($missingReqItems.RowsToMerge).Count -gt 0) {
+                $fetched['sc_req_item'] = @($fetched['sc_req_item']) + @($missingReqItems.RowsToMerge)
+            }
+
+            $dropIncidentIds = [System.Collections.Generic.HashSet[string]]::new(
+                [System.StringComparer]::OrdinalIgnoreCase
+            )
+            foreach ($id in @($missingIncidents.DropSysIds)) {
+                if (-not [string]::IsNullOrWhiteSpace([string]$id)) {
+                    [void]$dropIncidentIds.Add([string]$id)
+                }
+            }
+            $dropReqIds = [System.Collections.Generic.HashSet[string]]::new(
+                [System.StringComparer]::OrdinalIgnoreCase
+            )
+            foreach ($id in @($missingReqItems.DropSysIds)) {
+                if (-not [string]::IsNullOrWhiteSpace([string]$id)) {
+                    [void]$dropReqIds.Add([string]$id)
+                }
+            }
+            $existingIncidents = @(
+                $existingIncidents | Where-Object {
+                    $id = [string]$_.sys_id
+                    [string]::IsNullOrWhiteSpace($id) -or -not $dropIncidentIds.Contains($id)
+                }
+            )
+            $existingReqItems = @(
+                $existingReqItems | Where-Object {
+                    $id = [string]$_.sys_id
+                    [string]::IsNullOrWhiteSpace($id) -or -not $dropReqIds.Contains($id)
+                }
+            )
+        }
+
+        $mergedIncidents = Merge-SnRawRecords -Existing $existingIncidents `
             -Incoming $fetched['incident']
-        $mergedReqItems = Merge-SnRawRecords -Existing (Import-SnCsv -Path $paths.sc_req_item) `
+        $mergedReqItems = Merge-SnRawRecords -Existing $existingReqItems `
             -Incoming $fetched['sc_req_item']
         $mergedTasks = Merge-SnRawRecords -Existing (Import-SnCsv -Path $paths.sc_task) `
             -Incoming $tasks
