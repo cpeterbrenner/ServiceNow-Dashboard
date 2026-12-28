@@ -14,6 +14,7 @@ BeforeAll {
             'Mar-Lin Distributing'
             'SDA Sales US'
             'J. H. Enterprises'
+            'Pro-Door & Dock Systems'
         )
         ServiceOfferingName    = 'AAES North American IT Workspace'
     }
@@ -105,6 +106,31 @@ Describe 'Select-SnInScopeTickets' {
         $result.Tickets.Count | Should -Be 1
         $result.DroppedBsiCount | Should -Be 2
         $result.Tickets.sys_id | Should -Be @('keep-pds')
+    }
+
+    It 'drops company names that start with or contain Pro-Door & Dock Systems' {
+        $rows = @(
+            [pscustomobject]@{
+                sys_id                  = 'starts'
+                'company.name'          = 'Pro-Door & Dock Systems'
+                'service_offering.name' = 'AAES North American IT Workspace'
+            }
+            [pscustomobject]@{
+                sys_id                  = 'contains'
+                'company.name'          = 'Acme pro-door & dock systems Inc'
+                'service_offering.name' = 'AAES North American IT Workspace'
+            }
+            [pscustomobject]@{
+                sys_id                  = 'keep'
+                'company.name'          = 'Pro-Door Systems'
+                'service_offering.name' = 'AAES North American IT Workspace'
+            }
+        )
+
+        $result = Select-SnInScopeTickets -Tickets $rows -Settings $script:Settings
+        $result.Tickets.Count | Should -Be 1
+        $result.DroppedBsiCount | Should -Be 2
+        $result.Tickets.sys_id | Should -Be @('keep')
     }
 
     It 'drops tickets opened by Guest Guest' {

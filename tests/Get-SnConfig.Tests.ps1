@@ -41,7 +41,8 @@ Describe 'Get-SnConfig' {
         $contains | Should -Contain 'Mar-Lin Distributing'
         $contains | Should -Contain 'SDA Sales US'
         $contains | Should -Contain 'J. H. Enterprises'
-        $contains.Count | Should -Be 7
+        $contains | Should -Contain 'Pro-Door & Dock Systems'
+        $contains.Count | Should -Be 8
         $config.Settings.FirstResponseSourceOrder.Count | Should -Be 3
         $config.Targets.Count | Should -Be 10
         $config.Holidays.Count | Should -BeGreaterThan 0
