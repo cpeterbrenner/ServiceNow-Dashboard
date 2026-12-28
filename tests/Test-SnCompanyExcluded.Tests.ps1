@@ -14,6 +14,8 @@ BeforeAll {
             'Mar-Lin Distributing'
             'SDA Sales US'
             'J. H. Enterprises'
+            'Pro-Door & Dock Systems'
+            'Door Doctor Ottawa'
         )
     }
 }
@@ -43,6 +45,8 @@ Describe 'Test-SnCompanyExcluded' {
             @{ Starts = 'Mar-Lin Distributing'; Contains = 'Mar-Lin Distributing Co'; Mixed = 'MAR-LIN DISTRIBUTING' }
             @{ Starts = 'SDA Sales US'; Contains = 'SDA Sales US West'; Mixed = 'sda sales us' }
             @{ Starts = 'J. H. Enterprises'; Contains = 'J. H. Enterprises Ltd'; Mixed = 'j. h. enterprises' }
+            @{ Starts = 'Pro-Door & Dock Systems'; Contains = 'Acme Pro-Door & Dock Systems Inc'; Mixed = 'pro-door & dock systems' }
+            @{ Starts = 'Door Doctor Ottawa'; Contains = 'Acme Door Doctor Ottawa Ltd'; Mixed = 'door doctor ottawa' }
         )
         foreach ($case in $cases) {
             Test-SnCompanyExcluded -CompanyName $case.Starts -Settings $script:Settings | Should -BeTrue

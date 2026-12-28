@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Tickets whose company name starts with or contains `Pro-Door & Dock Systems` or `Door Doctor Ottawa` are excluded everywhere through `CompanyExcludeContains`.
 - Guest Guest tickets stay excluded, except tickets whose short description contains `BSP New Hire Equipment Request`. REST queries keep that exception inside the same scope filters. Extract, transform, and reconciliation apply the same rule.
 - Browser list.do extract no longer applies `company.nameNOT LIKE` filters, which dropped tickets with an empty company. Extract now drops excluded companies after download and keeps empty company, so Guest Guest BSP New Hire tickets with no company are loaded.
 - Operations queue no longer shows the Tickets Created and Tickets Resolved cards. Aged On Hold fills that space and lists Ticket Number, Assigned To, Priority, State, Opened Date, BD Since Update, and Short Description.
