@@ -22,6 +22,71 @@ const SCHEMA = {
 };
 
 const MEASURES = '_Measures';
+const TITLE_FONT_COLOR = {
+  solid: { color: { expr: { Literal: { Value: "'#0B1D47'" } } } },
+};
+
+function literal(value) {
+  return { expr: { Literal: { Value: value } } };
+}
+
+function solidColor(hex) {
+  return { solid: { color: literal(`'${hex}'`) } };
+}
+
+// White card, thin light border, rounded corners, and a light gray shadow.
+// Titles stay Deep Blue and sit inside the card at the top left.
+function cardChrome() {
+  return {
+    background: [
+      {
+        properties: {
+          show: literal('true'),
+          color: solidColor('#FFFFFF'),
+          transparency: literal('0D'),
+        },
+      },
+    ],
+    border: [
+      {
+        properties: {
+          show: literal('true'),
+          color: solidColor('#E8E8E8'),
+          width: literal('1D'),
+          radius: literal('8D'),
+        },
+      },
+    ],
+    dropShadow: [
+      {
+        properties: {
+          show: literal('true'),
+          color: solidColor('#A6A6A6'),
+          transparency: literal('65D'),
+          position: literal("'Outer'"),
+          preset: literal("'BottomRight'"),
+        },
+      },
+    ],
+  };
+}
+
+function withCardChrome(visualContainerObjects, { alignTitle = false } = {}) {
+  const next = { ...visualContainerObjects, ...cardChrome() };
+  if (alignTitle && next.title?.[0]?.properties) {
+    next.title = [
+      {
+        ...next.title[0],
+        properties: {
+          ...next.title[0].properties,
+          alignment: literal("'left'"),
+          fontColor: TITLE_FONT_COLOR,
+        },
+      },
+    ];
+  }
+  return next;
+}
 
 function hex(n) {
   return crypto.randomBytes(n).toString('hex');
@@ -111,11 +176,12 @@ function cardVisual(name, measureNames, position) {
           },
         ],
       },
-      visualContainerObjects: {
+      visualContainerObjects: withCardChrome({
         title: [
           {
             properties: {
               show: { expr: { Literal: { Value: 'false' } } },
+              fontColor: { solid: { color: { expr: { Literal: { Value: "'#0B1D47'" } } } } },
             },
           },
         ],
@@ -129,7 +195,7 @@ function cardVisual(name, measureNames, position) {
             },
           },
         ],
-      },
+      }),
     },
   };
 }
@@ -163,7 +229,7 @@ function dropdownSlicer(name, entity, property, header, position) {
           },
         ],
       },
-      visualContainerObjects: {
+      visualContainerObjects: withCardChrome({
         padding: [
           {
             properties: {
@@ -174,7 +240,14 @@ function dropdownSlicer(name, entity, property, header, position) {
             },
           },
         ],
-      },
+        title: [
+          {
+            properties: {
+              fontColor: TITLE_FONT_COLOR,
+            },
+          },
+        ],
+      }),
     },
   };
 }
@@ -246,7 +319,7 @@ function betweenDateSlicer(name, position) {
           },
         ],
       },
-      visualContainerObjects: {
+      visualContainerObjects: withCardChrome({
         padding: [
           {
             properties: {
@@ -257,7 +330,14 @@ function betweenDateSlicer(name, position) {
             },
           },
         ],
-      },
+        title: [
+          {
+            properties: {
+              fontColor: TITLE_FONT_COLOR,
+            },
+          },
+        ],
+      }),
     },
     filterConfig: {
       filters: [periodSlicerLatestDataFilter(hex(10))],
@@ -272,6 +352,7 @@ function lineChart(name, categoryEntity, categoryProp, measures, position, title
         properties: {
           show: { expr: { Literal: { Value: 'true' } } },
           text: { expr: { Literal: { Value: `'${title}'` } } },
+          fontColor: TITLE_FONT_COLOR,
         },
       },
     ],
@@ -300,7 +381,7 @@ function lineChart(name, categoryEntity, categoryProp, measures, position, title
         },
       },
       drillFilterOtherVisuals: true,
-      visualContainerObjects,
+      visualContainerObjects: withCardChrome(visualContainerObjects, { alignTitle: true }),
     },
   };
 }
@@ -321,16 +402,17 @@ function clusteredColumn(name, categoryEntity, categoryProp, measures, position,
         },
       },
       drillFilterOtherVisuals: true,
-      visualContainerObjects: {
+      visualContainerObjects: withCardChrome({
         title: [
           {
             properties: {
               show: { expr: { Literal: { Value: 'true' } } },
               text: { expr: { Literal: { Value: `'${title}'` } } },
+              fontColor: TITLE_FONT_COLOR,
             },
           },
         ],
-      },
+      }, { alignTitle: true }),
     },
   };
 }
@@ -354,16 +436,17 @@ function stackedArea(name, categoryEntity, categoryProp, seriesEntity, seriesPro
         },
       },
       drillFilterOtherVisuals: true,
-      visualContainerObjects: {
+      visualContainerObjects: withCardChrome({
         title: [
           {
             properties: {
               show: { expr: { Literal: { Value: 'true' } } },
               text: { expr: { Literal: { Value: `'${title}'` } } },
+              fontColor: TITLE_FONT_COLOR,
             },
           },
         ],
-      },
+      }, { alignTitle: true }),
     },
   };
 }
@@ -393,16 +476,17 @@ function barChart(name, categoryEntity, categoryProp, measure, position, title) 
         },
       },
       drillFilterOtherVisuals: true,
-      visualContainerObjects: {
+      visualContainerObjects: withCardChrome({
         title: [
           {
             properties: {
               show: { expr: { Literal: { Value: 'true' } } },
               text: { expr: { Literal: { Value: `'${title}'` } } },
+              fontColor: TITLE_FONT_COLOR,
             },
           },
         ],
-      },
+      }, { alignTitle: true }),
     },
   };
 }
@@ -424,16 +508,17 @@ function scatterChart(name, position, title) {
           Size: { projections: [measureProj('Agent Resolved (Window)')] },
         },
       },
-      visualContainerObjects: {
+      visualContainerObjects: withCardChrome({
         title: [
           {
             properties: {
               show: { expr: { Literal: { Value: 'true' } } },
               text: { expr: { Literal: { Value: `'${title}'` } } },
+              fontColor: TITLE_FONT_COLOR,
             },
           },
         ],
-      },
+      }, { alignTitle: true }),
     },
   };
 }
@@ -478,6 +563,52 @@ function withTicketLinks(projections) {
   };
 }
 
+function openTicketRowColor(property, measure, metadata) {
+  return {
+    properties: {
+      [property]: {
+        solid: {
+          color: {
+            expr: {
+              Measure: {
+                Expression: { SourceRef: { Entity: MEASURES } },
+                Property: measure,
+              },
+            },
+          },
+        },
+      },
+    },
+    selector: {
+      data: [{ dataViewWildcard: { matchingOption: 1 } }],
+      metadata,
+    },
+  };
+}
+
+function withOpenTicketRowColors(visual, fontMeasure, backMeasure) {
+  const projections = visual.visual.query.queryState.Values.projections;
+  for (const measure of [fontMeasure, backMeasure]) {
+    const queryRef = `${MEASURES}.${measure}`;
+    if (!projections.some((projection) => projection.queryRef === queryRef)) {
+      projections.push(measureProj(measure));
+    }
+  }
+  if (!visual.visual.objects.values) visual.visual.objects.values = [];
+  for (const projection of projections) {
+    visual.visual.objects.values.push(openTicketRowColor('fontColor', fontMeasure, projection.queryRef));
+    visual.visual.objects.values.push(openTicketRowColor('backColor', backMeasure, projection.queryRef));
+  }
+  if (!visual.visual.objects.columnWidth) visual.visual.objects.columnWidth = [];
+  for (const measure of [fontMeasure, backMeasure]) {
+    visual.visual.objects.columnWidth.push({
+      properties: { value: { expr: { Literal: { Value: '0D' } } } },
+      selector: { metadata: `${MEASURES}.${measure}` },
+    });
+  }
+  return visual;
+}
+
 function tableEx(name, projections, position, title) {
   const linked = withTicketLinks(projections);
   const objects = {
@@ -505,16 +636,17 @@ function tableEx(name, projections, position, title) {
         },
       },
       objects,
-      visualContainerObjects: {
+      visualContainerObjects: withCardChrome({
         title: [
           {
             properties: {
               show: { expr: { Literal: { Value: 'true' } } },
               text: { expr: { Literal: { Value: `'${title}'` } } },
+              fontColor: TITLE_FONT_COLOR,
             },
           },
         ],
-      },
+      }, { alignTitle: true }),
     },
   };
 }
@@ -589,15 +721,56 @@ function pivotTable(name, rowProj, valueMeasure, position, title) {
           },
         ],
       },
-      visualContainerObjects: {
+      visualContainerObjects: withCardChrome({
         title: [
           {
             properties: {
               show: { expr: { Literal: { Value: 'true' } } },
               text: { expr: { Literal: { Value: `'${title}'` } } },
+              fontColor: TITLE_FONT_COLOR,
             },
           },
         ],
+      }, { alignTitle: true }),
+    },
+  };
+}
+
+function pageTitle(name) {
+  return {
+    $schema: SCHEMA.visual,
+    name,
+    position: { x: 16, y: 8, z: 0, height: 28, width: 960, tabOrder: 0 },
+    visual: {
+      visualType: 'textbox',
+      objects: {
+        general: [
+          {
+            properties: {
+              paragraphs: [
+                {
+                  textRuns: [
+                    {
+                      value: 'ServiceNow Metrics',
+                      textStyle: {
+                        fontFamily: 'DIN',
+                        fontSize: '20px',
+                        fontWeight: 'bold',
+                        color: '#0B1D47',
+                      },
+                    },
+                  ],
+                },
+              ],
+            },
+          },
+        ],
+      },
+      visualContainerObjects: {
+        background: [{ properties: { show: { expr: { Literal: { Value: 'false' } } } } }],
+        title: [{ properties: { show: { expr: { Literal: { Value: 'false' } } } } }],
+        visualHeader: [{ properties: { show: { expr: { Literal: { Value: 'false' } } } } }],
+        border: [{ properties: { show: { expr: { Literal: { Value: 'false' } } } } }],
       },
     },
   };
@@ -605,9 +778,10 @@ function pivotTable(name, rowProj, valueMeasure, position, title) {
 
 function sharedChrome(z0 = 1000) {
   return [
+    pageTitle(visualId()),
     betweenDateSlicer(visualId(), {
       x: 16,
-      y: 8,
+      y: 40,
       z: z0,
       width: 280,
       height: 104,
@@ -615,7 +789,7 @@ function sharedChrome(z0 = 1000) {
     }),
     dropdownSlicer(visualId(), 'FactTicket', 'TicketType', 'Ticket type', {
       x: 312,
-      y: 8,
+      y: 40,
       z: z0 + 1000,
       width: 160,
       height: 80,
@@ -623,7 +797,7 @@ function sharedChrome(z0 = 1000) {
     }),
     dropdownSlicer(visualId(), 'FactTicket', 'Priority', 'Priority', {
       x: 488,
-      y: 8,
+      y: 40,
       z: z0 + 2000,
       width: 120,
       height: 80,
@@ -631,7 +805,7 @@ function sharedChrome(z0 = 1000) {
     }),
     cardVisual(visualId(), ['Data As Of'], {
       x: 1000,
-      y: 8,
+      y: 40,
       z: z0 + 3000,
       width: 264,
       height: 80,
@@ -731,14 +905,14 @@ function buildPages() {
           { measure: 'Aged Backlog (over 10 bd)', display: 'Aged Backlog (over 10 BD)' },
           'Reopen Rate %',
         ],
-        { x: 16, y: 120, z: 5000, width: 1248, height: 112, tabOrder: 5000 },
+        { x: 16, y: 152, z: 5000, width: 1248, height: 112, tabOrder: 5000 },
       ),
       lineChart(
         visualId(),
         'DimDate',
         'MonthStart',
         ['Resolve Target Met %', 'FCR %'],
-        { x: 16, y: 248, z: 6000, width: 616, height: 400, tabOrder: 6000 },
+        { x: 16, y: 280, z: 6000, width: 616, height: 400, tabOrder: 6000 },
         'Compliance & FCR trend',
       ),
       clusteredColumn(
@@ -746,7 +920,7 @@ function buildPages() {
         'DimDate',
         'MonthStart',
         ['Tickets Created', 'Tickets Resolved', 'Net Flow'],
-        { x: 648, y: 248, z: 7000, width: 616, height: 400, tabOrder: 7000 },
+        { x: 648, y: 280, z: 7000, width: 616, height: 400, tabOrder: 7000 },
         'Volume',
         'Month',
       ),
@@ -764,43 +938,51 @@ function buildPages() {
           visualId(),
           columnProj('FactTicket', 'Priority'),
           'Open Backlog',
-          { x: 16, y: 120, z: 5000, width: 400, height: 280, tabOrder: 5000 },
+          { x: 16, y: 152, z: 5000, width: 400, height: 280, tabOrder: 5000 },
           'Open by Priority',
         ),
         'Open Backlog',
         'Descending',
       ),
       sortByColumn(
-        tableEx(
-          visualId(),
-          [
-            columnProj('FactTicket', 'TicketNumber', 'Ticket Number'),
-            columnProj('FactTicket', 'Priority'),
-            columnProj('FactTicket', 'AssignedToName', 'Assigned To'),
-            columnProj('FactTicket', 'ResolveVsTargetPct', 'Resolve vs Target Pct'),
-            columnProj('FactTicket', 'OpenedDate', 'Opened Date'),
-            columnProj('FactTicket', 'State'),
-          ],
-          { x: 432, y: 120, z: 6000, width: 832, height: 280, tabOrder: 6000 },
-          'At Risk / Open Tickets',
+        withOpenTicketRowColors(
+          tableEx(
+            visualId(),
+            [
+              columnProj('FactTicket', 'TicketNumber', 'Ticket Number'),
+              columnProj('FactTicket', 'Priority'),
+              columnProj('FactTicket', 'AssignedToName', 'Assigned To'),
+              columnProj('FactTicket', 'ResolveVsTargetPct', 'Resolve vs Target Pct'),
+              columnProj('FactTicket', 'OpenedDate', 'Opened Date'),
+              columnProj('FactTicket', 'State'),
+            ],
+            { x: 432, y: 152, z: 6000, width: 832, height: 280, tabOrder: 6000 },
+            'At Risk / Open Tickets',
+          ),
+          'Open Ticket Row Font Color',
+          'Open Ticket Row Back Color',
         ),
         'FactTicket',
         'ResolveVsTargetPct',
         'Ascending',
       ),
-      tableEx(
-        visualId(),
-        [
-          columnProj('FactTicket', 'TicketNumber', 'Ticket Number'),
-          columnProj('FactTicket', 'AssignedToName', 'Assigned To'),
-          columnProj('FactTicket', 'Priority'),
-          columnProj('FactTicket', 'State'),
-          columnProj('FactTicket', 'OpenedDate', 'Opened Date'),
-          columnProj('FactTicket', 'BusinessDaysSinceUpdate', 'BD Since Update'),
-          columnProj('FactTicket', 'ShortDescription', 'Short Description'),
-        ],
-        { x: 16, y: 416, z: 7000, width: 1248, height: 288, tabOrder: 7000 },
-        'Aged On Hold',
+      withOpenTicketRowColors(
+        tableEx(
+          visualId(),
+          [
+            columnProj('FactTicket', 'TicketNumber', 'Ticket Number'),
+            columnProj('FactTicket', 'AssignedToName', 'Assigned To'),
+            columnProj('FactTicket', 'Priority'),
+            columnProj('FactTicket', 'State'),
+            columnProj('FactTicket', 'OpenedDate', 'Opened Date'),
+            columnProj('FactTicket', 'BusinessDaysSinceUpdate', 'BD Since Update'),
+            columnProj('FactTicket', 'ShortDescription', 'Short Description'),
+          ],
+          { x: 16, y: 448, z: 7000, width: 1248, height: 264, tabOrder: 7000 },
+          'Aged On Hold',
+        ),
+        'Open Ticket Row Font Color',
+        'Open Ticket Row Back Color',
       ),
     ];
     pages.push(writePage(id, 'Operations queue', visuals));
@@ -824,7 +1006,7 @@ function buildPages() {
             columnProj('FactTicket', 'OpenedDate', 'Opened Date'),
             columnProj('FactTicket', 'BusinessDaysSinceUpdate', 'Business Days Since Update'),
           ],
-          { x: 16, y: 120, z: 5000, width: 1248, height: 584, tabOrder: 5000 },
+          { x: 16, y: 152, z: 5000, width: 1248, height: 560, tabOrder: 5000 },
           'Open VIP tickets',
         ),
         'FactTicket',
@@ -842,7 +1024,7 @@ function buildPages() {
       ...sharedChrome(),
       dropdownSlicer(visualId(), 'ScoreWindow', 'Days', 'Score window', {
         x: 624,
-        y: 8,
+        y: 40,
         z: 4500,
         width: 140,
         height: 80,
@@ -867,13 +1049,13 @@ function buildPages() {
               measureProj('Agent Resolved (Window)'),
               measureProj('Rank Status'),
             ],
-            { x: 16, y: 120, z: 5000, width: 800, height: 576, tabOrder: 5000 },
+            { x: 16, y: 152, z: 5000, width: 800, height: 560, tabOrder: 5000 },
             'Leaderboard',
           ),
           'Agent Rank',
         ),
       ),
-      scatterChart(visualId(), { x: 832, y: 120, z: 6000, width: 432, height: 576, tabOrder: 6000 }, 'Resolve vs reopen'),
+      scatterChart(visualId(), { x: 832, y: 152, z: 6000, width: 432, height: 560, tabOrder: 6000 }, 'Resolve vs reopen'),
     ];
     pages.push(writePage(id, 'Agent leaderboard', visuals));
   }
@@ -885,7 +1067,7 @@ function buildPages() {
       ...sharedChrome(),
       dropdownSlicer(visualId(), 'DimAgent', 'AgentName', 'Agent', {
         x: 624,
-        y: 8,
+        y: 40,
         z: 4500,
         width: 200,
         height: 80,
@@ -901,14 +1083,14 @@ function buildPages() {
           'Agent Reopen Rate %',
           'Composite Score',
         ],
-        { x: 16, y: 120, z: 5000, width: 1248, height: 112, tabOrder: 5000 },
+        { x: 16, y: 152, z: 5000, width: 1248, height: 112, tabOrder: 5000 },
       ),
       lineChart(
         visualId(),
         'DimDate',
         'WeekStart',
         ['Composite Score'],
-        { x: 16, y: 248, z: 6000, width: 616, height: 280, tabOrder: 6000 },
+        { x: 16, y: 280, z: 6000, width: 616, height: 280, tabOrder: 6000 },
         'Composite Trend',
         'Composite Score by Week',
       ),
@@ -917,7 +1099,7 @@ function buildPages() {
         'FactTicket',
         'Category',
         'Agent Resolved',
-        { x: 648, y: 248, z: 7000, width: 616, height: 280, tabOrder: 7000 },
+        { x: 648, y: 280, z: 7000, width: 616, height: 280, tabOrder: 7000 },
         'Category mix',
       ),
       sortByColumn(
@@ -931,7 +1113,7 @@ function buildPages() {
             columnProj('FactTicket', 'ResolveVsTargetPct', 'Resolve Vs Target Pct'),
             columnProj('FactTicket', 'OpenedDate'),
           ],
-          { x: 16, y: 544, z: 8000, width: 1248, height: 160, tabOrder: 8000 },
+          { x: 16, y: 576, z: 8000, width: 1248, height: 136, tabOrder: 8000 },
           'Open queue',
         ),
         'FactTicket',
@@ -954,7 +1136,7 @@ function buildPages() {
         'FactTicket',
         'ContactType',
         'Tickets Created',
-        { x: 16, y: 120, z: 5000, width: 616, height: 280, tabOrder: 5000 },
+        { x: 16, y: 152, z: 5000, width: 616, height: 280, tabOrder: 5000 },
         'Channel volume',
       ),
       barChart(
@@ -962,7 +1144,7 @@ function buildPages() {
         'FactTicket',
         'Category',
         'Tickets Created',
-        { x: 648, y: 120, z: 6000, width: 616, height: 280, tabOrder: 6000 },
+        { x: 648, y: 152, z: 6000, width: 616, height: 280, tabOrder: 6000 },
         'Top categories',
       ),
       lineChart(
@@ -970,7 +1152,7 @@ function buildPages() {
         'DimDate',
         'MonthStart',
         ['Shift-left %'],
-        { x: 16, y: 416, z: 7000, width: 616, height: 288, tabOrder: 7000 },
+        { x: 16, y: 448, z: 7000, width: 616, height: 264, tabOrder: 7000 },
         'Shift-left %',
       ),
       tableEx(
@@ -981,7 +1163,7 @@ function buildPages() {
           columnProj('FactTicket', 'OpenedDate', 'Opened Date'),
           columnProj('FactTicket', 'Category'),
         ],
-        { x: 648, y: 416, z: 8000, width: 616, height: 288, tabOrder: 8000 },
+        { x: 648, y: 448, z: 8000, width: 616, height: 264, tabOrder: 8000 },
         'Callers',
       ),
     ];
@@ -1000,7 +1182,7 @@ function buildPages() {
             columnProj('DimMeasureDictionary', 'Measure'),
             columnProj('DimMeasureDictionary', 'Definition'),
           ],
-          { x: 16, y: 120, z: 5000, width: 1248, height: 584, tabOrder: 5000 },
+          { x: 16, y: 152, z: 5000, width: 1248, height: 560, tabOrder: 5000 },
           'Measure definitions',
         ),
         'DimMeasureDictionary',
@@ -1019,7 +1201,7 @@ function buildPages() {
       cardVisual(
         visualId(),
         ['Missing First Response Source', 'No Company Count', 'Recon Fail Count'],
-        { x: 16, y: 120, z: 5000, width: 1248, height: 96, tabOrder: 5000 },
+        { x: 16, y: 152, z: 5000, width: 1248, height: 96, tabOrder: 5000 },
       ),
       tableEx(
         visualId(),
@@ -1031,7 +1213,7 @@ function buildPages() {
           columnProj('RunLog', 'Status'),
           columnProj('RunLog', 'WatermarkUtc'),
         ],
-        { x: 16, y: 232, z: 6000, width: 616, height: 472, tabOrder: 6000 },
+        { x: 16, y: 264, z: 6000, width: 616, height: 448, tabOrder: 6000 },
         'Run history',
       ),
       tableEx(
@@ -1047,7 +1229,7 @@ function buildPages() {
           columnProj('Reconciliation', 'DiffPct'),
           columnProj('Reconciliation', 'Message'),
         ],
-        { x: 648, y: 232, z: 7000, width: 616, height: 472, tabOrder: 7000 },
+        { x: 648, y: 264, z: 7000, width: 616, height: 448, tabOrder: 7000 },
         'Reconciliation',
       ),
     ];

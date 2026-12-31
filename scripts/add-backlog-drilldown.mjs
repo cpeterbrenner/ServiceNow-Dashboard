@@ -192,7 +192,7 @@ function ticketTable(name, measure, title) {
   return {
     $schema: 'https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json',
     name,
-    position: { x: 16, y: 208, z: 5000, height: 496, width: 1248, tabOrder: 5000 },
+    position: { x: 16, y: 240, z: 5000, height: 472, width: 1248, tabOrder: 5000 },
     visual: {
       visualType: 'tableEx',
       query: {
@@ -206,6 +206,8 @@ function ticketTable(name, measure, title) {
               columnProj('OpenedDate', 'Opened Date'),
               columnProj('ShortDescription', 'Short Description'),
               measureProj(measure),
+              measureProj('Open Backlog Detail Row Font Color'),
+              measureProj('Open Backlog Detail Row Back Color'),
             ],
           },
         },
@@ -262,6 +264,58 @@ function ticketTable(name, measure, title) {
               metadata: 'FactBacklogDetail.TicketNumber',
             },
           },
+          ...[
+            'FactBacklogDetail.TicketNumber',
+            'FactBacklogDetail.AssignedToName',
+            'FactBacklogDetail.Priority',
+            'FactBacklogDetail.State',
+            'FactBacklogDetail.OpenedDate',
+            'FactBacklogDetail.ShortDescription',
+            `_Measures.${measure}`,
+            '_Measures.Open Backlog Detail Row Font Color',
+            '_Measures.Open Backlog Detail Row Back Color',
+          ].flatMap((metadata) => [
+            {
+              properties: {
+                fontColor: {
+                  solid: {
+                    color: {
+                      expr: {
+                        Measure: {
+                          Expression: { SourceRef: { Entity: '_Measures' } },
+                          Property: 'Open Backlog Detail Row Font Color',
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+              selector: {
+                data: [{ dataViewWildcard: { matchingOption: 1 } }],
+                metadata,
+              },
+            },
+            {
+              properties: {
+                backColor: {
+                  solid: {
+                    color: {
+                      expr: {
+                        Measure: {
+                          Expression: { SourceRef: { Entity: '_Measures' } },
+                          Property: 'Open Backlog Detail Row Back Color',
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+              selector: {
+                data: [{ dataViewWildcard: { matchingOption: 1 } }],
+                metadata,
+              },
+            },
+          ]),
         ],
         columnFormatting: [
           {
@@ -277,6 +331,14 @@ function ticketTable(name, measure, title) {
             properties: { value: literal('0D') },
             selector: { metadata: `_Measures.${measure}` },
           },
+          {
+            properties: { value: literal('0D') },
+            selector: { metadata: '_Measures.Open Backlog Detail Row Font Color' },
+          },
+          {
+            properties: { value: literal('0D') },
+            selector: { metadata: '_Measures.Open Backlog Detail Row Back Color' },
+          },
         ],
       },
       visualContainerObjects: {
@@ -285,12 +347,41 @@ function ticketTable(name, measure, title) {
             properties: {
               show: literal('true'),
               text: literal(`'${title}'`),
-              fontColor: { solid: { color: literal("'#09C3F1'") } },
+              alignment: literal("'left'"),
+              fontColor: { solid: { color: literal("'#0B1D47'") } },
             },
           },
         ],
-        background: [{ properties: { color: { solid: { color: literal("'#FFFFFF'") } } } }],
-        border: [{ properties: { color: { solid: { color: literal("'#96908A'") } } } }],
+        background: [
+          {
+            properties: {
+              show: literal('true'),
+              color: { solid: { color: literal("'#FFFFFF'") } },
+              transparency: literal('0D'),
+            },
+          },
+        ],
+        border: [
+          {
+            properties: {
+              show: literal('true'),
+              color: { solid: { color: literal("'#E8E8E8'") } },
+              width: literal('1D'),
+              radius: literal('8D'),
+            },
+          },
+        ],
+        dropShadow: [
+          {
+            properties: {
+              show: literal('true'),
+              color: { solid: { color: literal("'#A6A6A6'") } },
+              transparency: literal('65D'),
+              position: literal("'Outer'"),
+              preset: literal("'BottomRight'"),
+            },
+          },
+        ],
       },
       drillFilterOtherVisuals: true,
     },
@@ -305,6 +396,7 @@ function writeDrillPage(execPage, sources, pageName, displayName, ids, measure, 
   page.visibility = 'HiddenInViewMode';
   writeJson(path.join(pagesRoot, pageName, 'page.json'), page);
 
+  cloneVisual(sources.title, pageName, ids.title);
   cloneVisual(sources.period, pageName, ids.period, (visual) => {
     visual.visual.syncGroup = { groupName: 'PeriodSync', fieldChanges: true, filterChanges: true };
   });
@@ -316,7 +408,7 @@ function writeDrillPage(execPage, sources, pageName, displayName, ids, measure, 
   });
   cloneVisual(sources.dataAsOf, pageName, ids.dataAsOf);
   cloneVisual(sources.dataAsOf, pageName, ids.count, (visual) => {
-    visual.position = { x: 16, y: 120, z: 4600, height: 80, width: 280, tabOrder: 4600 };
+    visual.position = { x: 16, y: 152, z: 4600, height: 80, width: 280, tabOrder: 4600 };
     const projection = visual.visual.query.queryState.Data.projections[0];
     projection.field.Measure.Property = measure === 'Open Backlog Detail Ticket' ? 'Open Backlog' : 'Aged Backlog (over 10 bd)';
     projection.queryRef = `_Measures.${projection.field.Measure.Property}`;
@@ -327,7 +419,7 @@ function writeDrillPage(execPage, sources, pageName, displayName, ids, measure, 
     visualPath(pageName, ids.back),
     actionButton(
       ids.back,
-      { x: 872, y: 28, z: 4500, height: 40, width: 112, tabOrder: 4500 },
+      { x: 872, y: 60, z: 4500, height: 40, width: 112, tabOrder: 4500 },
       {
         show: literal('true'),
         type: literal("'Back'"),
@@ -344,6 +436,7 @@ const period = findVisual(execPage, (visual) => visual.visual?.query?.queryState
 const ticketType = findVisual(execPage, (visual) => visual.visual?.query?.queryState?.Values?.projections?.[0]?.queryRef === 'FactTicket.TicketType');
 const priority = findVisual(execPage, (visual) => visual.visual?.query?.queryState?.Values?.projections?.[0]?.queryRef === 'FactTicket.Priority');
 const dataAsOf = findVisual(execPage, (visual) => visual.visual?.query?.queryState?.Data?.projections?.[0]?.queryRef === '_Measures.Data As Of');
+const title = findVisual(execPage, (visual) => visual.visual?.visualType === 'textbox' && visual.visual?.objects?.general?.[0]?.properties?.paragraphs?.[0]?.textRuns?.[0]?.value === 'ServiceNow Metrics');
 const headline = findVisual(execPage, (visual) => visual.visual?.visualType === 'cardVisual' && visual.visual?.query?.queryState?.Data?.projections?.some((proj) => proj.queryRef === '_Measures.Open Backlog'));
 
 addSync(execPage, period.name, 'PeriodSync');
@@ -379,8 +472,9 @@ writeJson(
   ),
 );
 
-const sources = { period, ticketType, priority, dataAsOf };
+const sources = { title, period, ticketType, priority, dataAsOf };
 writeDrillPage(execPage, sources, openPage, 'Open backlog tickets', {
+  title: 'c0a1b2c3d4e5f6071902',
   period: 'd10c0e00000000000011',
   ticketType: 'd10c0e00000000000012',
   priority: 'd10c0e00000000000013',
@@ -391,6 +485,7 @@ writeDrillPage(execPage, sources, openPage, 'Open backlog tickets', {
 }, 'Open Backlog Detail Ticket', 'Open Backlog', 'Open backlog tickets');
 
 writeDrillPage(execPage, sources, agedPage, 'Aged backlog tickets', {
+  title: 'c0a1b2c3d4e5f6071903',
   period: 'd10c0e00000000000021',
   ticketType: 'd10c0e00000000000022',
   priority: 'd10c0e00000000000023',
