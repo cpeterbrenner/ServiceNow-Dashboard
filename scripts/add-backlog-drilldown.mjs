@@ -285,7 +285,7 @@ function ticketTable(name, measure, title) {
             properties: {
               show: literal('true'),
               text: literal(`'${title}'`),
-              fontColor: { solid: { color: literal("'#09C3F1'") } },
+              fontColor: { solid: { color: literal("'#0B1D47'") } },
             },
           },
         ],

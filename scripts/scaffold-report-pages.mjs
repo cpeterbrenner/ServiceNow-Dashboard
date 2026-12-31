@@ -22,6 +22,9 @@ const SCHEMA = {
 };
 
 const MEASURES = '_Measures';
+const TITLE_FONT_COLOR = {
+  solid: { color: { expr: { Literal: { Value: "'#0B1D47'" } } } },
+};
 
 function hex(n) {
   return crypto.randomBytes(n).toString('hex');
@@ -175,6 +178,13 @@ function dropdownSlicer(name, entity, property, header, position) {
             },
           },
         ],
+        title: [
+          {
+            properties: {
+              fontColor: TITLE_FONT_COLOR,
+            },
+          },
+        ],
       },
     },
   };
@@ -258,6 +268,13 @@ function betweenDateSlicer(name, position) {
             },
           },
         ],
+        title: [
+          {
+            properties: {
+              fontColor: TITLE_FONT_COLOR,
+            },
+          },
+        ],
       },
     },
     filterConfig: {
@@ -273,6 +290,7 @@ function lineChart(name, categoryEntity, categoryProp, measures, position, title
         properties: {
           show: { expr: { Literal: { Value: 'true' } } },
           text: { expr: { Literal: { Value: `'${title}'` } } },
+          fontColor: TITLE_FONT_COLOR,
         },
       },
     ],
@@ -328,6 +346,7 @@ function clusteredColumn(name, categoryEntity, categoryProp, measures, position,
             properties: {
               show: { expr: { Literal: { Value: 'true' } } },
               text: { expr: { Literal: { Value: `'${title}'` } } },
+              fontColor: TITLE_FONT_COLOR,
             },
           },
         ],
@@ -361,6 +380,7 @@ function stackedArea(name, categoryEntity, categoryProp, seriesEntity, seriesPro
             properties: {
               show: { expr: { Literal: { Value: 'true' } } },
               text: { expr: { Literal: { Value: `'${title}'` } } },
+              fontColor: TITLE_FONT_COLOR,
             },
           },
         ],
@@ -400,6 +420,7 @@ function barChart(name, categoryEntity, categoryProp, measure, position, title) 
             properties: {
               show: { expr: { Literal: { Value: 'true' } } },
               text: { expr: { Literal: { Value: `'${title}'` } } },
+              fontColor: TITLE_FONT_COLOR,
             },
           },
         ],
@@ -431,6 +452,7 @@ function scatterChart(name, position, title) {
             properties: {
               show: { expr: { Literal: { Value: 'true' } } },
               text: { expr: { Literal: { Value: `'${title}'` } } },
+              fontColor: TITLE_FONT_COLOR,
             },
           },
         ],
@@ -512,6 +534,7 @@ function tableEx(name, projections, position, title) {
             properties: {
               show: { expr: { Literal: { Value: 'true' } } },
               text: { expr: { Literal: { Value: `'${title}'` } } },
+              fontColor: TITLE_FONT_COLOR,
             },
           },
         ],
@@ -596,6 +619,7 @@ function pivotTable(name, rowProj, valueMeasure, position, title) {
             properties: {
               show: { expr: { Literal: { Value: 'true' } } },
               text: { expr: { Literal: { Value: `'${title}'` } } },
+              fontColor: TITLE_FONT_COLOR,
             },
           },
         ],
