@@ -334,6 +334,20 @@ Hidden row flag for the Aged backlog tickets drill page. Returns 1 when the curr
 - Format: `0`
 - Hidden
 
+### Open Backlog Detail Row Font Color
+
+Hidden field-value color for Open backlog tickets and Aged backlog tickets. Returns `#0B1D47` unless State is exactly Open. Returns `#FF715B` when business-day age is 5 or more, and `#B55041` when age is 10 or more. Age is `[Backlog As Of Date]` `BusinessDayIndex` minus the opened date `BusinessDayIndex`, the same definition as Aged Backlog.
+
+- Display folder: `Backlog`
+- Hidden
+
+### Open Ticket Row Font Color
+
+Hidden field-value color for At Risk / Open Tickets and Aged On Hold. Same Open-only 5-day and 10-day rule as `[Open Backlog Detail Row Font Color]`, using `FactTicket`.
+
+- Display folder: `Backlog`
+- Hidden
+
 ### Aged Backlog Share %
 
 Aged backlog divided by open backlog.

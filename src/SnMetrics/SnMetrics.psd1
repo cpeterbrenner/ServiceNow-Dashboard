@@ -40,6 +40,7 @@
         'Merge-SnRawRecords'
         'ConvertTo-SnTicketStateLabel'
         'Test-SnTicketStateOpen'
+        'Get-SnOpenTicketRowFontColor'
         'Update-SnMissingOpenTickets'
         'Select-SnRetainedRawData'
         'Select-SnOpenedByExcludedRawData'

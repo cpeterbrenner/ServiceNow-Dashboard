@@ -563,6 +563,47 @@ function withTicketLinks(projections) {
   };
 }
 
+function openTicketRowFontColor(measure, metadata) {
+  return {
+    properties: {
+      fontColor: {
+        solid: {
+          color: {
+            expr: {
+              Measure: {
+                Expression: { SourceRef: { Entity: MEASURES } },
+                Property: measure,
+              },
+            },
+          },
+        },
+      },
+    },
+    selector: {
+      data: [{ dataViewWildcard: { matchingOption: 1 } }],
+      metadata,
+    },
+  };
+}
+
+function withOpenTicketRowColors(visual, measure) {
+  const projections = visual.visual.query.queryState.Values.projections;
+  const queryRef = `${MEASURES}.${measure}`;
+  if (!projections.some((projection) => projection.queryRef === queryRef)) {
+    projections.push(measureProj(measure));
+  }
+  if (!visual.visual.objects.values) visual.visual.objects.values = [];
+  for (const projection of projections) {
+    visual.visual.objects.values.push(openTicketRowFontColor(measure, projection.queryRef));
+  }
+  if (!visual.visual.objects.columnWidth) visual.visual.objects.columnWidth = [];
+  visual.visual.objects.columnWidth.push({
+    properties: { value: { expr: { Literal: { Value: '0D' } } } },
+    selector: { metadata: queryRef },
+  });
+  return visual;
+}
+
 function tableEx(name, projections, position, title) {
   const linked = withTicketLinks(projections);
   const objects = {
@@ -899,36 +940,42 @@ function buildPages() {
         'Descending',
       ),
       sortByColumn(
-        tableEx(
-          visualId(),
-          [
-            columnProj('FactTicket', 'TicketNumber', 'Ticket Number'),
-            columnProj('FactTicket', 'Priority'),
-            columnProj('FactTicket', 'AssignedToName', 'Assigned To'),
-            columnProj('FactTicket', 'ResolveVsTargetPct', 'Resolve vs Target Pct'),
-            columnProj('FactTicket', 'OpenedDate', 'Opened Date'),
-            columnProj('FactTicket', 'State'),
-          ],
-          { x: 432, y: 152, z: 6000, width: 832, height: 280, tabOrder: 6000 },
-          'At Risk / Open Tickets',
+        withOpenTicketRowColors(
+          tableEx(
+            visualId(),
+            [
+              columnProj('FactTicket', 'TicketNumber', 'Ticket Number'),
+              columnProj('FactTicket', 'Priority'),
+              columnProj('FactTicket', 'AssignedToName', 'Assigned To'),
+              columnProj('FactTicket', 'ResolveVsTargetPct', 'Resolve vs Target Pct'),
+              columnProj('FactTicket', 'OpenedDate', 'Opened Date'),
+              columnProj('FactTicket', 'State'),
+            ],
+            { x: 432, y: 152, z: 6000, width: 832, height: 280, tabOrder: 6000 },
+            'At Risk / Open Tickets',
+          ),
+          'Open Ticket Row Font Color',
         ),
         'FactTicket',
         'ResolveVsTargetPct',
         'Ascending',
       ),
-      tableEx(
-        visualId(),
-        [
-          columnProj('FactTicket', 'TicketNumber', 'Ticket Number'),
-          columnProj('FactTicket', 'AssignedToName', 'Assigned To'),
-          columnProj('FactTicket', 'Priority'),
-          columnProj('FactTicket', 'State'),
-          columnProj('FactTicket', 'OpenedDate', 'Opened Date'),
-          columnProj('FactTicket', 'BusinessDaysSinceUpdate', 'BD Since Update'),
-          columnProj('FactTicket', 'ShortDescription', 'Short Description'),
-        ],
-        { x: 16, y: 448, z: 7000, width: 1248, height: 264, tabOrder: 7000 },
-        'Aged On Hold',
+      withOpenTicketRowColors(
+        tableEx(
+          visualId(),
+          [
+            columnProj('FactTicket', 'TicketNumber', 'Ticket Number'),
+            columnProj('FactTicket', 'AssignedToName', 'Assigned To'),
+            columnProj('FactTicket', 'Priority'),
+            columnProj('FactTicket', 'State'),
+            columnProj('FactTicket', 'OpenedDate', 'Opened Date'),
+            columnProj('FactTicket', 'BusinessDaysSinceUpdate', 'BD Since Update'),
+            columnProj('FactTicket', 'ShortDescription', 'Short Description'),
+          ],
+          { x: 16, y: 448, z: 7000, width: 1248, height: 264, tabOrder: 7000 },
+          'Aged On Hold',
+        ),
+        'Open Ticket Row Font Color',
       ),
     ];
     pages.push(writePage(id, 'Operations queue', visuals));

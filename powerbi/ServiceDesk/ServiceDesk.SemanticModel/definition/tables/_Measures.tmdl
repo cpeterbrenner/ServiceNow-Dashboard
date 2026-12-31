@@ -905,6 +905,56 @@ table _Measures
 		displayFolder: Data health
 		lineageTag: 33cc44dd-55ee-66ff-7788-990011aabb22
 
+	measure 'Open Backlog Detail Row Font Color' =
+			VAR DefaultColor = "#0B1D47"
+			VAR FiveDayColor = "#FF715B"
+			VAR TenDayColor = "#B55041"
+			VAR StateName = SELECTEDVALUE ( FactBacklogDetail[State] )
+			VAR AsOf = [Backlog As Of Date]
+			VAR AsOfIdx =
+			    LOOKUPVALUE ( DimDate[BusinessDayIndex], DimDate[Date], AsOf )
+			VAR OpenedIdx =
+			    LOOKUPVALUE (
+			        DimDate[BusinessDayIndex],
+			        DimDate[Date],
+			        SELECTEDVALUE ( FactBacklogDetail[OpenedDate] )
+			    )
+			VAR AgeBd = AsOfIdx - OpenedIdx
+			RETURN
+			    IF (
+			        StateName <> "Open" || ISBLANK ( AgeBd ),
+			        DefaultColor,
+			        IF ( AgeBd >= 10, TenDayColor, IF ( AgeBd >= 5, FiveDayColor, DefaultColor ) )
+			    )
+		displayFolder: Backlog
+		isHidden
+		lineageTag: 4e8a1c70-2b59-4d16-9f03-8a71c6d4e205
+
+	measure 'Open Ticket Row Font Color' =
+			VAR DefaultColor = "#0B1D47"
+			VAR FiveDayColor = "#FF715B"
+			VAR TenDayColor = "#B55041"
+			VAR StateName = SELECTEDVALUE ( FactTicket[State] )
+			VAR AsOf = [Backlog As Of Date]
+			VAR AsOfIdx =
+			    LOOKUPVALUE ( DimDate[BusinessDayIndex], DimDate[Date], AsOf )
+			VAR OpenedIdx =
+			    LOOKUPVALUE (
+			        DimDate[BusinessDayIndex],
+			        DimDate[Date],
+			        SELECTEDVALUE ( FactTicket[OpenedDate] )
+			    )
+			VAR AgeBd = AsOfIdx - OpenedIdx
+			RETURN
+			    IF (
+			        StateName <> "Open" || ISBLANK ( AgeBd ),
+			        DefaultColor,
+			        IF ( AgeBd >= 10, TenDayColor, IF ( AgeBd >= 5, FiveDayColor, DefaultColor ) )
+			    )
+		displayFolder: Backlog
+		isHidden
+		lineageTag: 5f9b2d81-3c6a-4e27-a014-9b82d7e5f316
+
 	column Dummy
 		lineageTag: 65d46244-c386-4288-8d02-dfb583ce04f4
 		isNameInferred
