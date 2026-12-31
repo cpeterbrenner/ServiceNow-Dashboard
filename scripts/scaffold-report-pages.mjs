@@ -116,6 +116,7 @@ function cardVisual(name, measureNames, position) {
           {
             properties: {
               show: { expr: { Literal: { Value: 'false' } } },
+              fontColor: { solid: { color: { expr: { Literal: { Value: "'#0B1D47'" } } } } },
             },
           },
         ],
@@ -623,7 +624,7 @@ function pageTitle(name) {
                         fontFamily: 'DIN',
                         fontSize: '20px',
                         fontWeight: 'bold',
-                        color: '#09C3F1',
+                        color: '#0B1D47',
                       },
                     },
                   ],

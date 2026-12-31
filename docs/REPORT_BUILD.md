@@ -16,7 +16,7 @@ The BRIEF pages and the Dictionary page are **scaffolded in PBIR** under `powerb
 
 | Element | Type | Fields / measures | Placement / notes |
 | --- | --- | --- | --- |
-| Title | Text box | ServiceNow Metrics | Top of every page. Access blue `#09C3F1` from the ASSA ABLOY theme. |
+| Title | Text box | ServiceNow Metrics | Top of every page. Deep Blue `#0B1D47` from the ASSA ABLOY theme. Card titles use the same Deep Blue. |
 | Period | Slicer | `DimDate[Date]` (between) or MonthStart | Below the title, top-left; same position on every page. Default end date is the Data As Of date: the slicer only offers `DimDate` rows with `IsOnOrBeforeLatestDataDate = 1`. |
 | Ticket type | Slicer | `FactTicket[TicketType]` | Beside period |
 | Priority | Slicer | `FactTicket[Priority]` | Beside ticket type (optional on Executive summary) |
