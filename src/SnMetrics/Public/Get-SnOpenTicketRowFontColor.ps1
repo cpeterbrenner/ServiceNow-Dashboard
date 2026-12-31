@@ -2,23 +2,22 @@
 function Get-SnOpenTicketRowFontColor {
     <#
     .SYNOPSIS
-        Returns the table-row font color for an open ticket based on business-day age.
+        Returns the table-row font color for an open ticket.
 
     .DESCRIPTION
-        Colors a row only when State is exactly Open. Other states, including
-        Assigned, Work in progress, and Waiting for response, keep the normal
-        Deep Blue font color. Age is the dashboard business-day age: the
+        Row font stays Deep Blue #0B1D47 for every state and every
+        business-day age. Age coloring is applied as the row background,
+        not the font. Age is the dashboard business-day age: the
         BusinessDayIndex of the backlog as-of date minus the BusinessDayIndex
-        of the opened date. Five or more business days uses Accent Yellow
-        #FFF472. Ten or more business days uses Accent Red #FF715B. The
-        10-day color wins over the 5-day color.
+        of the opened date.
 
     .PARAMETER State
-        Ticket state label. Coloring applies only when this is exactly Open.
+        Ticket state label. Accepted so font and background rules share the
+        same inputs. Font color does not change with state.
 
     .PARAMETER BusinessDaysOpen
-        Business-day age using the Aged Backlog definition. Blank or
-        non-numeric values keep the normal font color.
+        Business-day age using the Aged Backlog definition. Font color does
+        not change with age.
 
     .EXAMPLE
         Get-SnOpenTicketRowFontColor -State 'Open' -BusinessDaysOpen 5
@@ -37,35 +36,5 @@ function Get-SnOpenTicketRowFontColor {
         [object]$BusinessDaysOpen
     )
 
-    $defaultColor = '#0B1D47'
-    $fiveDayColor = '#FFF472'
-    $tenDayColor = '#FF715B'
-
-    if (-not [string]::Equals($State, 'Open', [System.StringComparison]::Ordinal)) {
-        return $defaultColor
-    }
-
-    if ($null -eq $BusinessDaysOpen) {
-        return $defaultColor
-    }
-
-    $ageText = [string]$BusinessDaysOpen
-    if ([string]::IsNullOrWhiteSpace($ageText)) {
-        return $defaultColor
-    }
-
-    $age = 0
-    if (-not [int]::TryParse($ageText, [System.Globalization.NumberStyles]::Integer, [System.Globalization.CultureInfo]::InvariantCulture, [ref]$age)) {
-        return $defaultColor
-    }
-
-    if ($age -ge 10) {
-        return $tenDayColor
-    }
-
-    if ($age -ge 5) {
-        return $fiveDayColor
-    }
-
-    return $defaultColor
+    return '#0B1D47'
 }

@@ -336,14 +336,28 @@ Hidden row flag for the Aged backlog tickets drill page. Returns 1 when the curr
 
 ### Open Backlog Detail Row Font Color
 
-Hidden field-value color for Open backlog tickets and Aged backlog tickets. Returns `#0B1D47` unless State is exactly Open. Returns Accent Yellow `#FFF472` when business-day age is 5 or more, and Accent Red `#FF715B` when age is 10 or more. Age is `[Backlog As Of Date]` `BusinessDayIndex` minus the opened date `BusinessDayIndex`, the same definition as Aged Backlog.
+Hidden field-value font color for Open backlog tickets and Aged backlog tickets. Always returns Deep Blue `#0B1D47`. Age coloring is applied as the row background.
 
 - Display folder: `Backlog`
 - Hidden
 
 ### Open Ticket Row Font Color
 
-Hidden field-value color for At Risk / Open Tickets and Aged On Hold. Same Open-only 5-day and 10-day rule as `[Open Backlog Detail Row Font Color]`, using `FactTicket`.
+Hidden field-value font color for At Risk / Open Tickets and Aged On Hold. Always returns Deep Blue `#0B1D47`.
+
+- Display folder: `Backlog`
+- Hidden
+
+### Open Backlog Detail Row Back Color
+
+Hidden field-value background color for Open backlog tickets and Aged backlog tickets. Returns `#FFFFFF` unless State is exactly Open. Returns Accent Yellow `#FFF472` when business-day age is 5 or more and fewer than 10, and Accent Red `#FF715B` when age is 10 or more. Accent Red wins over Accent Yellow. Age is `[Backlog As Of Date]` `BusinessDayIndex` minus the opened date `BusinessDayIndex`, the same definition as Aged Backlog.
+
+- Display folder: `Backlog`
+- Hidden
+
+### Open Ticket Row Back Color
+
+Hidden field-value background color for At Risk / Open Tickets and Aged On Hold. Same Open-only 5-day and 10-day background rule as `[Open Backlog Detail Row Back Color]`, using `FactTicket`.
 
 - Display folder: `Backlog`
 - Hidden

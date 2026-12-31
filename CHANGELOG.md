@@ -21,7 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Open backlog tickets, Aged backlog tickets, At Risk / Open Tickets, and Aged On Hold color a row only when State is exactly Open. Age uses the Aged Backlog business-day definition. Five or more business days uses Accent Yellow `#FFF472`. Ten or more business days uses Accent Red `#FF715B`. Other states keep the normal font color.
+- Open backlog tickets, Aged backlog tickets, At Risk / Open Tickets, and Aged On Hold color a row only when State is exactly Open. Age uses the Aged Backlog business-day definition. Five or more business days and fewer than 10 uses Accent Yellow `#FFF472` as the row background with Deep Blue `#0B1D47` font. Ten or more business days uses Accent Red `#FF715B` as the row background with Deep Blue font. Accent Red wins over Accent Yellow. Other states and younger Open rows keep Deep Blue font and the normal row background.
 - Every report page shows the title ServiceNow Metrics in Deep Blue `#0B1D47` from the ASSA ABLOY theme. Visual titles on cards, charts, tables, pivots, and slicers use the same Deep Blue.
 - Cards, charts, tables, pivots, and slicers use white fill, a thin light border, rounded corners, and a light gray shadow. Titles stay Deep Blue and sit inside the card at the top left.
 - Tickets whose company name starts with or contains `Door Doctor` are excluded everywhere through `CompanyExcludeContains`. `Door Doctor Ottawa` stays on the list.

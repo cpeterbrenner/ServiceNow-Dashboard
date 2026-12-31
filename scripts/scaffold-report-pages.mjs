@@ -563,10 +563,10 @@ function withTicketLinks(projections) {
   };
 }
 
-function openTicketRowFontColor(measure, metadata) {
+function openTicketRowColor(property, measure, metadata) {
   return {
     properties: {
-      fontColor: {
+      [property]: {
         solid: {
           color: {
             expr: {
@@ -586,21 +586,26 @@ function openTicketRowFontColor(measure, metadata) {
   };
 }
 
-function withOpenTicketRowColors(visual, measure) {
+function withOpenTicketRowColors(visual, fontMeasure, backMeasure) {
   const projections = visual.visual.query.queryState.Values.projections;
-  const queryRef = `${MEASURES}.${measure}`;
-  if (!projections.some((projection) => projection.queryRef === queryRef)) {
-    projections.push(measureProj(measure));
+  for (const measure of [fontMeasure, backMeasure]) {
+    const queryRef = `${MEASURES}.${measure}`;
+    if (!projections.some((projection) => projection.queryRef === queryRef)) {
+      projections.push(measureProj(measure));
+    }
   }
   if (!visual.visual.objects.values) visual.visual.objects.values = [];
   for (const projection of projections) {
-    visual.visual.objects.values.push(openTicketRowFontColor(measure, projection.queryRef));
+    visual.visual.objects.values.push(openTicketRowColor('fontColor', fontMeasure, projection.queryRef));
+    visual.visual.objects.values.push(openTicketRowColor('backColor', backMeasure, projection.queryRef));
   }
   if (!visual.visual.objects.columnWidth) visual.visual.objects.columnWidth = [];
-  visual.visual.objects.columnWidth.push({
-    properties: { value: { expr: { Literal: { Value: '0D' } } } },
-    selector: { metadata: queryRef },
-  });
+  for (const measure of [fontMeasure, backMeasure]) {
+    visual.visual.objects.columnWidth.push({
+      properties: { value: { expr: { Literal: { Value: '0D' } } } },
+      selector: { metadata: `${MEASURES}.${measure}` },
+    });
+  }
   return visual;
 }
 
@@ -955,6 +960,7 @@ function buildPages() {
             'At Risk / Open Tickets',
           ),
           'Open Ticket Row Font Color',
+          'Open Ticket Row Back Color',
         ),
         'FactTicket',
         'ResolveVsTargetPct',
@@ -976,6 +982,7 @@ function buildPages() {
           'Aged On Hold',
         ),
         'Open Ticket Row Font Color',
+        'Open Ticket Row Back Color',
       ),
     ];
     pages.push(writePage(id, 'Operations queue', visuals));

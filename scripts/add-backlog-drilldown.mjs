@@ -207,6 +207,7 @@ function ticketTable(name, measure, title) {
               columnProj('ShortDescription', 'Short Description'),
               measureProj(measure),
               measureProj('Open Backlog Detail Row Font Color'),
+              measureProj('Open Backlog Detail Row Back Color'),
             ],
           },
         },
@@ -272,26 +273,49 @@ function ticketTable(name, measure, title) {
             'FactBacklogDetail.ShortDescription',
             `_Measures.${measure}`,
             '_Measures.Open Backlog Detail Row Font Color',
-          ].map((metadata) => ({
-            properties: {
-              fontColor: {
-                solid: {
-                  color: {
-                    expr: {
-                      Measure: {
-                        Expression: { SourceRef: { Entity: '_Measures' } },
-                        Property: 'Open Backlog Detail Row Font Color',
+            '_Measures.Open Backlog Detail Row Back Color',
+          ].flatMap((metadata) => [
+            {
+              properties: {
+                fontColor: {
+                  solid: {
+                    color: {
+                      expr: {
+                        Measure: {
+                          Expression: { SourceRef: { Entity: '_Measures' } },
+                          Property: 'Open Backlog Detail Row Font Color',
+                        },
                       },
                     },
                   },
                 },
               },
+              selector: {
+                data: [{ dataViewWildcard: { matchingOption: 1 } }],
+                metadata,
+              },
             },
-            selector: {
-              data: [{ dataViewWildcard: { matchingOption: 1 } }],
-              metadata,
+            {
+              properties: {
+                backColor: {
+                  solid: {
+                    color: {
+                      expr: {
+                        Measure: {
+                          Expression: { SourceRef: { Entity: '_Measures' } },
+                          Property: 'Open Backlog Detail Row Back Color',
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+              selector: {
+                data: [{ dataViewWildcard: { matchingOption: 1 } }],
+                metadata,
+              },
             },
-          })),
+          ]),
         ],
         columnFormatting: [
           {
@@ -310,6 +334,10 @@ function ticketTable(name, measure, title) {
           {
             properties: { value: literal('0D') },
             selector: { metadata: '_Measures.Open Backlog Detail Row Font Color' },
+          },
+          {
+            properties: { value: literal('0D') },
+            selector: { metadata: '_Measures.Open Backlog Detail Row Back Color' },
           },
         ],
       },

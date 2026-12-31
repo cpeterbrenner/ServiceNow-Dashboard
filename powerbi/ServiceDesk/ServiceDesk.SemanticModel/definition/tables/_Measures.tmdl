@@ -905,8 +905,18 @@ table _Measures
 		displayFolder: Data health
 		lineageTag: 33cc44dd-55ee-66ff-7788-990011aabb22
 
-	measure 'Open Backlog Detail Row Font Color' =
-			VAR DefaultColor = "#0B1D47"
+	measure 'Open Backlog Detail Row Font Color' = "#0B1D47"
+		displayFolder: Backlog
+		isHidden
+		lineageTag: 4e8a1c70-2b59-4d16-9f03-8a71c6d4e205
+
+	measure 'Open Ticket Row Font Color' = "#0B1D47"
+		displayFolder: Backlog
+		isHidden
+		lineageTag: 5f9b2d81-3c6a-4e27-a014-9b82d7e5f316
+
+	measure 'Open Backlog Detail Row Back Color' =
+			VAR DefaultColor = "#FFFFFF"
 			VAR FiveDayColor = "#FFF472"
 			VAR TenDayColor = "#FF715B"
 			VAR StateName = SELECTEDVALUE ( FactBacklogDetail[State] )
@@ -928,10 +938,10 @@ table _Measures
 			    )
 		displayFolder: Backlog
 		isHidden
-		lineageTag: 4e8a1c70-2b59-4d16-9f03-8a71c6d4e205
+		lineageTag: 6a0c3e92-4d7b-4f38-b125-0c93e8f60427
 
-	measure 'Open Ticket Row Font Color' =
-			VAR DefaultColor = "#0B1D47"
+	measure 'Open Ticket Row Back Color' =
+			VAR DefaultColor = "#FFFFFF"
 			VAR FiveDayColor = "#FFF472"
 			VAR TenDayColor = "#FF715B"
 			VAR StateName = SELECTEDVALUE ( FactTicket[State] )
@@ -953,7 +963,7 @@ table _Measures
 			    )
 		displayFolder: Backlog
 		isHidden
-		lineageTag: 5f9b2d81-3c6a-4e27-a014-9b82d7e5f316
+		lineageTag: 7b1d4f03-5e8c-4059-c236-1d04f9071538
 
 	column Dummy
 		lineageTag: 65d46244-c386-4288-8d02-dfb583ce04f4
