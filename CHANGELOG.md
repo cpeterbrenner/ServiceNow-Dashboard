@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Every report page shows the title ServiceNow Metrics in Access blue `#09C3F1` from the ASSA ABLOY theme.
 - Tickets whose company name starts with or contains `Door Doctor` are excluded everywhere through `CompanyExcludeContains`. `Door Doctor Ottawa` stays on the list.
 - Tickets whose company name starts with or contains `Pro-Door & Dock Systems` or `Door Doctor Ottawa` are excluded everywhere through `CompanyExcludeContains`.
 - Guest Guest tickets stay excluded, except tickets whose short description contains `BSP New Hire Equipment Request`. REST queries keep that exception inside the same scope filters. Extract, transform, and reconciliation apply the same rule.

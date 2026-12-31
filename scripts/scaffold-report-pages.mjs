@@ -603,11 +603,52 @@ function pivotTable(name, rowProj, valueMeasure, position, title) {
   };
 }
 
+function pageTitle(name) {
+  return {
+    $schema: SCHEMA.visual,
+    name,
+    position: { x: 16, y: 8, z: 0, height: 28, width: 960, tabOrder: 0 },
+    visual: {
+      visualType: 'textbox',
+      objects: {
+        general: [
+          {
+            properties: {
+              paragraphs: [
+                {
+                  textRuns: [
+                    {
+                      value: 'ServiceNow Metrics',
+                      textStyle: {
+                        fontFamily: 'DIN',
+                        fontSize: '20px',
+                        fontWeight: 'bold',
+                        color: '#09C3F1',
+                      },
+                    },
+                  ],
+                },
+              ],
+            },
+          },
+        ],
+      },
+      visualContainerObjects: {
+        background: [{ properties: { show: { expr: { Literal: { Value: 'false' } } } } }],
+        title: [{ properties: { show: { expr: { Literal: { Value: 'false' } } } } }],
+        visualHeader: [{ properties: { show: { expr: { Literal: { Value: 'false' } } } } }],
+        border: [{ properties: { show: { expr: { Literal: { Value: 'false' } } } } }],
+      },
+    },
+  };
+}
+
 function sharedChrome(z0 = 1000) {
   return [
+    pageTitle(visualId()),
     betweenDateSlicer(visualId(), {
       x: 16,
-      y: 8,
+      y: 40,
       z: z0,
       width: 280,
       height: 104,
@@ -615,7 +656,7 @@ function sharedChrome(z0 = 1000) {
     }),
     dropdownSlicer(visualId(), 'FactTicket', 'TicketType', 'Ticket type', {
       x: 312,
-      y: 8,
+      y: 40,
       z: z0 + 1000,
       width: 160,
       height: 80,
@@ -623,7 +664,7 @@ function sharedChrome(z0 = 1000) {
     }),
     dropdownSlicer(visualId(), 'FactTicket', 'Priority', 'Priority', {
       x: 488,
-      y: 8,
+      y: 40,
       z: z0 + 2000,
       width: 120,
       height: 80,
@@ -631,7 +672,7 @@ function sharedChrome(z0 = 1000) {
     }),
     cardVisual(visualId(), ['Data As Of'], {
       x: 1000,
-      y: 8,
+      y: 40,
       z: z0 + 3000,
       width: 264,
       height: 80,
@@ -731,14 +772,14 @@ function buildPages() {
           { measure: 'Aged Backlog (over 10 bd)', display: 'Aged Backlog (over 10 BD)' },
           'Reopen Rate %',
         ],
-        { x: 16, y: 120, z: 5000, width: 1248, height: 112, tabOrder: 5000 },
+        { x: 16, y: 152, z: 5000, width: 1248, height: 112, tabOrder: 5000 },
       ),
       lineChart(
         visualId(),
         'DimDate',
         'MonthStart',
         ['Resolve Target Met %', 'FCR %'],
-        { x: 16, y: 248, z: 6000, width: 616, height: 400, tabOrder: 6000 },
+        { x: 16, y: 280, z: 6000, width: 616, height: 400, tabOrder: 6000 },
         'Compliance & FCR trend',
       ),
       clusteredColumn(
@@ -746,7 +787,7 @@ function buildPages() {
         'DimDate',
         'MonthStart',
         ['Tickets Created', 'Tickets Resolved', 'Net Flow'],
-        { x: 648, y: 248, z: 7000, width: 616, height: 400, tabOrder: 7000 },
+        { x: 648, y: 280, z: 7000, width: 616, height: 400, tabOrder: 7000 },
         'Volume',
         'Month',
       ),
@@ -764,7 +805,7 @@ function buildPages() {
           visualId(),
           columnProj('FactTicket', 'Priority'),
           'Open Backlog',
-          { x: 16, y: 120, z: 5000, width: 400, height: 280, tabOrder: 5000 },
+          { x: 16, y: 152, z: 5000, width: 400, height: 280, tabOrder: 5000 },
           'Open by Priority',
         ),
         'Open Backlog',
@@ -781,7 +822,7 @@ function buildPages() {
             columnProj('FactTicket', 'OpenedDate', 'Opened Date'),
             columnProj('FactTicket', 'State'),
           ],
-          { x: 432, y: 120, z: 6000, width: 832, height: 280, tabOrder: 6000 },
+          { x: 432, y: 152, z: 6000, width: 832, height: 280, tabOrder: 6000 },
           'At Risk / Open Tickets',
         ),
         'FactTicket',
@@ -799,7 +840,7 @@ function buildPages() {
           columnProj('FactTicket', 'BusinessDaysSinceUpdate', 'BD Since Update'),
           columnProj('FactTicket', 'ShortDescription', 'Short Description'),
         ],
-        { x: 16, y: 416, z: 7000, width: 1248, height: 288, tabOrder: 7000 },
+        { x: 16, y: 448, z: 7000, width: 1248, height: 264, tabOrder: 7000 },
         'Aged On Hold',
       ),
     ];
@@ -824,7 +865,7 @@ function buildPages() {
             columnProj('FactTicket', 'OpenedDate', 'Opened Date'),
             columnProj('FactTicket', 'BusinessDaysSinceUpdate', 'Business Days Since Update'),
           ],
-          { x: 16, y: 120, z: 5000, width: 1248, height: 584, tabOrder: 5000 },
+          { x: 16, y: 152, z: 5000, width: 1248, height: 560, tabOrder: 5000 },
           'Open VIP tickets',
         ),
         'FactTicket',
@@ -842,7 +883,7 @@ function buildPages() {
       ...sharedChrome(),
       dropdownSlicer(visualId(), 'ScoreWindow', 'Days', 'Score window', {
         x: 624,
-        y: 8,
+        y: 40,
         z: 4500,
         width: 140,
         height: 80,
@@ -867,13 +908,13 @@ function buildPages() {
               measureProj('Agent Resolved (Window)'),
               measureProj('Rank Status'),
             ],
-            { x: 16, y: 120, z: 5000, width: 800, height: 576, tabOrder: 5000 },
+            { x: 16, y: 152, z: 5000, width: 800, height: 560, tabOrder: 5000 },
             'Leaderboard',
           ),
           'Agent Rank',
         ),
       ),
-      scatterChart(visualId(), { x: 832, y: 120, z: 6000, width: 432, height: 576, tabOrder: 6000 }, 'Resolve vs reopen'),
+      scatterChart(visualId(), { x: 832, y: 152, z: 6000, width: 432, height: 560, tabOrder: 6000 }, 'Resolve vs reopen'),
     ];
     pages.push(writePage(id, 'Agent leaderboard', visuals));
   }
@@ -885,7 +926,7 @@ function buildPages() {
       ...sharedChrome(),
       dropdownSlicer(visualId(), 'DimAgent', 'AgentName', 'Agent', {
         x: 624,
-        y: 8,
+        y: 40,
         z: 4500,
         width: 200,
         height: 80,
@@ -901,14 +942,14 @@ function buildPages() {
           'Agent Reopen Rate %',
           'Composite Score',
         ],
-        { x: 16, y: 120, z: 5000, width: 1248, height: 112, tabOrder: 5000 },
+        { x: 16, y: 152, z: 5000, width: 1248, height: 112, tabOrder: 5000 },
       ),
       lineChart(
         visualId(),
         'DimDate',
         'WeekStart',
         ['Composite Score'],
-        { x: 16, y: 248, z: 6000, width: 616, height: 280, tabOrder: 6000 },
+        { x: 16, y: 280, z: 6000, width: 616, height: 280, tabOrder: 6000 },
         'Composite Trend',
         'Composite Score by Week',
       ),
@@ -917,7 +958,7 @@ function buildPages() {
         'FactTicket',
         'Category',
         'Agent Resolved',
-        { x: 648, y: 248, z: 7000, width: 616, height: 280, tabOrder: 7000 },
+        { x: 648, y: 280, z: 7000, width: 616, height: 280, tabOrder: 7000 },
         'Category mix',
       ),
       sortByColumn(
@@ -931,7 +972,7 @@ function buildPages() {
             columnProj('FactTicket', 'ResolveVsTargetPct', 'Resolve Vs Target Pct'),
             columnProj('FactTicket', 'OpenedDate'),
           ],
-          { x: 16, y: 544, z: 8000, width: 1248, height: 160, tabOrder: 8000 },
+          { x: 16, y: 576, z: 8000, width: 1248, height: 136, tabOrder: 8000 },
           'Open queue',
         ),
         'FactTicket',
@@ -954,7 +995,7 @@ function buildPages() {
         'FactTicket',
         'ContactType',
         'Tickets Created',
-        { x: 16, y: 120, z: 5000, width: 616, height: 280, tabOrder: 5000 },
+        { x: 16, y: 152, z: 5000, width: 616, height: 280, tabOrder: 5000 },
         'Channel volume',
       ),
       barChart(
@@ -962,7 +1003,7 @@ function buildPages() {
         'FactTicket',
         'Category',
         'Tickets Created',
-        { x: 648, y: 120, z: 6000, width: 616, height: 280, tabOrder: 6000 },
+        { x: 648, y: 152, z: 6000, width: 616, height: 280, tabOrder: 6000 },
         'Top categories',
       ),
       lineChart(
@@ -970,7 +1011,7 @@ function buildPages() {
         'DimDate',
         'MonthStart',
         ['Shift-left %'],
-        { x: 16, y: 416, z: 7000, width: 616, height: 288, tabOrder: 7000 },
+        { x: 16, y: 448, z: 7000, width: 616, height: 264, tabOrder: 7000 },
         'Shift-left %',
       ),
       tableEx(
@@ -981,7 +1022,7 @@ function buildPages() {
           columnProj('FactTicket', 'OpenedDate', 'Opened Date'),
           columnProj('FactTicket', 'Category'),
         ],
-        { x: 648, y: 416, z: 8000, width: 616, height: 288, tabOrder: 8000 },
+        { x: 648, y: 448, z: 8000, width: 616, height: 264, tabOrder: 8000 },
         'Callers',
       ),
     ];
@@ -1000,7 +1041,7 @@ function buildPages() {
             columnProj('DimMeasureDictionary', 'Measure'),
             columnProj('DimMeasureDictionary', 'Definition'),
           ],
-          { x: 16, y: 120, z: 5000, width: 1248, height: 584, tabOrder: 5000 },
+          { x: 16, y: 152, z: 5000, width: 1248, height: 560, tabOrder: 5000 },
           'Measure definitions',
         ),
         'DimMeasureDictionary',
@@ -1019,7 +1060,7 @@ function buildPages() {
       cardVisual(
         visualId(),
         ['Missing First Response Source', 'No Company Count', 'Recon Fail Count'],
-        { x: 16, y: 120, z: 5000, width: 1248, height: 96, tabOrder: 5000 },
+        { x: 16, y: 152, z: 5000, width: 1248, height: 96, tabOrder: 5000 },
       ),
       tableEx(
         visualId(),
@@ -1031,7 +1072,7 @@ function buildPages() {
           columnProj('RunLog', 'Status'),
           columnProj('RunLog', 'WatermarkUtc'),
         ],
-        { x: 16, y: 232, z: 6000, width: 616, height: 472, tabOrder: 6000 },
+        { x: 16, y: 264, z: 6000, width: 616, height: 448, tabOrder: 6000 },
         'Run history',
       ),
       tableEx(
@@ -1047,7 +1088,7 @@ function buildPages() {
           columnProj('Reconciliation', 'DiffPct'),
           columnProj('Reconciliation', 'Message'),
         ],
-        { x: 648, y: 232, z: 7000, width: 616, height: 472, tabOrder: 7000 },
+        { x: 648, y: 264, z: 7000, width: 616, height: 448, tabOrder: 7000 },
         'Reconciliation',
       ),
     ];
