@@ -26,6 +26,68 @@ const TITLE_FONT_COLOR = {
   solid: { color: { expr: { Literal: { Value: "'#0B1D47'" } } } },
 };
 
+function literal(value) {
+  return { expr: { Literal: { Value: value } } };
+}
+
+function solidColor(hex) {
+  return { solid: { color: literal(`'${hex}'`) } };
+}
+
+// White card, thin light border, rounded corners, and a light gray shadow.
+// Titles stay Deep Blue and sit inside the card at the top left.
+function cardChrome() {
+  return {
+    background: [
+      {
+        properties: {
+          show: literal('true'),
+          color: solidColor('#FFFFFF'),
+          transparency: literal('0D'),
+        },
+      },
+    ],
+    border: [
+      {
+        properties: {
+          show: literal('true'),
+          color: solidColor('#E8E8E8'),
+          width: literal('1D'),
+          radius: literal('8D'),
+        },
+      },
+    ],
+    dropShadow: [
+      {
+        properties: {
+          show: literal('true'),
+          color: solidColor('#A6A6A6'),
+          transparency: literal('65D'),
+          position: literal("'Outer'"),
+          preset: literal("'BottomRight'"),
+        },
+      },
+    ],
+  };
+}
+
+function withCardChrome(visualContainerObjects, { alignTitle = false } = {}) {
+  const next = { ...visualContainerObjects, ...cardChrome() };
+  if (alignTitle && next.title?.[0]?.properties) {
+    next.title = [
+      {
+        ...next.title[0],
+        properties: {
+          ...next.title[0].properties,
+          alignment: literal("'left'"),
+          fontColor: TITLE_FONT_COLOR,
+        },
+      },
+    ];
+  }
+  return next;
+}
+
 function hex(n) {
   return crypto.randomBytes(n).toString('hex');
 }
@@ -114,7 +176,7 @@ function cardVisual(name, measureNames, position) {
           },
         ],
       },
-      visualContainerObjects: {
+      visualContainerObjects: withCardChrome({
         title: [
           {
             properties: {
@@ -133,7 +195,7 @@ function cardVisual(name, measureNames, position) {
             },
           },
         ],
-      },
+      }),
     },
   };
 }
@@ -167,7 +229,7 @@ function dropdownSlicer(name, entity, property, header, position) {
           },
         ],
       },
-      visualContainerObjects: {
+      visualContainerObjects: withCardChrome({
         padding: [
           {
             properties: {
@@ -185,7 +247,7 @@ function dropdownSlicer(name, entity, property, header, position) {
             },
           },
         ],
-      },
+      }),
     },
   };
 }
@@ -257,7 +319,7 @@ function betweenDateSlicer(name, position) {
           },
         ],
       },
-      visualContainerObjects: {
+      visualContainerObjects: withCardChrome({
         padding: [
           {
             properties: {
@@ -275,7 +337,7 @@ function betweenDateSlicer(name, position) {
             },
           },
         ],
-      },
+      }),
     },
     filterConfig: {
       filters: [periodSlicerLatestDataFilter(hex(10))],
@@ -319,7 +381,7 @@ function lineChart(name, categoryEntity, categoryProp, measures, position, title
         },
       },
       drillFilterOtherVisuals: true,
-      visualContainerObjects,
+      visualContainerObjects: withCardChrome(visualContainerObjects, { alignTitle: true }),
     },
   };
 }
@@ -340,7 +402,7 @@ function clusteredColumn(name, categoryEntity, categoryProp, measures, position,
         },
       },
       drillFilterOtherVisuals: true,
-      visualContainerObjects: {
+      visualContainerObjects: withCardChrome({
         title: [
           {
             properties: {
@@ -350,7 +412,7 @@ function clusteredColumn(name, categoryEntity, categoryProp, measures, position,
             },
           },
         ],
-      },
+      }, { alignTitle: true }),
     },
   };
 }
@@ -374,7 +436,7 @@ function stackedArea(name, categoryEntity, categoryProp, seriesEntity, seriesPro
         },
       },
       drillFilterOtherVisuals: true,
-      visualContainerObjects: {
+      visualContainerObjects: withCardChrome({
         title: [
           {
             properties: {
@@ -384,7 +446,7 @@ function stackedArea(name, categoryEntity, categoryProp, seriesEntity, seriesPro
             },
           },
         ],
-      },
+      }, { alignTitle: true }),
     },
   };
 }
@@ -414,7 +476,7 @@ function barChart(name, categoryEntity, categoryProp, measure, position, title) 
         },
       },
       drillFilterOtherVisuals: true,
-      visualContainerObjects: {
+      visualContainerObjects: withCardChrome({
         title: [
           {
             properties: {
@@ -424,7 +486,7 @@ function barChart(name, categoryEntity, categoryProp, measure, position, title) 
             },
           },
         ],
-      },
+      }, { alignTitle: true }),
     },
   };
 }
@@ -446,7 +508,7 @@ function scatterChart(name, position, title) {
           Size: { projections: [measureProj('Agent Resolved (Window)')] },
         },
       },
-      visualContainerObjects: {
+      visualContainerObjects: withCardChrome({
         title: [
           {
             properties: {
@@ -456,7 +518,7 @@ function scatterChart(name, position, title) {
             },
           },
         ],
-      },
+      }, { alignTitle: true }),
     },
   };
 }
@@ -528,7 +590,7 @@ function tableEx(name, projections, position, title) {
         },
       },
       objects,
-      visualContainerObjects: {
+      visualContainerObjects: withCardChrome({
         title: [
           {
             properties: {
@@ -538,7 +600,7 @@ function tableEx(name, projections, position, title) {
             },
           },
         ],
-      },
+      }, { alignTitle: true }),
     },
   };
 }
@@ -613,7 +675,7 @@ function pivotTable(name, rowProj, valueMeasure, position, title) {
           },
         ],
       },
-      visualContainerObjects: {
+      visualContainerObjects: withCardChrome({
         title: [
           {
             properties: {
@@ -623,7 +685,7 @@ function pivotTable(name, rowProj, valueMeasure, position, title) {
             },
           },
         ],
-      },
+      }, { alignTitle: true }),
     },
   };
 }

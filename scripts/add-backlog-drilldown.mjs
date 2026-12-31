@@ -285,12 +285,41 @@ function ticketTable(name, measure, title) {
             properties: {
               show: literal('true'),
               text: literal(`'${title}'`),
+              alignment: literal("'left'"),
               fontColor: { solid: { color: literal("'#0B1D47'") } },
             },
           },
         ],
-        background: [{ properties: { color: { solid: { color: literal("'#FFFFFF'") } } } }],
-        border: [{ properties: { color: { solid: { color: literal("'#96908A'") } } } }],
+        background: [
+          {
+            properties: {
+              show: literal('true'),
+              color: { solid: { color: literal("'#FFFFFF'") } },
+              transparency: literal('0D'),
+            },
+          },
+        ],
+        border: [
+          {
+            properties: {
+              show: literal('true'),
+              color: { solid: { color: literal("'#E8E8E8'") } },
+              width: literal('1D'),
+              radius: literal('8D'),
+            },
+          },
+        ],
+        dropShadow: [
+          {
+            properties: {
+              show: literal('true'),
+              color: { solid: { color: literal("'#A6A6A6'") } },
+              transparency: literal('65D'),
+              position: literal("'Outer'"),
+              preset: literal("'BottomRight'"),
+            },
+          },
+        ],
       },
       drillFilterOtherVisuals: true,
     },
