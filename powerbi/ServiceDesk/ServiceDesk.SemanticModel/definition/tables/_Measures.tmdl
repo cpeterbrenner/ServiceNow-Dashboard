@@ -907,8 +907,8 @@ table _Measures
 
 	measure 'Open Backlog Detail Row Font Color' =
 			VAR DefaultColor = "#0B1D47"
-			VAR FiveDayColor = "#FF715B"
-			VAR TenDayColor = "#B55041"
+			VAR FiveDayColor = "#FFF472"
+			VAR TenDayColor = "#FF715B"
 			VAR StateName = SELECTEDVALUE ( FactBacklogDetail[State] )
 			VAR AsOf = [Backlog As Of Date]
 			VAR AsOfIdx =
@@ -932,8 +932,8 @@ table _Measures
 
 	measure 'Open Ticket Row Font Color' =
 			VAR DefaultColor = "#0B1D47"
-			VAR FiveDayColor = "#FF715B"
-			VAR TenDayColor = "#B55041"
+			VAR FiveDayColor = "#FFF472"
+			VAR TenDayColor = "#FF715B"
 			VAR StateName = SELECTEDVALUE ( FactTicket[State] )
 			VAR AsOf = [Backlog As Of Date]
 			VAR AsOfIdx =

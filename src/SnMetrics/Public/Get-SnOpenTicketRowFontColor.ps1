@@ -9,8 +9,8 @@ function Get-SnOpenTicketRowFontColor {
         Assigned, Work in progress, and Waiting for response, keep the normal
         Deep Blue font color. Age is the dashboard business-day age: the
         BusinessDayIndex of the backlog as-of date minus the BusinessDayIndex
-        of the opened date. Five or more business days uses the ASSA ABLOY
-        custom color #FF715B. Ten or more business days uses #B55041. The
+        of the opened date. Five or more business days uses Accent Yellow
+        #FFF472. Ten or more business days uses Accent Red #FF715B. The
         10-day color wins over the 5-day color.
 
     .PARAMETER State
@@ -38,8 +38,8 @@ function Get-SnOpenTicketRowFontColor {
     )
 
     $defaultColor = '#0B1D47'
-    $fiveDayColor = '#FF715B'
-    $tenDayColor = '#B55041'
+    $fiveDayColor = '#FFF472'
+    $tenDayColor = '#FF715B'
 
     if (-not [string]::Equals($State, 'Open', [System.StringComparison]::Ordinal)) {
         return $defaultColor

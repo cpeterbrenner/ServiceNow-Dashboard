@@ -11,20 +11,20 @@ Describe 'Get-SnOpenTicketRowFontColor' {
         Get-SnOpenTicketRowFontColor -State 'Open' -BusinessDaysOpen 4 | Should -Be '#0B1D47'
     }
 
-    It 'uses #FF715B when an Open ticket is exactly 5 business days old' {
-        Get-SnOpenTicketRowFontColor -State 'Open' -BusinessDaysOpen 5 | Should -Be '#FF715B'
+    It 'uses #FFF472 when an Open ticket is exactly 5 business days old' {
+        Get-SnOpenTicketRowFontColor -State 'Open' -BusinessDaysOpen 5 | Should -Be '#FFF472'
     }
 
-    It 'uses #FF715B when an Open ticket is 9 business days old' {
-        Get-SnOpenTicketRowFontColor -State 'Open' -BusinessDaysOpen 9 | Should -Be '#FF715B'
+    It 'uses #FFF472 when an Open ticket is 9 business days old' {
+        Get-SnOpenTicketRowFontColor -State 'Open' -BusinessDaysOpen 9 | Should -Be '#FFF472'
     }
 
-    It 'uses #B55041 when an Open ticket is exactly 10 business days old' {
-        Get-SnOpenTicketRowFontColor -State 'Open' -BusinessDaysOpen 10 | Should -Be '#B55041'
+    It 'uses #FF715B when an Open ticket is exactly 10 business days old' {
+        Get-SnOpenTicketRowFontColor -State 'Open' -BusinessDaysOpen 10 | Should -Be '#FF715B'
     }
 
-    It 'uses #B55041 when an Open ticket is older than 10 business days' {
-        Get-SnOpenTicketRowFontColor -State 'Open' -BusinessDaysOpen 11 | Should -Be '#B55041'
+    It 'uses #FF715B when an Open ticket is older than 10 business days' {
+        Get-SnOpenTicketRowFontColor -State 'Open' -BusinessDaysOpen 11 | Should -Be '#FF715B'
     }
 
     It 'keeps the normal font color for Assigned, Work in progress, and Waiting for response' {
